@@ -1,8 +1,8 @@
-/** V27: concise, visual-first game menus. Game rules remain in the model. */
-import {asset} from './bubble-assets-plan.mjs';
-import {STAGE,nextStage} from './bubble-chapters.mjs';
-import {WEAPONS} from './bubble-weapons.mjs';
-import {SHOP} from './bubble-progress.mjs';
+/** V31: concise, visual-first game menus. Game rules remain in the model. */
+import {asset} from './bubble-assets-plan.mjs?v=31';
+import {STAGE,nextStage} from './bubble-chapters.mjs?v=31';
+import {WEAPONS} from './bubble-weapons.mjs?v=31';
+import {SHOP} from './bubble-progress.mjs?v=31';
 const img=(id,cls='')=>`<img${cls?' class="'+cls+'"':''} src="${asset(id)}" alt="" draggable="false">`;
 const nav=(id,icon,name)=>`<button class="home-destination" data-action="${id}">${img(icon)}<b>${name}</b></button>`;
 export function renderHome(p,ready,goal=''){
@@ -13,7 +13,7 @@ export function renderHome(p,ready,goal=''){
  <div class="home-start-row"><button class="home-start primary" data-action="map" ${ready?'':'disabled'} aria-label="${ready?'继续冒险，'+stage.name:'准备中'}" style="--next-map:url('${asset(stage.map)}')">${img(stage.bossArt)}<span><strong>${ready?(all?'继续冒险':p.stageClears.length?'继续冒险':'开始冒险'):'准备中…'}</strong><small>${stage.id} · ${stage.name}</small></span><i class="home-play-triangle" aria-hidden="true"></i></button><button class="home-loadout" data-action="weapons" aria-label="切换泡泡武器：${w.name}">${img(w.art)}<b>${w.tag}</b></button></div>
  <div class="home-progress" aria-label="通关 ${p.stageClears.length}/9">${[0,1,2].map(i=>`<i class="home-progress-world">${[0,1,2].map(n=>`<span class="${p.stageClears.length>i*3+n?'complete':p.stageClears.length===i*3+n?'next':''}"></span>`).join('')}</i>`).join('')}<b>${p.stageClears.length}/9</b></div>
  <nav class="home-destinations" aria-label="乐园活动">${nav('garden','garden-home','乐园小屋')}${nav('expedition','garden-island','群岛探险')}<button class="home-destination" data-action="practice" ${ready?'':'disabled'}>${img('bubble')}<b>练习</b></button></nav>
- ${goal}<span class="home-version" aria-label="版本 V27">V27</span></div>`;
+ ${goal}<span class="home-version" aria-label="版本 V31">V31</span></div>`;
 }
 const demoTarget=(x,y,cls='')=>`<span class="demo-target ${cls}" style="--x:${x}%;--y:${y}%">${img('angry-mint')}</span>`;
 const projectile=(x,y,id,cls='',delay=0)=>`<span class="demo-projectile ${cls}" style="--x:${x}%;--y:${y}%;--delay:${delay}s">${img(WEAPONS[id].art)}</span>`;

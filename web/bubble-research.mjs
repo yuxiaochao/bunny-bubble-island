@@ -12,9 +12,12 @@ export const RESEARCH={
  rainbow:{facility:'greenhouse',art:'rainbow',name:'虹光手册',desc:'开局获得彩虹回响',goal:'发现彩虹回响',need:'rainbow',price:35},
  orbit:{facility:'academy',art:'orbit',name:'星环手册',desc:'开局获得星环护卫',goal:'发现星环护卫',need:'orbit',price:35,active:true},
  trail:{facility:'academy',art:'frost',name:'冰河手册',desc:'开局获得冰花足迹',goal:'发现冰花足迹',need:'trail',price:40,active:true},
- rainstorm:{facility:'academy',art:'rainstorm',name:'星雨手册',desc:'开局获得彩虹星雨',goal:'发现彩虹星雨',need:'rainstorm',price:40,active:true}
+ rainstorm:{facility:'academy',art:'rainstorm',name:'星雨手册',desc:'开局获得彩虹星雨',goal:'发现彩虹星雨',need:'rainstorm',price:40,active:true},
+ twin:{facility:'workshop',art:'twin',name:'双子手册',desc:'开局获得双重泡泡',goal:'工坊 II · 发现双重泡泡',need:'twin',price:0,seeds:2,building:'workshop'},
+ wide:{facility:'greenhouse',art:'wide',name:'胖胖手册',desc:'开局获得胖胖泡泡',goal:'温室 II · 发现胖胖泡泡',need:'wide',price:0,seeds:2,building:'greenhouse'},
+ quick:{facility:'academy',art:'quick',name:'疾风手册',desc:'开局获得呼呼泡泡',goal:'学院 II · 发现呼呼泡泡',need:'quick',price:0,seeds:2,building:'academy'}
 };
-export function researchState(p,id){const r=RESEARCH[id];if(!r)return 'invalid';if(p.research?.includes(id))return 'owned';return p.discovered?.includes(r.need)||p.recipes?.some(x=>({bounce:['pinball','snow','prism'],split:['bloom','party','prism'],frost:['snow','glacier'],rainbow:['bloom'],trail:['glacier']}[id]||[]).includes(x))?'available':'locked'}
+export function researchState(p,id){const r=RESEARCH[id];if(!r)return 'invalid';if(p.research?.includes(id))return 'owned';if(r.building&&!p.buildings?.includes(r.building))return 'locked';return p.discovered?.includes(r.need)||p.recipes?.some(x=>({bounce:['pinball','snow','prism'],split:['bloom','party','prism'],frost:['snow','glacier'],rainbow:['bloom'],trail:['glacier']}[id]||[]).includes(x))?'available':'locked'}
 export function facilityLevel(p,id){return Object.keys(RESEARCH).filter(k=>RESEARCH[k].facility===id&&p.research?.includes(k)).length;}
 export function availableResearch(p){return Object.keys(RESEARCH).filter(id=>researchState(p,id)==='available');}
 export function normalizeResearch(raw){const research=[...new Set(Array.isArray(raw.research)?raw.research.filter(id=>Object.hasOwn(RESEARCH,id)):[])];return {research,technique:research.includes(raw.technique)?raw.technique:null};}
@@ -40,3 +43,5 @@ export function normalizeCommissions(raw){const counts={};for(const id of Object
 export function commissionFor(p,id=p.commissions?.selected){const group=COMMISSION_GROUPS[id];if(!group)return null;const index=p.commissions?.counts?.[id]||0;return {...group.tasks[index%group.tasks.length],group:id,index,name:group.name,art:group.art};}
 export function commissionProgress(g,c){if(!c)return 0;return ({saved:g.saved,combos:g.combos?.length,branches:Object.keys(g.branches||{}).length,evolutions:g.evolutions?.length,elites:g.stats?.elites,boss:g.bossCleared&&g.status==='won'?1:0,dashes:g.stats?.dashes,mastery:g.mastery&&g.bossCleared&&g.status==='won'?1:0}[c.key]||0);}
 export function commissionMet(g,c){return !!c&&!g.practice&&g.stageId&&commissionProgress(g,c)>=c.goal&&(c.maxDamage==null||(g.stats?.damage||0)<=c.maxDamage);}
+
+export const canResearch=(p,id)=>researchState(p,id)==='available'&&(p.stars>=RESEARCH[id].price)&&(p.seeds||0)>=(RESEARCH[id].seeds||0);

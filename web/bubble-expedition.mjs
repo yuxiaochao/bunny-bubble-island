@@ -1,4 +1,5 @@
-import {STAGE,chapterCleared} from './bubble-chapters.mjs';
+import {normalizeVoyage,newVoyage,voyageAvailable,selectVoyageNode,voyageBoon,stageVoyage,settleVoyage,VOYAGE_NODES} from './bubble-voyage.mjs?v=31';
+import {STAGE,chapterCleared} from './bubble-chapters.mjs?v=31';
 /** Side adventure: three consecutive arena encounters on an already cleared island.
  * A loss ends the trip but never removes stars/rescues/discoveries. Between fights
  * choose one temporary boon. Campaign clears and mastery are unaffected. */
@@ -24,24 +25,25 @@ export function normalizeExpedition(raw){
  const e=raw.expedition;if(!e||!routeId(e.id)||![1,2,3].includes(e.island)||!['active','failed','complete'].includes(e.status))return {expedition:null,expeditions:counts};
  let history=[];for(let i=0;i<Math.min(3,entries.length);i++){const x=entries[i];if(x?.leg!==i||!Object.hasOwn(PATHS,x.path)||typeof x.win!=='boolean')break;history.push({leg:i,path:x.path,win:x.win,reward:uint(x.reward),boon:Object.hasOwn(BOONS,x.boon)?x.boon:null});if(!x.win)break;}
  const won=history.filter(x=>x.win).length,loss=history.some(x=>!x.win);
- const status=loss||e.status==='failed'?'failed':won===3?'complete':'active';
- return {expedition:{id:e.id,island:e.island,status,history,leg:Math.min(3,won),path:status==='active'&&Object.hasOwn(PATHS,e.path)?e.path:null,boon:status==='active'&&Object.hasOwn(BOONS,e.boon)?e.boon:null,needsBoon:status==='active'&&won>0&&!Object.hasOwn(BOONS,e.boon)},expeditions:counts};
+ const status=loss||e.status==='failed'?'failed':won===3?'complete':'active';const voyage=normalizeVoyage(e.voyage,won,status);
+ return {expedition:{id:e.id,island:e.island,status,history,leg:Math.min(3,won),path:voyage?voyage.node?VOYAGE_NODES[voyage.node].path:null:status==='active'&&Object.hasOwn(PATHS,e.path)?e.path:null,boon:voyage?voyageBoon({voyage,leg:won}):status==='active'&&Object.hasOwn(BOONS,e.boon)?e.boon:null,needsBoon:!voyage&&status==='active'&&won>0&&!Object.hasOwn(BOONS,e.boon),...(voyage?{voyage}:{})},expeditions:counts};
 }
 export const expeditionAvailable=(p,island)=>[1,2,3].includes(island)&&chapterCleared(p.stageClears,island);
-export function beginExpedition(p,island,id='route-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)){
- if(!expeditionAvailable(p,island)||p.expedition?.status==='active'||!routeId(id))return false;p.expedition={id,island,status:'active',history:[],leg:0,path:null,boon:null,needsBoon:false};return true;
+export function beginExpedition(p,island,id='route-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),modern=false){
+ if(!(modern?voyageAvailable(p,island):expeditionAvailable(p,island))||p.expedition?.status==='active'||!routeId(id))return false;p.expedition={id,island,status:'active',history:[],leg:0,path:null,boon:null,needsBoon:false,...(modern?{voyage:newVoyage(id)}:{})};return true;
 }
-export function abandonExpedition(p){const e=p.expedition;if(!e||e.status!=='active')return false;e.status='failed';e.path=null;e.boon=null;e.needsBoon=false;p.expeditions.trips++;return true;}
-export function pickBoon(p,id){const e=p.expedition;if(!e||e.status!=='active'||!e.needsBoon||!Object.hasOwn(BOONS,id))return false;e.boon=id;e.needsBoon=false;return true;}
-export function pickPath(p,id){const e=p.expedition;if(!e||e.status!=='active'||e.needsBoon||!Object.hasOwn(PATHS,id))return false;e.path=id;return true;}
-export function expeditionSnapshot(p){const e=p.expedition;if(!e||e.status!=='active'||e.needsBoon||!Object.hasOwn(PATHS,e.path)||!expeditionAvailable(p,e.island))return null;return {id:e.id,island:e.island,leg:e.leg,path:e.path,boon:e.boon,stageId:e.island+'-'+(e.leg+1)};}
-export function matchesExpedition(p,s){const x=expeditionSnapshot(p);return !!x&&s?.id===x.id&&s.island===x.island&&s.leg===x.leg&&s.path===x.path&&s.boon===x.boon&&s.stageId===x.stageId;}
-export function routeStage(stage,s){if(!s||s.stageId!==stage.id||!Object.hasOwn(PATHS,s.path))return stage;const path=PATHS[s.path],factor=.80,elites=stage.elites.map(e=>Math.round(e*(s.path==='wild'?.68:.8)));if(s.path==='wild')elites.push(Math.min(Math.round(stage.bossAt*.76)-8,elites.at(-1)+14));return {...stage,duration:Math.round(stage.duration*factor),bossAt:Math.round(stage.bossAt*.76),bossHP:Math.ceil(stage.bossHP*factor*path.hp),elites,spawnFactor:stage.spawnFactor*path.spawn,enemyOffset:stage.enemyOffset+(s.path==='wild'?10:0),route:true};}
+export function abandonExpedition(p){const e=p.expedition;if(!e||e.status!=='active')return false;e.status='failed';e.path=null;e.boon=null;e.needsBoon=false;if(e.voyage)e.voyage.node=null;p.expeditions.trips++;return true;}
+export function pickBoon(p,id){const e=p.expedition;if(!e||e.status!=='active'||e.voyage||!e.needsBoon||!Object.hasOwn(BOONS,id))return false;e.boon=id;e.needsBoon=false;return true;}
+export function pickPath(p,id){const e=p.expedition;if(!e||e.status!=='active'||e.voyage||e.needsBoon||!Object.hasOwn(PATHS,id))return false;e.path=id;return true;}
+export function pickEncounter(p,id){const ok=selectVoyageNode(p.expedition,id);if(ok)p.expedition.boon=voyageBoon(p.expedition);return ok;}
+export function expeditionSnapshot(p){const e=p.expedition;if(!e||e.status!=='active'||e.needsBoon||!Object.hasOwn(PATHS,e.path)||!(e.voyage?voyageAvailable(p,e.island)&&e.voyage.node:expeditionAvailable(p,e.island)))return null;return {id:e.id,island:e.island,leg:e.leg,path:e.path,boon:e.boon,stageId:e.island+'-'+(e.leg+1),...(e.voyage?{voyage:structuredClone(e.voyage)}:{})};}
+export function matchesExpedition(p,s){const x=expeditionSnapshot(p);return !!x&&s?.id===x.id&&s.island===x.island&&s.leg===x.leg&&s.path===x.path&&s.boon===x.boon&&s.stageId===x.stageId&&JSON.stringify(s.voyage||null)===JSON.stringify(x.voyage||null);}
+export function routeStage(stage,s){if(!s||s.stageId!==stage.id||!Object.hasOwn(PATHS,s.path))return stage;if(s.voyage?.node&&Object.hasOwn(VOYAGE_NODES,s.voyage.node))return stageVoyage(stage,s);const path=PATHS[s.path],factor=.80,elites=stage.elites.map(e=>Math.round(e*(s.path==='wild'?.68:.8)));if(s.path==='wild')elites.push(Math.min(Math.round(stage.bossAt*.76)-8,elites.at(-1)+14));return {...stage,duration:Math.round(stage.duration*factor),bossAt:Math.round(stage.bossAt*.76),bossHP:Math.ceil(stage.bossHP*factor*path.hp),elites,spawnFactor:stage.spawnFactor*path.spawn,enemyOffset:stage.enemyOffset+(s.path==='wild'?10:0),route:true};}
 export function settleExpedition(p,g){
  if(!matchesExpedition(p,g.expedition))return null;const e=p.expedition,s=g.expedition,win=g.status==='won'&&g.bossCleared;
- const bonus=win?PATHS[s.path].reward+(s.boon==='treasure'?10:0)+(e.leg===2?18:0):0;
+ const voyage=e.voyage?settleVoyage(p,e,g,win):null;const bonus=win?PATHS[s.path].reward+(s.boon==='treasure'?10:0)+(e.leg===2?18:0)+(voyage?.extra||0):0;
  e.history.push({leg:e.leg,path:s.path,win,reward:bonus,boon:s.boon});e.path=null;e.boon=null;
- if(win){e.leg++;if(s.path==='wild')p.expeditions.wildWins++;if(e.leg===3){e.status='complete';e.needsBoon=false;p.expeditions.trips++;p.expeditions.wins++;}else e.needsBoon=true;}
+ if(win){e.leg++;if(s.path==='wild')p.expeditions.wildWins++;if(e.leg===3){e.status='complete';e.needsBoon=false;p.expeditions.trips++;p.expeditions.wins++;}else e.needsBoon=!e.voyage;}
  else {e.status='failed';e.needsBoon=false;p.expeditions.trips++;}
- return {win,bonus,complete:e.status==='complete',leg:e.leg,failed:e.status==='failed'};
+ return {win,bonus,complete:e.status==='complete',leg:e.leg,failed:e.status==='failed',...(voyage||{})};
 }
