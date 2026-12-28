@@ -5,3 +5,6 @@ dist/
 amplify.local.json
 .env
 .env.*
+
+__pycache__/
+*.pyc

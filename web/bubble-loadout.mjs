@@ -1,5 +1,5 @@
-import {WEAPONS} from './bubble-weapons.mjs?v=35';
-import {equip,saveProfile} from './bubble-progress.mjs?v=35';
+import {WEAPONS} from './bubble-weapons.mjs?v=36';
+import {equip,saveProfile} from './bubble-progress.mjs?v=36';
 
 /** A preview is temporary. Only commit reads the latest profile and saves. */
 export function openLoadout(profile){return {candidate:profile.selected.bubble};}
