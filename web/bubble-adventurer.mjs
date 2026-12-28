@@ -17,7 +17,8 @@ export const ADVENTURER_FEATURES=Object.freeze({
  expedition:{level:5,name:'群岛探险',art:'home-v39-voyage'},
  equipment:{level:5,name:'装备工坊',art:'gear-frost-focus'},
  research:{level:6,name:'魔法研究所',art:'ui-v40-tower'},
- commissions:{level:6,name:'委托',art:'ui-v40-commission'}
+ commissions:{level:6,name:'委托',art:'ui-v40-commission'},
+ 'hero-awakening':{level:10,name:'伙伴觉醒',art:'hero-awaken-hero'}
 });
 const aliases={weapon:'weapons',partner:'shop',hero:'shop',wand:'shop',voyage:'expedition',mastery:'trials',duel:'trials',rank:'leaderboard',start:'map',commission:'commissions'};
 const maxXP=ADVENTURER_LEVEL_XP.at(-1),legacyXP=ADVENTURER_LEVEL_XP[5],ledgerLimit=256;

@@ -29,7 +29,8 @@ test('V42 old substantive local/cloud profile migrates once to all former entran
  const old={schema:31,stageClears:['1-1','1-2','1-3','2-1'],stars:300,runs:17,wins:5,selected:{hero:'bear',bubble:'giant'},unlocked:{hero:['bear'],bubble:['giant']},discovered:['bounce'],research:['bounce'],technique:'bounce',seeds:9,expeditions:{wins:2,trips:3,wildWins:4},trialTiers:{'1-1':1},duels:{'1-1|giant':20.5}};
  const p=normalizeProfile(old);
  assert.ok(p.adventurer.legacy);assert.equal(adventurerInfo(p).level,6);assert.equal(p.adventurer.xp,120);
- for(const k of Object.keys(ADVENTURER_FEATURES))assert.ok(featureAllowed(p,k),k);
+ for(const [k,item] of Object.entries(ADVENTURER_FEATURES))assert.equal(featureAllowed(p,k),item.level<=6,k);
+ // New post-V42 features may introduce further legitimate level gates.
  assert.deepEqual(p.stageClears,old.stageClears);assert.equal(p.selected.hero,'bear');assert.equal(p.selected.bubble,'giant');assert.equal(p.stars,300);assert.deepEqual(p.duels,old.duels);assert.equal(p.technique,'bounce');
  assert.deepEqual(normalizeProfile(p),p);
  const store=memory();saveProfile(p,store);assert.deepEqual(readProfile(store),p);

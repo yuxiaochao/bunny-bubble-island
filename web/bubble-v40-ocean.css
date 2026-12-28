@@ -49,3 +49,11 @@
 @media(max-height:620px){.harbor-panel-v40{gap:4px;padding:7px!important}.harbor-scroll-v40 .cart-map-heading b{font-size:14px}.harbor-panel-v40 .ocean-v40{flex-basis:276px;min-height:276px}.ocean-island-v40 .ocean-land-v40{height:80px}.ocean-record-v40{min-height:43px;padding:3px!important}.ocean-record-v40>span{grid-template-rows:16px 12px;padding:1px 3px}.harbor-panel-v40>.secondary{min-height:33px}}
 @media(max-height:525px){.harbor-panel-v40 .ocean-v40{min-height:253px;flex-basis:253px}.ocean-island-v40 .ocean-land-v40{height:70px}.ocean-island-v40 .ocean-island-name{font-size:12px;padding:2px 6px}}
 @media(prefers-reduced-motion:reduce){.ocean-island-v40 .ocean-land-v40{transition:none}}
+/* Coral route: four complete land tiles, room for names and progress on phones. */
+.ocean-island-v40.island-1{left:3%;top:8px;bottom:auto;right:auto;transform:none}
+.ocean-island-v40.island-2{right:3%;top:8px;bottom:auto;left:auto;transform:none}
+.ocean-island-v40.island-3{left:3%;bottom:8px;right:auto;top:auto;transform:none}
+.ocean-island-v40.island-4{right:3%;bottom:8px;left:auto;top:auto;transform:none}
+.ocean-island-v40 .ocean-land-v40{height:clamp(74px,14vh,120px)}
+@media(max-height:620px){.harbor-panel-v40 .ocean-v40{min-height:276px;flex-basis:276px}.ocean-island-v40 .ocean-land-v40{height:76px}}
+@media(max-width:350px){.ocean-island-v40{width:46%}.ocean-island-v40.island-1,.ocean-island-v40.island-3{left:2%}.ocean-island-v40.island-2,.ocean-island-v40.island-4{right:2%}}

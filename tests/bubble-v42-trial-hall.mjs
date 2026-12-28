@@ -19,11 +19,11 @@ test('V42 4/9 bear challenge hall displays precisely one selected illustrated ch
  assert.deepEqual(attrs(html,'data-trial').map(x=>[x.value,x.disabled]),[['2-1|1',false],['2-1|2',true],['2-1|3',true]]);
  assert.deepEqual(attrs(html,'data-duel').map(x=>[x.value,x.disabled]),[['2-1',false]]);
  assert.match(html,/已有 1\/5 种武器徽记/);assert.match(html,/weapon-evo-ice\.webp/);
- assert.ok(html.includes(tabs));assert.match(html,/星光试炼总进度 0\/27/);assert.equal((html.match(/data-action="map"/g)||[]).length,1);
- for(const id of [1,2,3])assert.ok(html.includes('ui-v40-island-'+id+'.webp'));
+ assert.ok(html.includes(tabs));assert.match(html,/星光试炼总进度 0\/36/);assert.equal((html.match(/data-action="map"/g)||[]).length,1);
+ for(const id of [1,2,3,4])assert.ok(html.includes('ui-v40-island-'+id+'.webp'));
 });
 test('V42 all unlocked/locked stages can be inspected but only authoritative tierAllowed/duelAllowed actions launch',()=>{
- for(let n=0;n<=9;n++){
+ for(let n=0;n<=12;n++){
   const p=normalizeProfile({stageClears:all.slice(0,n),trialTiers:Object.fromEntries(all.slice(0,n).map((stage,i)=>[stage,1+(i%3)]))});
   for(const stage of CHAPTERS){
    const html=renderTrialHall(p,{island:stage.chapter,stageId:stage.id});

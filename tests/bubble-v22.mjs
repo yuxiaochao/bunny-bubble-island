@@ -33,7 +33,7 @@ test('duel is a fixed awakened kit against immediate boss, separate from researc
  g=createGame(3,false,{stageId:'1-1',duel:true,bubble:'star'});g.status='won';g.bossCleared=true;g.t=15;const faster=finishRun(r.profile,g);assert.equal(faster.duelDone.best,true);assert.equal(faster.duelDone.first,false);assert.equal(faster.reward,0);assert.equal(faster.profile.duels[duelKey('1-1','star')],15);
  g=createGame(4,false,{stageId:'1-1',duel:true,bubble:'star'});g.stats.damage=4;advance(g);assert.equal(g.status,'lost');assert.equal(finishRun(faster.profile,g).reward,0);
 });
-test('all 9 bosses with five weapon duel kits are mechanically winnable with movement, stationary first-boss per island loses',()=>{
+test('all 12 bosses with five weapon duel kits are mechanically winnable with movement, stationary first-boss per island loses',()=>{
  for(const stageId of clears)for(const bubble of Object.keys(WEAPONS)){const g=playRoute({stageId,bubble,path:null,duel:true});assert.equal(g.status,'won',stageId+' '+bubble);assert.ok(g.stats.damage<=3);assert.ok(g.t<=80);if(STAGE(stageId).chapter>=2)assert.equal(g.stats.bossPhase,STAGE(stageId).bossPhases);}
  for(const stageId of ['1-1','2-1','3-1'])assert.equal(playRoute({stageId,bubble:'star',path:null,duel:true,active:false}).status,'lost');
 });

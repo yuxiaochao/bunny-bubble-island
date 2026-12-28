@@ -730,3 +730,10 @@ button.back-action span{min-width:0;white-space:nowrap}
 
 /* Mobile browsers otherwise draw a translucent tap overlay over custom painted controls. */
 button,[role=button],a{-webkit-tap-highlight-color:transparent}button:focus-visible,[role=button]:focus-visible{outline:2px solid #936bc7;outline-offset:2px}
+/* A fourth island uses the same compact map vocabulary, no overlapping names. */
+.cart-island-nav .mini-island{width:25%;flex:1 1 0;min-width:0}
+.cart-island-nav .mini-island b{white-space:nowrap;font-size:clamp(10px,3.35vw,13px);max-width:100%}
+.cart-theme-4:before{background:radial-gradient(ellipse at 45% 43%,#effbf165,transparent 68%),linear-gradient(160deg,#fff6fa44,#a8efd044)}
+@media(max-width:350px){.cart-island-nav .mini-island-disc{width:51px;height:44px}.cart-island-nav .mini-island-disc img{width:42px;height:42px}}
+.record-boxes{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:350px){.home-v39 .home-progress-world{gap:3px}.home-v39 .home-progress-world span{width:8px;height:8px}}

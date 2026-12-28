@@ -1,5 +1,5 @@
-import {normalizeVoyage,newVoyage,voyageAvailable,selectVoyageNode,voyageBoon,voyageTerms,chooseVoyageDecision,stageVoyage,settleVoyage,VOYAGE_NODES} from './bubble-voyage.mjs?v=44';
-import {STAGE,chapterCleared} from './bubble-chapters.mjs?v=44';
+import {normalizeVoyage,newVoyage,voyageAvailable,selectVoyageNode,voyageBoon,voyageTerms,chooseVoyageDecision,stageVoyage,settleVoyage,VOYAGE_NODES} from './bubble-voyage.mjs?v=50';
+import {STAGE,chapterCleared} from './bubble-chapters.mjs?v=50';
 /** Side adventure: three consecutive arena encounters on an already cleared island.
  * A loss ends the trip but never removes stars/rescues/discoveries. Between fights
  * choose one temporary boon. Campaign clears and mastery are unaffected. */
@@ -22,13 +22,13 @@ const routeId=x=>typeof x==='string'&&/^[\w-]{1,70}$/.test(x);
 export function normalizeExpedition(raw){
  const entries=Array.isArray(raw.expedition?.history)?raw.expedition.history:[];
  const counts={trips:uint(raw.expeditions?.trips),wins:uint(raw.expeditions?.wins),wildWins:uint(raw.expeditions?.wildWins)};
- const e=raw.expedition;if(!e||!routeId(e.id)||![1,2,3].includes(e.island)||!['active','failed','complete'].includes(e.status))return {expedition:null,expeditions:counts};
+ const e=raw.expedition;if(!e||!routeId(e.id)||![1,2,3,4].includes(e.island)||!['active','failed','complete'].includes(e.status))return {expedition:null,expeditions:counts};
  let history=[];for(let i=0;i<Math.min(3,entries.length);i++){const x=entries[i];if(x?.leg!==i||!Object.hasOwn(PATHS,x.path)||typeof x.win!=='boolean')break;history.push({leg:i,path:x.path,win:x.win,reward:uint(x.reward),boon:Object.hasOwn(BOONS,x.boon)?x.boon:null});if(!x.win)break;}
  const won=history.filter(x=>x.win).length,loss=history.some(x=>!x.win);
  const status=loss||e.status==='failed'?'failed':won===3?'complete':'active';const voyage=normalizeVoyage(e.voyage,won,status);
  return {expedition:{id:e.id,island:e.island,status,history,leg:Math.min(3,won),path:voyage?voyage.node?VOYAGE_NODES[voyage.node].path:null:status==='active'&&Object.hasOwn(PATHS,e.path)?e.path:null,boon:voyage?voyageBoon({voyage,leg:won}):status==='active'&&Object.hasOwn(BOONS,e.boon)?e.boon:null,needsBoon:!voyage&&status==='active'&&won>0&&!Object.hasOwn(BOONS,e.boon),...(voyage?{voyage}:{})},expeditions:counts};
 }
-export const expeditionAvailable=(p,island)=>[1,2,3].includes(island)&&chapterCleared(p.stageClears,island);
+export const expeditionAvailable=(p,island)=>[1,2,3,4].includes(island)&&chapterCleared(p.stageClears,island);
 export function beginExpedition(p,island,id='route-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),modern=false){
  if(!(modern?voyageAvailable(p,island):expeditionAvailable(p,island))||p.expedition?.status==='active'||!routeId(id))return false;p.expedition={id,island,status:'active',history:[],leg:0,path:null,boon:null,needsBoon:false,...(modern?{voyage:newVoyage(id,modern==='v3'?3:modern==='v2'?2:1)}:{})};return true;
 }

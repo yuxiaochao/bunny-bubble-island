@@ -16,7 +16,7 @@ ORIGIN = "https://bunny-bubble-island.amplify.app"
 LIST = "/rest/rpc/bubble_rank_list"
 MEMBER = "/rest/rpc/bubble_rank_member"
 TOKEN = re.compile(r"^[a-f0-9]{64}$")
-STAGES = tuple(f"{i}-{j}" for i in range(1,4) for j in range(1,4))
+STAGES = tuple(f"{i}-{j}" for i in range(1,5) for j in range(1,4))
 WEAPONS = ("star","crystal","giant","ice","rainbow")
 HEROES = ("hero","bear","cat")
 BOARDS = {"main": ("MainRank","campaign_score"), "trial": ("TrialRank","trial_score")}
@@ -136,7 +136,7 @@ def process(path,body,store):
             if row[metric]!=last:rank=n;last=row[metric]
             entries.append(public_entry(row,row.get("token_hash")==key,rank))
         mine=store.member(key) if key else None
-        return {"status":"ok","board":board,"entries":entries,
+        return {"status":"ok","board":board,"stageTotal":len(STAGES),"entries":entries,
             "mine":public_entry(mine,True) if mine else None}
     if path!=MEMBER or key is None:return {"status":"invalid"}
     action=body.get("p_action")

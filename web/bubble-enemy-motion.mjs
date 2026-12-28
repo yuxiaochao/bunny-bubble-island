@@ -3,19 +3,20 @@
  * is separately represented (first chapter has no HP-threshold phase state).
  */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), finite=(n,f=0)=>Number.isFinite(n)?n:f;
-const TAU=Math.PI*2, eliteKinds=new Set(['elite','mush-elite','ice-elite']);
+const TAU=Math.PI*2, eliteKinds=new Set(['elite','mush-elite','ice-elite','coral-elite']);
 const forms=Object.freeze({
  'mush-captain':['enemy-form-mush-captain-2'],
  'mush-witch':['enemy-form-mush-witch-2'],
  'mush-monarch':['enemy-form-mush-monarch-2','enemy-form-mush-monarch-3'],
  'ice-owl':['enemy-form-ice-owl-2'],
  'ice-queen':['enemy-form-ice-queen-2'],
- 'ice-dragon':['enemy-form-ice-dragon-2','enemy-form-ice-dragon-3']
+ 'ice-dragon':['enemy-form-ice-dragon-2','enemy-form-ice-dragon-3'],
+ 'coral-king':['enemy-form-coral-king-2'],'coral-queen':['enemy-form-coral-queen-2'],'coral-dragon':['enemy-form-coral-dragon-2','enemy-form-coral-dragon-3']
 });
 const bodyArt=Object.freeze({
  mint:'angry-mint',peach:'angry-charger',plum:'angry-plum',spitter:'angry-spitter',elite:'angry-elite',
  hopper:'mush-hopper',splitter:'mush-splitter',sporeling:'mush-sporeling',protector:'mush-protector','mush-elite':'mush-elite',
- 'ice-flurry':'ice-flurry','ice-skater':'ice-skater','ice-wisp':'ice-wisp','ice-armor':'ice-armor','ice-elite':'ice-elite'
+ 'ice-flurry':'ice-flurry','ice-skater':'ice-skater','ice-wisp':'ice-wisp','ice-armor':'ice-armor','ice-elite':'ice-elite','coral-crab':'coral-crab','coral-jelly':'coral-jelly','coral-puffer':'coral-puffer','coral-elite':'coral-elite'
 });
 const motionArt=Object.freeze({
  mint:['enemy-motion-mint-compress','enemy-motion-mint-spring'],
@@ -30,8 +31,8 @@ export function enemyMotionAssets(stageId,practice=false){
  const s=String(stageId||'1-1'), chapter=practice?1:Number(s.split('-')[0]);
  const base=[...motionArt.mint,eliteMotion.elite];
  if(chapter===1)return s==='1-3'&&!practice?[...base,'enemy-form-star-guard']:base;
- const boss=({'2-1':'mush-captain','2-2':'mush-witch','2-3':'mush-monarch','3-1':'ice-owl','3-2':'ice-queen','3-3':'ice-dragon'})[s];
- const extra=chapter===2?[...motionArt.hopper,eliteMotion['mush-elite']]:[...motionArt['ice-skater'],eliteMotion['ice-elite']];
+ const boss=({'2-1':'mush-captain','2-2':'mush-witch','2-3':'mush-monarch','3-1':'ice-owl','3-2':'ice-queen','3-3':'ice-dragon','4-1':'coral-king','4-2':'coral-queen','4-3':'coral-dragon'})[s];
+ const extra=chapter===4?[]:chapter===2?[...motionArt.hopper,eliteMotion['mush-elite']]:[...motionArt['ice-skater'],eliteMotion['ice-elite']];
  return [...new Set([...base,...extra,...(forms[boss]||[])])];
 }
 const baseKey=(e,g)=>e.kind==='boss'?(g.stage?.bossArt||'angry-boss'):(bodyArt[e.kind]||'angry-mint');
@@ -58,13 +59,27 @@ export function enemyMotionState(e,g,record={}){
  const moving=record.moving??(e.state==='chase');
  return moving?'move':'idle';
 }
-const family=e=>e.kind==='boss'?'boss':e.kind.startsWith('ice-')?'ice':['hopper','splitter','sporeling','protector','mush-elite'].includes(e.kind)?'mush':'jelly';
+const family=e=>e.kind==='boss'?'boss':e.kind.startsWith('coral-')?'coral':e.kind.startsWith('ice-')?'ice':['hopper','splitter','sporeling','protector','mush-elite'].includes(e.kind)?'mush':'jelly';
+// Body weight and locomotion should be legible at mobile size even without
+// extra pose textures. Every offset remains render-only and bounded.
+export function speciesStride(kind,t,phase=0){const w=(rate)=>Math.sin(t*rate+phase),q=Math.abs(w(4.2));
+ switch(kind){
+ case 'plum':return {sx:1+.07*w(4.6),sy:1-.11*w(4.6),lift:Math.max(0,-w(4.6))*2.8,angle:w(4.6)*.045};
+ case 'peach':return {sx:1+.05*Math.abs(w(12)),sy:1-.07*Math.abs(w(12)),lift:Math.max(0,w(12))*2.3,angle:w(12)*.055};
+ case 'spitter':return {sx:1+.07*w(3.6),sy:1-.055*w(3.6),lift:2+Math.abs(w(5))*3,angle:w(3.6)*.045};
+ case 'splitter':return {sx:1+.15*w(7.4),sy:1-.16*w(7.4),lift:Math.max(0,-w(7.4))*3,angle:w(7.4)*.035};
+ case 'sporeling':return {sx:1+.03*w(5),sy:1+.025*w(5),lift:3+Math.abs(w(5))*3,angle:w(5)*.1};
+ case 'protector':return {sx:1+.025*q,sy:1-.03*q,lift:q*1,angle:w(4.2)*.024};
+ case 'ice-wisp':return {sx:1+.035*w(3.3),sy:1-.035*w(3.3),lift:5+Math.abs(w(3.3))*4,angle:w(3.3)*.07};
+ case 'ice-armor':return {sx:1+.03*q,sy:1-.04*q,lift:q*.9,angle:w(4.2)*.033};
+ case 'ice-flurry':return {sx:1+.035*w(8),sy:1-.045*w(8),lift:Math.max(0,w(8))*3,angle:w(8)*.09};
+ default:return null;}}
 /** Pure pose: anchored on model ground coordinates; only visual offsets, scale,
  * rotation, texture IDs and feedback are returned. All modifiers are bounded. */
 export function enemyMotionPose(e,g,record={},reduced=false){
  const t=finite(g.t), state=enemyMotionState(e,g,record),type=family(e),phase=clamp(finite(e.bossPhase,1),1,3);
  const boss=e.kind==='boss',elite=eliteKinds.has(e.kind);
- const stride=t*(type==='jelly'?9:type==='mush'?8:type==='ice'?5.8:3.2)+finite(e.phase);
+ const stride=t*(type==='jelly'?9:type==='mush'?8:type==='ice'?5.8:type==='coral'?6.2:3.2)+finite(e.phase);
  const wave=Math.sin(stride),beat=Math.abs(wave);
  const dirX=Math.abs(e.dx||0)>.06?e.dx:finite(record.directionX,0), facing=dirX<-.09;
  let key=bossPhaseForm(e,g)||baseKey(e,g), sx=1,sy=1,lift=0,angle=0,flash=false,trail=0,transform=0;
@@ -73,19 +88,22 @@ export function enemyMotionPose(e,g,record={},reduced=false){
   if(type==='jelly'){sx=1+wave*.12;sy=1-wave*.13;lift=Math.max(0,-wave*5);if(e.kind==='mint'&&Math.abs(wave)>.24)key=motionArt.mint[wave>=0?0:1];}
   else if(type==='mush'){sx=1+wave*.05;sy=1-wave*.08;lift=Math.max(0,wave)*5;angle=wave*.065;if(e.kind==='hopper')key=motionArt.hopper[wave>.16?1:0];}
   else if(type==='ice'){sx=1+beat*.04;sy=1-beat*.04;angle=wave*.075;trail=.25+beat*.15;if(e.kind==='ice-skater')key=motionArt['ice-skater'][0];}
+  else if(type==='coral'){if(e.kind==='coral-crab'){sx=1+wave*.06;sy=1-wave*.07;angle=wave*.10;lift=beat*2;}else if(e.kind==='coral-jelly'){sx=1+wave*.12;sy=1-wave*.11;lift=3+wave*3;angle=wave*.035;}else if(e.kind==='coral-puffer'){sx=sy=1+wave*.05;lift=beat*3;}else{sx=1+wave*.13;sy=1-wave*.07;lift=beat*4;angle=wave*.09;trail=.24;}}
   else{sx=1+wave*.035;sy=1-wave*.045;angle=wave*.026;lift=beat*1.5;}
+  const gait=speciesStride(e.kind,t,finite(e.phase));if(gait)({sx,sy,lift,angle}=gait);
  }else if(state==='idle'){sx=1+wave*.022;sy=1-wave*.022;lift=0;}
  else if(state==='windup'){
   const duration=e.state==='boss-windup'?1.05:e.state==='hop-windup'?.72:e.state==='ice-windup'?(elite?.82:.68):(elite?.74:.82);
   const f=clamp(1-finite(e.timer,duration)/duration,0,1);
   sx=1+.15*f;sy=1-.26*f;angle=-Math.sign(dirX)*(.06+.16*f);lift=-e.r*.08*f;
+  if(e.kind==='coral-puffer'){sx=sy=1+.30*f;angle=0;lift=beat*2;}
   if(e.kind==='hopper')key=motionArt.hopper[0];else if(e.kind==='ice-skater')key=motionArt['ice-skater'][0];
   else if(elite)key=eliteMotion[e.kind]||key;else if(e.kind==='mint')key=motionArt.mint[0];
  }else if(state==='attack'){
   if(e.state==='hop'){sx=.95;sy=1.12;key=motionArt.hopper[1];angle=dirX*.08;}
   else if(e.state==='dash'||e.state==='ice-slide'){
    sx=1.17;sy=.89;angle=Math.sign(dirX)*.15;trail=1;key=eliteMotion[e.kind]||(e.kind==='ice-skater'?motionArt['ice-skater'][1]:key);
-  }else{const pulse=Math.sin(clamp(age/.52,0,1)*Math.PI);sx=1+.11*pulse;sy=1+.16*pulse;lift=3*pulse;angle=wave*.035;trail=.25*pulse;}
+  }else{const pulse=Math.sin(clamp(age/.52,0,1)*Math.PI);sx=1+.11*pulse;sy=1+.16*pulse;lift=3*pulse;angle=wave*.035;trail=.25*pulse;if(e.kind==='spitter'||e.kind==='sporeling'||e.kind==='ice-wisp'){const f=clamp(age/.5,0,1);sx=1+.18*Math.sin(f*Math.PI);sy=1-.13*Math.sin(f*Math.PI);lift=5*pulse;trail=.1*pulse;}}
  }else if(state==='recover'){const f=1-clamp(age/.35,0,1);sx=1+.14*f;sy=1-.13*f;lift=-e.r*.06*f;}
  else if(state==='hit'){const hit=clamp(Math.max(finite(e.impact)/.15,finite(e.flash)/.18),0,1);sx=1+.17*hit;sy=1-.16*hit;angle=dirX*.10*hit;flash=true;}
  else if(state==='guard'){sx=1.04;sy=1.035;lift=0;}
@@ -103,7 +121,7 @@ export function enemyMotionPose(e,g,record={},reduced=false){
  const hit=state==='hit'?clamp(finite(e.impact)/.15,0,1):0,d=Math.hypot(finite(e.impactX),finite(e.impactY))||1;
  const faceFlip=(type==='ice'&&(e.kind==='ice-skater'||e.kind==='ice-elite'))?dirX>.09:(!boss&&['peach','hopper','mush-elite','elite'].includes(e.kind)?facing:false);
  const phaseScale=boss&&phase>1?1+(phase-1)*.055:1;
- const color=type==='ice'?0xb4edff:type==='mush'?0xffd788:0xffd58e;
+ const color=type==='coral'?0x9bf1dd:type==='ice'?0xb4edff:type==='mush'?0xffd788:0xffd58e;
  return {key,state,type,sx:clamp(sx,.72,1.35),sy:clamp(sy,.72,1.35),lift,angle,flip:faceFlip,flash,trail,transform,color,phase,
   x:e.x+hit*finite(e.impactX)/d*5,y:e.y-lift-finite(e.air)+hit*finite(e.impactY)/d*5,size:e.r*2.45*phaseScale};
 }

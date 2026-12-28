@@ -2,9 +2,9 @@
  * as both the browser-cache warmup and source of the live Phaser texture. */
 const clamp01=n=>Math.max(0,Math.min(1,Number(n)||0));
 export class ImagePool {
- constructor({concurrency=4,makeImage=()=>new globalThis.Image(),timeout=22000}={}){
+ constructor({concurrency=4,backgroundConcurrency=concurrency,makeImage=()=>new globalThis.Image(),timeout=22000}={}){
   this.concurrency=Math.max(1,Math.min(6,Number(concurrency)||4));this.makeImage=makeImage;this.timeout=timeout;
-  this.entries=new Map();this.queue=[];this.active=0;this.order=0;
+  this.entries=new Map();this.queue=[];this.active=0;this.order=0;this.backgroundActive=0;this.backgroundConcurrency=Math.max(1,Math.min(this.concurrency,Number(backgroundConcurrency)||this.concurrency));
  }
  has(url){return this.entries.get(url)?.state==='ready';}
  get(url){return this.has(url)?this.entries.get(url).image:null;}
@@ -13,6 +13,7 @@ export class ImagePool {
   let entry=this.entries.get(url);
   if(entry){
    if(entry.state==='queued'){entry.priority=Math.max(entry.priority,priority);this.pump();}
+   else if(entry.state==='loading'&&priority>entry.priority){entry.priority=priority;if(entry.background&&priority>=0){entry.background=false;this.backgroundActive--;}if(entry.image&&'fetchPriority' in entry.image)entry.image.fetchPriority=priority>1?'high':'auto';this.pump();}
    return entry.promise;
   }
   let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});
@@ -23,7 +24,8 @@ export class ImagePool {
  pump(){
   while(this.active<this.concurrency&&this.queue.length){
    this.queue.sort((a,b)=>b.priority-a.priority||a.order-b.order);
-   const entry=this.queue.shift();entry.state='loading';this.active++;void this.load(entry);
+   const next=this.queue[0];if(next.priority<0&&this.backgroundActive>=this.backgroundConcurrency)break;
+   const entry=this.queue.shift();entry.state='loading';entry.background=entry.priority<0;if(entry.background)this.backgroundActive++;this.active++;void this.load(entry);
   }
  }
  async load(entry){
@@ -55,7 +57,7 @@ export class ImagePool {
    if(img){img.onload=null;img.onerror=null;try{img.src='';}catch{}}
   }finally{
    clearTimeout(timer);if(img&&done){img.onload=null;img.onerror=null;}
-   this.active--;this.pump();
+   this.active--;if(entry.background)this.backgroundActive--;this.pump();
   }
  }
 }

@@ -1,5 +1,5 @@
-import {CHAPTERS,STAGE} from './bubble-chapters.mjs?v=44';
-import {WEAPONS,weaponRecipe} from './bubble-weapons.mjs?v=44';
+import {CHAPTERS,STAGE} from './bubble-chapters.mjs?v=50';
+import {WEAPONS,weaponRecipe} from './bubble-weapons.mjs?v=50';
 const stageIds=CHAPTERS.map(s=>s.id),stages=x=>Array.isArray(x)?[...new Set(x.filter(id=>stageIds.includes(id)))]:[],n=x=>Math.max(0,Math.min(999999,Math.floor(Number(x)||0)));
 export const TRIAL_TIERS={
  1:{name:'星光',label:'I',desc:'敌人更强',reward:15},
@@ -16,7 +16,7 @@ export function trialStage(stage,tier){if(tier<2)return stage;const elite=[...st
 export const duelAllowed=(p,id)=>stageIds.includes(id)&&p.stageClears.includes(id);
 export const duelKey=(stage,weapon)=>stage+'|'+weapon;
 export const duelCount=(p,id)=>Object.keys(WEAPONS).filter(w=>p.duels?.[duelKey(id,w)]).length;
-export function duelStage(stage){return {...stage,duration:80,bossAt:0,bossHP:stage.chapter===1?Math.max(stage.n===1?120:150,Math.ceil(stage.bossHP*1.36)):Math.max(45,Math.ceil(stage.bossHP*.66)),elites:[],props:[]};}
+export function duelStage(stage){return {...stage,duration:80,bossAt:0,bossHP:stage.chapter===1?Math.max(stage.n===1?120:150,Math.ceil(stage.bossHP*1.36)):Math.max(45,Math.ceil(stage.bossHP*(stage.chapter===4?.57:.66))),elites:[],props:[]};}
 export function duelKit(weapon){const w=WEAPONS[weapon]||WEAPONS.star,aux=[...w.recipe];if(!aux.includes('twin'))aux.push('twin');else aux.push('wide');return {aux,active:'rainstorm',evolution:weaponRecipe(weapon)};}
 const HERO_IDS=['hero','bear','cat'];
 export function normalizeTrials(raw,clears,oldMastery){
@@ -24,7 +24,7 @@ export function normalizeTrials(raw,clears,oldMastery){
  const duels={};for(const id of stageIds)for(const weapon of Object.keys(WEAPONS)){const k=duelKey(id,weapon),v=Number(raw.duels?.[k]);if(clears.includes(id)&&Number.isFinite(v)&&v>0&&v<=80)duels[k]=Math.ceil(v*10)/10;}
  const records={weapon:{},hero:{}};
  for(const [group,ids] of [['weapon',Object.keys(WEAPONS)],['hero',HERO_IDS]])for(const id of ids){const r=raw.records?.[group]?.[id]||{};records[group][id]={runs:n(r.runs),wins:n(r.wins),best:n(r.best),stages:stages(r.stages).filter(x=>clears.includes(x)),awakened:group==='weapon'&&(!!r.awakened||raw.discovered?.includes?.('evo-weapon-'+id)||false),triggers:group==='hero'?n(r.triggers):0};}
- const marks=Array.isArray(raw.recordMarks)?[...new Set(raw.recordMarks.filter(x=>typeof x==='string'&&/^(weapon|hero)-[a-z]+-(3|6|9|awake)$/.test(x)))].slice(0,50):[];
+ const marks=Array.isArray(raw.recordMarks)?[...new Set(raw.recordMarks.filter(x=>typeof x==='string'&&/^(weapon|hero)-[a-z]+-(3|6|9|12|awake)$/.test(x)))].slice(0,50):[];
  return {trialTiers,duels,records,recordMarks:marks};
 }
 export function recordRun(p,g){
@@ -32,7 +32,7 @@ export function recordRun(p,g){
  const won=g.status==='won'&&g.bossCleared&&p.stageClears.includes(g.stageId),marks=[];
  for(const [group,id] of [['weapon',g.weapon],['hero',g.hero]]){const rec=p.records[group][id];if(!rec)continue;rec.runs++;rec.best=Math.max(rec.best,g.saved||0);if(won){rec.wins++;if(!rec.stages.includes(g.stageId))rec.stages.push(g.stageId);}if(group==='hero')rec.triggers+=g.stats?.professionTriggers||0;
   if(group==='weapon'&&g.evolutions?.includes(weaponRecipe(id)))rec.awakened=true;
-  if(won)for(const target of [3,6,9])if(rec.stages.length>=target){const key=group+'-'+id+'-'+target;if(!p.recordMarks.includes(key)){p.recordMarks.push(key);marks.push({key,group,id,target,reward:target===3?8:target===6?14:22});}}
+  if(won)for(const target of [3,6,9,12])if(rec.stages.length>=target){const key=group+'-'+id+'-'+target;if(!p.recordMarks.includes(key)){p.recordMarks.push(key);marks.push({key,group,id,target,reward:target===3?8:target===6?14:target===9?22:30});}}
   if(group==='weapon'&&g.evolutions?.includes(weaponRecipe(id))){const key=group+'-'+id+'-awake';if(!p.recordMarks.includes(key)){p.recordMarks.push(key);marks.push({key,group,id,target:'awake',reward:8});}}
  }
  return marks;

@@ -2,15 +2,19 @@
 export const EQUIPMENT_SLOTS=[{id:'helmet',name:'头饰'},{id:'armor',name:'护甲'},{id:'boots',name:'靴子'},{id:'cape',name:'披风'},{id:'wings',name:'翅膀'},{id:'focus',name:'魔法武器'}];
 export const EQUIPMENT_SETS={
  frost:{name:'冰霜回响',job:'冰霜法师',label:'冻结 · 控场',color:'#68cdee',tint:0x74d8f8,badge:'❄',match:'ice',bonus:['2 件 · 凛冬脉冲','4 件 · 冰花闪跃','6 件 · 寒霜爆裂']},
- thunder:{name:'逐电星灵',job:'雷霆术士',label:'连锁 · 清场',color:'#e9ae39',tint:0xffd568,badge:'✦',match:'crystal',bonus:['2 件 · 雷光接力','4 件 · 闪电突袭','6 件 · 雷暴接力']}
+ thunder:{name:'逐电星灵',job:'雷霆术士',label:'连锁 · 清场',color:'#e9ae39',tint:0xffd568,badge:'✦',match:'crystal',bonus:['2 件 · 雷光接力','4 件 · 闪电突袭','6 件 · 雷暴接力']},
+ star:{name:'星辉追梦',job:'星辉术士',label:'连击 · 爆发',color:'#d796df',tint:0xf598f4,badge:'✧',match:'star',bonus:['2 件 · 星光蓄能','4 件 · 闪跃聚星','6 件 · 流星绽放']},
+ guardian:{name:'翡翠守护',job:'翡翠守卫',label:'格挡 · 反击',color:'#73c5a3',tint:0x74dca1,badge:'◆',match:'giant',bonus:['2 件 · 闪跃护盾','4 件 · 屏障反击','6 件 · 余辉震荡']}
 };
 const SETS=EQUIPMENT_SETS;
 const NAMES={
  frost:[['冰晶冠','扩大冰霜脉冲'],['霜绒甲','开局获得一次保护'],['雪踪靴','闪避冷却缩短 8%'],['极光披风','冰霜减速持续更久'],['晶羽','冰花闪跃范围扩大'],['雪魄魔杖','冰武器联动更强']],
- thunder:[['雷芒冠','扩大电链寻找范围'],['雷云甲','开局获得一次保护'],['逐电靴','闪避冷却缩短 8%'],['夜雷披风','电链冷却略缩短'],['雷光羽','闪电突袭范围扩大'],['雷鸣魔杖','水晶武器联动更强']]
+ thunder:[['雷芒冠','扩大电链寻找范围'],['雷云甲','开局获得一次保护'],['逐电靴','闪避冷却缩短 8%'],['夜雷披风','电链冷却略缩短'],['雷光羽','闪电突袭范围扩大'],['雷鸣魔杖','水晶武器联动更强']],
+ star:[['星辰冠','星爆波及范围扩大'],['星河甲','开局获得一次保护'],['追星靴','闪避冷却缩短 8%'],['暮星披风','星爆多击中一个敌人'],['流光星翼','闪避聚集更多星能'],['星愿魔杖','星光泡泡更快蓄能']],
+ guardian:[['翠叶冠','反击范围扩大'],['护心甲','开局获得一次保护'],['踏叶靴','闪避冷却缩短 8%'],['林息披风','更快获得护盾'],['翠羽','反击多命中一个敌人'],['森心魔杖','巨型泡泡联动更强']]
 };
 export const EQUIPMENT_ITEMS=Object.fromEntries(Object.entries(SETS).flatMap(([set,def])=>EQUIPMENT_SLOTS.map(({id:slot},i)=>{const id=set+'-'+slot,[name,desc]=NAMES[set][i];return [id,{id,set,slot,name,desc,art:'gear-'+id,color:def.color}];})));
-export const EQUIPMENT_ART=[...Object.values(EQUIPMENT_ITEMS).map(i=>i.art),...['hero','bear','cat'].flatMap(hero=>['job-frost-'+hero,'job-thunder-'+hero]),'gear-frost-tiara','gear-thunder-tiara'];
+export const EQUIPMENT_ART=[...Object.values(EQUIPMENT_ITEMS).map(i=>i.art),...Object.keys(SETS).flatMap(set=>[...['hero','bear','cat'].map(hero=>'job-'+set+'-'+hero),'gear-'+set+'-tiara'])];
 const isSet=id=>Object.hasOwn(SETS,id),isItem=id=>Object.hasOwn(EQUIPMENT_ITEMS,id);
 const slots=()=>Object.fromEntries(EQUIPMENT_SLOTS.map(s=>[s.id,null]));
 export function normalizeEquipment(raw={}){
@@ -29,16 +33,18 @@ export function claimStarterEquipment(p,id){
  for(const s of ['helmet','focus']){const item=id+'-'+s;if(!e.owned.includes(item))e.owned.push(item);e.slots[s]=item;}return result(p,e);
 }
 export function equipmentEffects(p){
- const e=read(p),sets={frost:0,thunder:0};for(const id of Object.values(e.slots))if(id)sets[EQUIPMENT_ITEMS[id].set]++;
- const set=Object.keys(SETS).find(k=>sets[k]>=4)||Object.keys(SETS).find(k=>sets[k]>=2)||null;
+ const e=read(p),sets=Object.fromEntries(Object.keys(SETS).map(id=>[id,0]));for(const id of Object.values(e.slots))if(id)sets[EQUIPMENT_ITEMS[id].set]++;
+ const set=Object.keys(SETS).sort((a,b)=>sets[b]-sets[a]).find(id=>sets[id]>=2)||null;
  return {slots:{...e.slots},sets,set,job:e.job,dashMultiplier:e.slots.boots?.endsWith('-boots')?.92:1,startGuard:!!e.slots.armor,
  frost:{pieces:sets.frost,pulse:sets.frost>=2||e.job==='frost',dash:sets.frost>=4,shatter:sets.frost>=6,radius:48+(e.slots.helmet==='frost-helmet'?15:0),slow:1.4+(e.slots.cape==='frost-cape'?.65:0),dashRadius:58+(e.slots.wings==='frost-wings'?23:0),match:e.slots.focus==='frost-focus'},
- thunder:{pieces:sets.thunder,chain:sets.thunder>=2||e.job==='thunder',dash:sets.thunder>=4,storm:sets.thunder>=6,radius:85+(e.slots.helmet==='thunder-helmet'?18:0),cooldown:3.2-(e.slots.cape==='thunder-cape'?.45:0),dashRadius:64+(e.slots.wings==='thunder-wings'?20:0),match:e.slots.focus==='thunder-focus'}};
+ thunder:{pieces:sets.thunder,chain:sets.thunder>=2||e.job==='thunder',dash:sets.thunder>=4,storm:sets.thunder>=6,radius:85+(e.slots.helmet==='thunder-helmet'?18:0),cooldown:3.2-(e.slots.cape==='thunder-cape'?.45:0),dashRadius:64+(e.slots.wings==='thunder-wings'?20:0),match:e.slots.focus==='thunder-focus'},
+ star:{pieces:sets.star,charge:sets.star>=2||e.job==='star',dash:sets.star>=4,nova:sets.star>=6,radius:45+(e.slots.helmet==='star-helmet'?14:0),targets:2+(e.slots.cape==='star-cape'?1:0),dashCharge:1+(e.slots.wings==='star-wings'?1:0),match:e.slots.focus==='star-focus'},
+ guardian:{pieces:sets.guardian,ward:sets.guardian>=2||e.job==='guardian',riposte:sets.guardian>=4,shock:sets.guardian>=6,radius:44+(e.slots.helmet==='guardian-helmet'?12:0),targets:2+(e.slots.wings==='guardian-wings'?1:0),cooldown:(sets.guardian>=6?10:14)-(e.slots.cape==='guardian-cape'?1:0),match:e.slots.focus==='guardian-focus'}};
 }
 /** Existing unique-run settlement must call exactly once. One targeted unique equipment piece per meaningful adventure; no stacking/farming. */
 export function settleEquipment(p,g,{firstClear=false}={}){
  const e=read(p);p.equipment=e;
- if(g.practice||g.duel||!g.stageId||!['won','lost'].includes(g.status))return {items:[],jobs:[]};
+ if(g.practice||g.duel||g.mastery||!g.stageId||!['won','lost'].includes(g.status))return {items:[],jobs:[]};
  const realVictory=g.status==='won'&&g.bossCleared===true,eliteReward=g.hasMoved===true&&g.t>=35&&(g.stats?.elites||0)>=1,earned=realVictory||eliteReward||(g.hasMoved===true&&g.t>=65&&g.saved>=38);
  if(!earned)return {items:[],jobs:[]};
  const active=g.equipmentBuild?.slots?g.equipmentBuild:equipmentEffects(p),jobs=[];
@@ -49,9 +55,9 @@ export function settleEquipment(p,g,{firstClear=false}={}){
 }
 export function initEquipment(g,p,{carried=false}={}){
  const allowed=!g.duel&&!g.mastery&&(g.campaign||g.practice),build=equipmentEffects(allowed?p:{});
- g.equipmentBuild=build;g.equipmentProc={frostAt:0,thunderAt:0,busy:false};
+ g.equipmentBuild=build;g.equipmentProc={frostAt:0,thunderAt:0,starCharge:0,guardianAt:0,busy:false};
  if(allowed&&!carried&&build.startGuard)g.player.guard=Math.max(1,g.player.guard||0);
- g.stats.equipmentFrost=0;g.stats.equipmentThunder=0;return build;
+ g.stats.equipmentFrost=0;g.stats.equipmentThunder=0;g.stats.equipmentStar=0;g.stats.equipmentGuardian=0;return build;
 }
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const live=(e,g)=>e.hp>0&&!e.shield&&!(e.phaseGateUntil>g.t)&&!(e.protectedUntil>g.t);
@@ -72,10 +78,26 @@ function chain(g,c,r,max,omit,emit,magicHit){
  if(targets.length){g.stats.equipmentThunder++;g.events?.push('gear-thunder');if(g.equipmentBuild.job==='thunder')g.player.windTime=Math.max(g.player.windTime||0,.75);}
  return targets;
 }
+const starTarget=g=>{const kit=g.equipmentBuild?.star,matched=kit?.match&&g.weapon==='star',synergy=g.cards?.some(c=>c==='quick'||c==='twin');return matched||synergy?3:4;};
+/** Charge on successful weapon collisions; return only the next charged-hit bonus.
+ * Model applies this before boss damage/rescue, so a burst cannot double-rescue its own target. */
+export function equipmentHitBonus(g,b){const kit=effects(g);return kit?.star?.charge&&b?.weapon&&!b.gearProc&&g.equipmentProc.starCharge>=starTarget(g)-1?(kit.job==='star'?2:1):0;}
+function starBurst(g,e,kit,emit,magicHit){
+ g.stats.equipmentStar++;g.events?.push('gear-star');emit?.(g,'gear-star',e.x,e.y,'rainbow',.78);
+ if(kit.star.nova&&magicHit)for(const other of around(g,e,kit.star.radius,[e.id]).slice(0,kit.star.targets))magicHit(g,other,e.x,e.y);
+}
+function guardianRiposte(g,kit,emit,magicHit){
+ if(!kit.guardian?.ward)return;
+ const synergy=g.cards?.includes('shield')||g.active==='orbit',match=kit.guardian.match&&g.weapon==='giant',r=kit.guardian.radius+(kit.guardian.riposte?20:0)+(match?12:0)+(synergy?8:0);
+ const targets=around(g,g.player,r).slice(0,kit.guardian.riposte?kit.guardian.targets+1:2);
+ for(const target of targets){if(magicHit)magicHit(g,target,g.player.x,g.player.y);if(target.kind!=='boss'&&kit.guardian.shock)target.frozen=Math.max(target.frozen||0,.5);}
+ g.stats.equipmentGuardian++;g.events?.push('gear-guardian');emit?.(g,'gear-guardian',g.player.x,g.player.y,'green',.75);
+}
 export function onEquipmentHit(g,e,b,{emit,magicHit}={}){
  const kit=effects(g);if(!kit||!b?.weapon||b.gearProc||(!live(e,g)&&e.hp>0))return;
  b.gearProc=true;
  proc(g,()=>{
+  if(kit.star?.charge){g.equipmentProc.starCharge++;if(g.equipmentProc.starCharge>=starTarget(g)){g.equipmentProc.starCharge=0;starBurst(g,e,kit,emit,magicHit);}}
   if(kit.frost.pulse&&g.t>=g.equipmentProc.frostAt){
    const frozen=e.slow>0||e.frozen>0,match=kit.frost.match&&g.weapon==='ice',synergy=g.cards?.includes('frost')||g.active==='trail';
    g.equipmentProc.frostAt=g.t+(kit.job==='frost'?2.15:2.8);
@@ -91,12 +113,14 @@ export function onEquipmentHit(g,e,b,{emit,magicHit}={}){
 }
 export function onEquipmentDash(g,{emit,magicHit}={}){
  const kit=effects(g);if(!kit)return;g.player.dashCD*=kit.dashMultiplier;
- proc(g,()=>{if(kit.frost.dash||kit.job==='frost')chill(g,g.player,kit.frost.dashRadius,kit.frost.slow,kit.frost.dash?.65:.38,emit);
+ proc(g,()=>{if(kit.star?.charge&&(kit.star.dash||kit.job==='star')){g.equipmentProc.starCharge=Math.min(starTarget(g)-1,g.equipmentProc.starCharge+kit.star.dashCharge);emit?.(g,'gear-star-charge',g.player.x,g.player.y,'rainbow',.35);}
+  if(kit.guardian?.ward&&!g.player.guard&&g.t>=g.equipmentProc.guardianAt){g.player.guard=1;g.equipmentProc.guardianAt=g.t+kit.guardian.cooldown-(kit.job==='guardian'?2:0);g.events?.push('guard-gain');emit?.(g,'guard-gain',g.player.x,g.player.y,'green',.55);}
+  if(kit.frost.dash||kit.job==='frost')chill(g,g.player,kit.frost.dashRadius,kit.frost.slow,kit.frost.dash?.65:.38,emit);
   if(kit.thunder.dash||kit.job==='thunder'){g.player.inv=Math.max(g.player.inv||0,.42);chain(g,g.player,kit.thunder.dashRadius,kit.thunder.storm?3:2,[],emit,magicHit);}
  });
 }
 export function onEquipmentGuard(g,{emit,magicHit}={}){
- const kit=effects(g);if(!kit)return;proc(g,()=>{if(kit.slots.armor==='frost-armor')chill(g,g.player,34,1,.25,emit);if(kit.slots.armor==='thunder-armor'&&kit.thunder.chain)chain(g,g.player,42,1,[],emit,magicHit);});
+ const kit=effects(g);if(!kit)return;proc(g,()=>{if(kit.slots.armor==='frost-armor')chill(g,g.player,34,1,.25,emit);if(kit.slots.armor==='thunder-armor'&&kit.thunder.chain)chain(g,g.player,42,1,[],emit,magicHit);guardianRiposte(g,kit,emit,magicHit);});
 }
 const POS={cape:{x:-12,y:-4,w:47,h:42,depth:9.5},wings:{x:-12,y:-14,w:88,h:52,depth:9.6},armor:{x:-4,y:0,w:19,h:15,depth:10.15},boots:{x:1,y:10,w:21,h:13,depth:10.16},helmet:{x:-5,y:-46,w:25,h:19,depth:10.18},focus:{x:25,y:-11,w:20,h:24,depth:10.2}};
 export function equipmentAppearance(p){
@@ -115,12 +139,17 @@ export function drawEquipment(scene,g,{reduced=false}={}){
   scene.sized?.(img,part.w,part.h);img.setPosition(p.x+part.x*face,p.y+part.y+bob+drift).setVisible(true).setDepth(part.depth).setFlipX(face<0).setAlpha(part.slot==='cape'?.96:1).setRotation((['wings','cape'].includes(part.slot)?swing*.07:0)*face);
  }
  for(const [key,img] of scene.equipmentLayer)if(!seen.has(key))img.setVisible(false);
- if(look.tint){const a=scene.equipmentAura??(scene.equipmentAura=scene.add.graphics().setDepth(9.3));a.clear();a.fillStyle(look.tint,.12).fillEllipse(p.x,p.y+9,58,18);a.lineStyle(1.8,look.tint,reduced?.42:.33+Math.sin(g.t*3)*.12).strokeEllipse(p.x,p.y+8,54,14);if(look.job&&!reduced)for(let i=0;i<5;i++){const q=g.t*1.25+i*6.283/5;a.fillStyle(look.tint,.75).fillCircle(p.x+Math.cos(q)*30,p.y-22+Math.sin(q)*14,1.6);}}
+ if(look.tint){const a=scene.equipmentAura??(scene.equipmentAura=scene.add.graphics().setDepth(9.3));a.clear();a.fillStyle(look.tint,.12).fillEllipse(p.x,p.y+9,58,18);a.lineStyle(1.8,look.tint,reduced?.42:.33+Math.sin(g.t*3)*.12).strokeEllipse(p.x,p.y+8,54,14);if(look.job&&!reduced)for(let i=0;i<5;i++){const q=g.t*1.25+i*6.283/5;a.fillStyle(look.tint,.75).fillCircle(p.x+Math.cos(q)*30,p.y-22+Math.sin(q)*14,1.6);}
+  if(g.equipmentBuild.star?.charge){const count=starTarget(g)-1,ready=Math.min(count,g.equipmentProc?.starCharge||0);for(let i=0;i<count;i++){const x=p.x+(i-(count-1)/2)*9,y=p.y+17;a.fillStyle(i<ready?0xffd6fb:0xa17ca6,i<ready?1:.35).fillCircle(x,y,2.7);if(i<ready)a.lineStyle(1,0xfff5bd,.8).strokeCircle(x,y,3.6);}}
+  if(g.equipmentBuild.guardian?.ward&&!p.guard){const available=g.t>=(g.equipmentProc?.guardianAt||0);a.lineStyle(1.5,available?0xc7ffe3:0x6eaf8f,available?.9:.35).strokeEllipse(p.x,p.y+10,61,21);}
+ }
  else scene.equipmentAura?.clear();
 }
 export function drawEquipmentEffect(fx,e,low=false){
  const a=e.ttl/e.max,progress=1-a;
  if(e.type==='gear-frost'){const r=13+progress*60;fx.lineStyle(2.5,0x9feeff,a).strokeCircle(e.x,e.y,r);fx.fillStyle(0x9feeff,a*.1).fillCircle(e.x,e.y,r);for(let i=0;i<(low?6:10);i++){const q=i*Math.PI*2/(low?6:10)+progress*.4,x=e.x+Math.cos(q)*r,y=e.y+Math.sin(q)*r;fx.lineStyle(2,0xe8ffff,a).lineBetween(x-3,y,x+3,y).lineBetween(x,y-3,x,y+3);}return true;}
+ if(e.type==='gear-star'||e.type==='gear-star-charge'){const n=e.type==='gear-star'?8:5,r=(e.type==='gear-star'?12+progress*51:8+progress*23);fx.fillStyle(0xf9b5fb,a*.14).fillCircle(e.x,e.y,r);fx.lineStyle(2.2,0xf5c6ff,a).strokeCircle(e.x,e.y,r);for(let i=0;i<(low?Math.min(n,5):n);i++){const q=i*Math.PI*2/n+progress*.5,x=e.x+Math.cos(q)*r,y=e.y+Math.sin(q)*r;fx.lineStyle(2,0xffedb4,a).lineBetween(x-4,y,x+4,y).lineBetween(x,y-5,x,y+5);}return true;}
+ if(e.type==='gear-guardian'){const r=19+progress*55;fx.fillStyle(0x83e6b2,a*.11).fillCircle(e.x,e.y,r);fx.lineStyle(4,0x79ddad,a*.65).strokeCircle(e.x,e.y,r);fx.lineStyle(1.7,0xf9f6c7,a).strokeCircle(e.x,e.y,r+5);for(let i=0;i<(low?5:9);i++){const q=i*Math.PI*2/(low?5:9),x=e.x+Math.cos(q)*r,y=e.y+Math.sin(q)*r;fx.fillStyle(0xe9faca,a).fillCircle(x,y,2.8);}return true;}
  if(e.type==='gear-thunder'){const x0=e.fromX??e.x,y0=e.fromY??e.y,dx=e.x-x0,dy=e.y-y0,len=Math.hypot(dx,dy)||1,points=[{x:x0,y:y0}];for(let i=1;i<5;i++){const off=(i%2?1:-1)*(low?3:9);points.push({x:x0+dx*i/5-dy/len*off,y:y0+dy*i/5+dx/len*off});}points.push({x:e.x,y:e.y});fx.lineStyle(7,0xa47cff,a*.32).strokePoints(points,false);fx.lineStyle(3,0xffd55c,a).strokePoints(points,false);fx.lineStyle(1,0xffffff,a).strokePoints(points,false);fx.lineStyle(2,0xffe59e,a).strokeCircle(e.x,e.y,9+progress*16);return true;}
  return false;
 }
@@ -128,21 +157,24 @@ export function drawEquipmentProjectile(tracer,g,b,low=false){
  const id=g.equipmentBuild?.slots?.focus,set=EQUIPMENT_ITEMS[id]?.set;if(!set||!b.weapon||!tracer)return false;
  const d=Math.hypot(b.vx,b.vy)||1,dx=b.vx/d,dy=b.vy/d,len=low?11:20,x0=b.x-dx*len,y0=b.y-dy*len;
  if(set==='frost'){tracer.lineStyle(low?2:4,0x80d9ec,.4).lineBetween(x0,y0,b.x,b.y);if(!low){tracer.fillStyle(0xebffff,.9).fillCircle(x0,y0,1.9);tracer.lineStyle(1.2,0xf0ffff,.85).lineBetween(x0-3,y0,x0+3,y0).lineBetween(x0,y0-3,x0,y0+3);}}
+ else if(set==='star'){tracer.lineStyle(low?2:5,0xc68eea,.5).lineBetween(x0,y0,b.x,b.y);if(!low){tracer.lineStyle(1.5,0xffefb2,.95).lineBetween(x0-4,y0,x0+4,y0).lineBetween(x0,y0-4,x0,y0+4);}}
+ else if(set==='guardian'){tracer.lineStyle(low?2:5,0x7acb9a,.46).lineBetween(x0,y0,b.x,b.y);if(!low){tracer.fillStyle(0xeaf8b9,.85).fillCircle(x0,y0,2.3);tracer.lineStyle(1.5,0x8fdbb6,.85).strokeCircle(x0,y0,4);}}
  else{const points=[{x:x0,y:y0},{x:x0+dx*len*.35+dy*4,y:y0+dy*len*.35-dx*4},{x:x0+dx*len*.65-dy*3,y:y0+dy*len*.65+dx*3},{x:b.x,y:b.y}];tracer.lineStyle(low?2:4,0x9763e8,.45).strokePoints(points,false);if(!low)tracer.lineStyle(1.3,0xffe8a1,.85).strokePoints(points,false);}
  return true;
 }
 const img=(id,cls='')=>`<img src="./bubble-assets/${id}.webp" class="${cls}" alt="" draggable="false">`,heroLabel={hero:'兔兔',bear:'熊熊',cat:'喵喵'},heroId=p=>Object.hasOwn(heroLabel,p?.selected?.hero)?p.selected.hero:'hero',jobArt=(job,hero)=>isSet(job)?'job-'+job+'-'+hero:'v16-'+hero,slotBadge={helmet:'♛',armor:'◇',boots:'✦',cape:'⌁',wings:'⋈',focus:'✧'};
+const kitProgress=(n)=>`<span class="gear-progress" aria-hidden="true">${Array.from({length:6},(_,i)=>`<i class="${i<n?'filled':''}"></i>`).join('')}</span>`;
 function renderDoll(p,kit,e){const hero=heroId(p),look=equipmentAppearance(kit),fullJob=Object.keys(SETS).find(id=>kit.sets[id]===6);return `<div class="gear-doll gear-doll-${hero}${fullJob?' gear-doll-full':''}" style="--gear-tint:${look.color||'#dec2ed'}"><div class="gear-doll-glow"></div>${img(fullJob?jobArt(fullJob,hero):'v16-'+hero,'gear-hero')}${fullJob?'':look.layers.map(i=>img(i.key,'gear-layer gear-layer-'+i.slot)).join('')}<span class="gear-class-name">${heroLabel[hero]}${e.job?' · '+SETS[e.job].job:''}</span></div>`;}
 export function renderEquipment(profile,{tab='gear',selectedSet}={}){
  const e=read(profile),kit=equipmentEffects(profile),hero=heroId(profile),set=isSet(selectedSet)?selectedSet:e.hunt;
  const tabButtons=`<div class="gear-tabs"><button data-equipment-tab="gear" class="${tab==='gear'?'selected':''}">装备</button><button data-equipment-tab="jobs" class="${tab==='jobs'?'selected':''}">职业转职</button></div>`;
  let body='';
- if(tab==='jobs'){body=`<div class="job-grid">${Object.entries(SETS).map(([id,d])=>{const owned=e.jobs.includes(id),selected=e.job===id;return `<article class="job-card ${id} ${selected?'selected':''}"><div class="job-art">${img(jobArt(id,hero))}<span class="job-tag">${d.badge}</span></div><h3>${d.job}</h3><p>${d.label}</p><small>${id==='frost'?'冰花闪跃 · 冻结敌群':'闪电突袭 · 连锁疾行'}</small><button class="${selected?'secondary':'primary'}" data-equipment-job="${id}" ${owned&&!selected?'':'disabled'}>${selected?'已转职':owned?'选择职业':'穿 2 件并通关 1 次'}</button></article>`;}).join('')}</div>${e.job?`<button class="secondary gear-reset-job" data-equipment-job="none">返回初始职业</button>`:''}`;}
+ if(tab==='jobs'){body=`<div class="job-grid">${Object.entries(SETS).map(([id,d])=>{const owned=e.jobs.includes(id),selected=e.job===id;return `<article class="job-card ${id} ${selected?'selected':''}"><div class="job-art">${img(jobArt(id,hero))}<span class="job-tag">${d.badge}</span></div><h3>${d.job}</h3><p>${d.label}</p><small>${({frost:'冰花闪跃 · 冻结敌群',thunder:'闪电突袭 · 连锁疾行',star:'快速蓄能 · 星光爆发',guardian:'闪跃护盾 · 格挡反击'})[id]}</small><button class="${selected?'secondary':'primary'}" data-equipment-job="${id}" ${owned&&!selected?'':'disabled'}>${selected?'已转职':owned?'选择职业':'穿 2 件并通关 1 次'}</button></article>`;}).join('')}</div>${e.job?`<button class="secondary gear-reset-job" data-equipment-job="none">返回初始职业</button>`:''}`;}
  else{
-  const shown=Object.values(EQUIPMENT_ITEMS).filter(o=>o.set===set);
-  body=`<div class="gear-hero-panel">${renderDoll(profile,kit,e)}<div class="gear-slots">${EQUIPMENT_SLOTS.map(({id,name})=>{const item=EQUIPMENT_ITEMS[e.slots[id]];return `<button class="gear-slot ${item?'filled '+item.set:''}" data-equipment-unequip="${id}" ${item?'':'disabled'} aria-label="${item?'卸下 '+item.name:name}">${item?img(item.art):`<span class="gear-slot-empty">${slotBadge[id]}</span>`}<small>${name}</small></button>`;}).join('')}</div></div><div class="gear-set-toggles">${Object.entries(SETS).map(([id,d])=>`<button data-equipment-set="${id}" class="${id===set?'selected':''}" style="--set-color:${d.color}">${img('gear-'+id+'-helmet')}<span><b>${d.name}</b><small>${kit.sets[id]}/6 装备</small></span><i>${id===e.hunt?'✦':''}</i></button>`).join('')}</div><div class="gear-bonus-row" style="--set-color:${SETS[set].color}">${SETS[set].bonus.map((b,i)=>`<span class="${kit.sets[set]>=(i+1)*2?'active':''}">${b}</span>`).join('')}</div>${!e.starter?`<button class="primary gear-claim" data-equipment-starter="${set}">领取 ${SETS[set].name} 入门套装</button>`:''}<div class="gear-collection-head"><b>收藏 ${e.owned.filter(id=>EQUIPMENT_ITEMS[id].set===set).length}/6</b>${e.starter?`<button class="secondary" data-equipment-hunt="${set}" ${e.hunt===set?'disabled':''}>${e.hunt===set?'当前掉落目标':'追踪此套装'}</button>`:''}</div><div class="gear-collection">${shown.map(o=>{const owned=e.owned.includes(o.id),worn=e.slots[o.slot]===o.id;return `<button class="gear-item ${o.set} ${owned?'':'locked'} ${worn?'equipped':''}" data-equipment-equip="${o.id}" ${owned&&!worn?'':'disabled'} aria-label="${o.name} ${o.desc}">${img(o.art)}<strong>${o.name}</strong><small>${owned?worn?'已装备':o.desc:'冒险掉落'}</small></button>`;}).join('')}</div>`;
+  const shown=Object.values(EQUIPMENT_ITEMS).filter(o=>o.set===set),brief=({frost:'冰泡泡命中 → 冰霜脉冲',thunder:'水晶泡泡命中 → 电光接力',star:'连续命中 → 蓄能星爆',guardian:'闪跃获得护盾 → 格挡反击'})[set];
+  body=`<div class="gear-hero-panel">${renderDoll(profile,kit,e)}<div class="gear-slots">${EQUIPMENT_SLOTS.map(({id,name})=>{const item=EQUIPMENT_ITEMS[e.slots[id]];return `<button class="gear-slot ${item?'filled '+item.set:''}" data-equipment-unequip="${id}" ${item?'':'disabled'} aria-label="${item?'卸下 '+item.name:name}">${item?img(item.art):img('gear-'+set+'-'+id,'gear-slot-empty-art')}<small>${name}</small></button>`;}).join('')}</div></div><div class="gear-set-toggles">${Object.entries(SETS).map(([id,d])=>`<button data-equipment-set="${id}" class="${id===set?'selected':''}" style="--set-color:${d.color}">${img('gear-'+id+'-helmet')}<span><b>${d.name}</b><small>${d.label}</small>${kitProgress(kit.sets[id])}</span><i>${id===e.hunt?'✦':''}</i></button>`).join('')}</div><div class="gear-playstyle" style="--set-color:${SETS[set].color}">${img('gear-'+set+'-focus')}<b>${brief}</b><small>${kit.sets[set]}/6</small></div><div class="gear-bonus-row" style="--set-color:${SETS[set].color}">${SETS[set].bonus.map((b,i)=>`<span class="${kit.sets[set]>=(i+1)*2?'active':''}">${b.replace(' 件 · ',' 件<br>')}</span>`).join('')}</div><div class="gear-collection-head"><b>收藏 ${e.owned.filter(id=>EQUIPMENT_ITEMS[id].set===set).length}/6</b>${e.starter?`<button class="secondary" data-equipment-hunt="${set}" ${e.hunt===set?'disabled':''}>${e.hunt===set?'当前掉落目标':'追踪此套装'}</button>`:''}</div><div class="gear-collection">${shown.map(o=>{const owned=e.owned.includes(o.id),worn=e.slots[o.slot]===o.id;return `<button class="gear-item ${o.set} ${owned?'':'locked'} ${worn?'equipped':''}" data-equipment-equip="${o.id}" ${owned&&!worn?'':'disabled'} aria-label="${o.name} ${o.desc}">${img(o.art)}<strong>${o.name}</strong><small>${owned?worn?'已装备':o.desc:'冒险掉落'}</small></button>`;}).join('')}</div>`;
  }
- return `<section class="shop-panel equipment-panel"><header class="shop-head"><button class="shop-back" data-action="home" aria-label="返回">${img('ui-v41-back')}</button><h2>装备工坊</h2><span class="gear-head-icon">${img('gear-frost-focus')}</span></header>${tabButtons}<div class="gear-scroll">${body}</div></section>`;
+ return `<section class="shop-panel equipment-panel"><header class="shop-head"><button class="shop-back" data-action="equipment-back" aria-label="返回">${img('ui-v41-back')}</button><h2>装备工坊</h2><span class="gear-head-icon">${img('gear-'+set+'-focus')}</span></header>${tabButtons}<div class="gear-scroll">${body}</div>${tab==='gear'&&!e.starter?`<div class="gear-starter-footer"><button class="primary gear-claim" data-equipment-starter="${set}">${img('gear-'+set+'-helmet')}<span>领取 ${SETS[set].name} 入门套装</span></button></div>`: ''}</section>`;
 }
 export function renderEquipmentRewards(reward){
  if(!reward?.items?.length&&!reward?.jobs?.length)return '';

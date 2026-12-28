@@ -17,7 +17,7 @@ test('starter grants one free two-piece set and cannot be farmed',()=>{
 test('targeted gear rewards and career choice never duplicate items',()=>{
  let p=claimStarterEquipment({},'thunder').profile,g=game({status:'won',bossCleared:true});initEquipment(g,p);
  const r=settleEquipment(p,g,{firstClear:true});assert.equal(r.items.length,1);assert.equal(r.jobs[0],'thunder');assert.equal(r.source,'boss');assert.equal(p.equipment.owned.length,3);assert.equal(chooseSpecialization(p,'thunder').ok,true);
- p=selectEquipmentHunt(p,'frost').profile;for(let i=0;i<12;i++)settleEquipment(p,g,{firstClear:true});assert.equal(p.equipment.owned.length,12);assert.equal(new Set(p.equipment.owned).size,12);assert.equal(settleEquipment(p,g).items.length,0);
+ p=selectEquipmentHunt(p,'frost').profile;for(let i=0;i<24;i++)settleEquipment(p,g,{firstClear:true});assert.equal(p.equipment.owned.length,24);assert.equal(new Set(p.equipment.owned).size,24);assert.equal(settleEquipment(p,g).items.length,0);
 });
 test('elite chest rewards one item after real play, not idle/quit; boss keeps first-clear two items without stacking',()=>{
  const p=claimStarterEquipment({},'frost').profile;
@@ -50,10 +50,10 @@ test('dash, guard and changeable careers use immutable snapshot; thunder dash ha
  assert.equal(chooseSpecialization(chooseSpecialization(profile('thunder'),null).profile,'thunder').ok,true);
 });
 test('mixed set counts, local images, UI and reward indicators',()=>{
- const p=profile('thunder');p.equipment.owned.push('frost-helmet');const q=equipItem(p,'frost-helmet').profile;assert.deepEqual(equipmentEffects(q).sets,{frost:1,thunder:5});const look=equipmentAppearance(q);assert.equal(look.layers.length,6);assert.equal(look.layers.find(l=>l.slot==='helmet').key,'gear-frost-tiara');assert.equal(equipmentTextureIds(q).length,6);
+ const p=profile('thunder');p.equipment.owned.push('frost-helmet');const q=equipItem(p,'frost-helmet').profile;assert.deepEqual(equipmentEffects(q).sets,{frost:1,thunder:5,star:0,guardian:0});const look=equipmentAppearance(q);assert.equal(look.layers.length,6);assert.equal(look.layers.find(l=>l.slot==='helmet').key,'gear-frost-tiara');assert.equal(equipmentTextureIds(q).length,6);
  let markup=renderEquipment(q);assert.match(markup,/装备工坊/);assert.match(markup,/data-equipment-unequip="helmet"/);markup=renderEquipment(q,{tab:'jobs'});assert.match(markup,/冰霜法师/);assert.match(markup,/雷霆术士/);assert.doesNotMatch(markup,/觉醒/);assert.match(renderEquipmentRewards({items:['frost-helmet'],jobs:['frost'],source:'elite'}),/精英宝箱/);
 });
-test('all 20 original equipment and job images have local files',()=>{assert.equal(EQUIPMENT_ART.length,20);for(const key of EQUIPMENT_ART)assert.ok(existsSync(new URL('../web/bubble-assets/'+key+'.webp',import.meta.url))||existsSync(new URL('../dist/bubble-assets/'+key+'.webp',import.meta.url)),key);});
+test('all 40 original equipment and job images have local files',()=>{assert.equal(EQUIPMENT_ART.length,40);for(const key of EQUIPMENT_ART)assert.ok(existsSync(new URL('../web/bubble-assets/'+key+'.webp',import.meta.url))||existsSync(new URL('../dist/bubble-assets/'+key+'.webp',import.meta.url)),key);});
 test('dedicated ice and thunder FX; projectile trails leave physical collisions unchanged',()=>{
  const calls=[],fx=new Proxy({},{get:(o,k)=>function(...args){calls.push(k);return fx}});const e={type:'gear-frost',x:5,y:10,ttl:.2,max:.4};
  assert.equal(drawEquipmentEffect(fx,e),true);assert.equal(drawEquipmentEffect(fx,{...e,type:'gear-thunder',fromX:0,fromY:0}),true);assert.equal(drawEquipmentEffect(fx,{...e,type:'ordinary'}),false);

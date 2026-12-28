@@ -12,7 +12,7 @@ test('campaign map matches player screenshot unlocks, preserves stage and trial 
  assert.equal(JSON.stringify(p),before);
 });
 test('harbor map gates by cleared islands and every active branch remains actionable',()=>{
- const p=partial();assert.deepEqual(ISLANDS.map(i=>islandStatus(p,i).expedition),[true,false,false]);
+ const p=partial();assert.deepEqual(ISLANDS.map(i=>islandStatus(p,i).expedition),[true,false,false,false]);
  let html=expeditionMap(p);assert.match(html,/data-trip="1"\s+aria-label/);assert.doesNotMatch(html,/data-trip="1"\s+disabled/);assert.match(html,/data-trip="2" disabled/);assert.match(html,/data-trip="3" disabled/);
  assert.ok(beginExpedition(p,1,'test-trip'));html=expeditionMap(p);assert.match(html,/data-path="calm"/);assert.match(html,/data-path="wild"/);assert.match(html,/data-action="route-launch" disabled/);
  assert.ok(pickPath(p,'wild'));html=expeditionMap(p);assert.match(html,/data-path="wild" aria-pressed="true"/);assert.match(html,/进入 精英秘径/);

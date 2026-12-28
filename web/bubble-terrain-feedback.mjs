@@ -1,7 +1,7 @@
 /** V43: visual-only terrain feedback, driven by existing model effects.
  * No gameplay state, collision, HP, reward or world coordinates are mutated.
  * Host renders the optional texture/transform and draws additional Phaser Graphics. */
-export const TERRAIN_EFFECT_TYPES=Object.freeze(['terrain-pad','terrain-fountain','terrain-chest']);
+export const TERRAIN_EFFECT_TYPES=Object.freeze(['terrain-pad','terrain-fountain','terrain-chest','coral-tide','coral-pearl']);
 const EFFECT_SET=new Set(TERRAIN_EFFECT_TYPES),HEROES=['hero','bear','cat'];
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),finite=(x,d=0)=>Number.isFinite(x)?x:d;
 const elapsed=e=>clamp(1-finite(e?.ttl)/Math.max(.001,finite(e?.max,1)));
@@ -10,12 +10,13 @@ const newest=(g,type)=>effects(g,type).reduce((a,b)=>!a||elapsed(b)<elapsed(a)?b
 const wave=u=>4*clamp(u)*(1-clamp(u));
 const heroName=g=>HEROES.includes(g?.hero)?g.hero:'hero';
 export const terrainPoseTexture=(hero,pose)=>'terrain-v43-'+hero+'-'+pose;
-export const terrainChestKey=stage=>stage?.chapter===3?'terrain-v43-frostchest-open':'terrain-v43-chest-open';
+export const terrainChestKey=stage=>stage?.chapter===4?'terrain-v47-coralchest-open':stage?.chapter===3?'terrain-v43-frostchest-open':'terrain-v43-chest-open';
 export function terrainTextureIds(stageId,hero='hero',practice=false){
  if(practice)return [];
  const chapter=typeof stageId==='object'?stageId?.chapter:Number(String(stageId).split('-')[0]);
  const name=HEROES.includes(hero)?hero:'hero';
  if(chapter===2)return [terrainPoseTexture(name,'spring'),terrainPoseTexture(name,'heal'),'terrain-v43-chest-open'];
+ if(chapter===4)return [terrainPoseTexture(name,'ice'),terrainPoseTexture(name,'heal'),'terrain-v47-coralchest-open'];
  if(chapter===3)return [terrainPoseTexture(name,'ice'),terrainPoseTexture(name,'heal'),'terrain-v43-frostchest-open'];
  return ['terrain-v43-chest-open'];
 }
@@ -23,7 +24,7 @@ export function terrainTextureIds(stageId,hero='hero',practice=false){
  * dy/scale/rotation are applied to the sprite only, never g.player. */
 export function terrainHeroPose(g,{reduced=false}={}){
  const p=g?.player;if(!p)return null;
- const spring=newest(g,'terrain-pad'),heal=newest(g,'terrain-fountain'),name=heroName(g);
+ const spring=newest(g,'terrain-pad'),heal=newest(g,'terrain-fountain')||newest(g,'coral-pearl'),name=heroName(g);
  if(spring){
   const u=elapsed(spring),jump=wave((u-.11)/.89),squash=u<.14?Math.sin(Math.PI*u/.14):0;
   return {type:'spring',key:p.hurt>0?null:terrainPoseTexture(name,'spring'),dy:-jump*(reduced?9:33),
@@ -34,7 +35,7 @@ export function terrainHeroPose(g,{reduced=false}={}){
   const u=elapsed(heal),bounce=wave(u);
   return {type:'heal',key:p.hurt>0?null:terrainPoseTexture(name,'heal'),dy:-bounce*(reduced?2:6),sx:1,sy:1,rotation:0,shadow:1,progress:u};
  }
- if(p.onRink){
+ if(p.onRink||p.inCurrent){
   const vx=finite(p.iceVX),vy=finite(p.iceVY),speed=Math.min(1.5,Math.hypot(vx,vy));
   return {type:'ice',key:p.hurt>0?null:terrainPoseTexture(name,'ice'),dy:0,sx:1,sy:1,
    rotation:reduced?0:clamp(vx,-1,1)*.085,shadow:1,progress:0,speed};
@@ -72,6 +73,9 @@ export const TERRAIN_SFX=Object.freeze({
  'fountain-used':[[640,1140,.18,.038,'sine'],[1360,1910,.16,.019,'triangle']],
  'campfire-used':[[360,760,.23,.027,'sine'],[900,1250,.17,.015,'triangle']],
  'rink-enter':[[1580,470,.12,.026,'triangle'],[950,1420,.09,.015,'sine']],
+ 'coral-current':[[640,440,.15,.025,'sine']],
+ 'coral-tide':[[440,840,.18,.03,'sine'],[880,1200,.12,.022,'triangle']],
+ 'coral-pearl':[[680,1100,.2,.035,'sine'],[990,1700,.16,.025,'triangle']],
  'chest-used':[[410,1030,.19,.04,'sine'],[1190,1840,.24,.029,'triangle']]
 });
 const heart=(fx,x,y,size,alpha,color=0xf58eac)=>{
@@ -142,7 +146,8 @@ export function drawTerrainFeedback(fx,g,{reduced=false}={}){
  if(!fx||!g?.player)return 0;let drawn=0;
  for(const e of (g.effects||[]).filter(x=>x?.ttl>0&&x.max>0&&isTerrainEffect(x)).slice(-6)){
   if(e.type==='terrain-pad')drawSpring(fx,g,e,reduced);
-  else if(e.type==='terrain-fountain')drawHeal(fx,g,e,reduced);
+  else if(e.type==='coral-tide')drawSpring(fx,g,e,reduced);
+  else if(e.type==='terrain-fountain'||e.type==='coral-pearl')drawHeal(fx,g,e,reduced);
   else drawChest(fx,e,reduced);drawn++;
  }
  drawIce(fx,g,reduced);return drawn;

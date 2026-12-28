@@ -7,7 +7,7 @@ test('visual home preserves all access points, shows next stage, stars and true 
  const p=normalizeProfile({schema:22,stars:456,stageClears:['1-1','1-2','1-3','2-1'],unlocked:{hero:['cat'],bubble:['giant']},selected:{hero:'cat',bubble:'giant'}}),before=JSON.stringify(p);
  const html=renderHome(p,true,'<div>goal</div>');
  for(const a of ['settings','shop','map','weapons','garden','expedition','practice'])assert.ok(html.includes('data-action="'+a+'"'),a);
- assert.match(html,/2-2 · 迷雾菇沼/);assert.match(html,/456 颗星星/);assert.match(html,/通关 4\/9/);
+ assert.match(html,/2-2 · 迷雾菇沼/);assert.match(html,/456 颗星星/);assert.match(html,/通关 4\/12/);
  assert.equal((html.match(/span class="complete"/g)||[]).length,4);assert.equal(JSON.stringify(p),before);
  assert.match(renderHome(p,false),/data-action="map" disabled/);
 });

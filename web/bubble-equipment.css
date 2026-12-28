@@ -1,4 +1,4 @@
-/* Equipment workshop: avatar fitting first, two clear build choices, minimal text. */
+/* Equipment workshop: avatar fitting first, four clear build choices, minimal text. */
 .equipment-panel{display:flex;flex-direction:column;overflow:hidden;max-height:100%;height:100%;gap:8px;padding:12px 14px 10px;}
 .equipment-panel .shop-head{flex:none;margin:0;min-height:44px}
 .gear-head-icon{display:grid;place-items:center;width:42px;height:40px}
@@ -73,3 +73,31 @@
 @media(max-height:650px){.equipment-panel{gap:6px;padding:8px 10px}.gear-scroll{gap:6px}.gear-hero-panel{min-height:141px}.gear-doll{min-height:138px}.gear-hero,.gear-doll-full .gear-hero{height:111px}.gear-slot img{height:30px}.gear-slot{min-height:43px}.gear-item img{height:49px}.gear-item{min-height:87px}.job-art{height:121px}}
 @media(max-width:340px){.gear-set-toggles button{grid-template-columns:27px minmax(0,1fr) 6px;gap:2px;padding:3px}.gear-set-toggles img{width:27px;height:32px}.gear-set-toggles b{font-size:12px}.gear-item strong,.job-card button{font-size:11px}.gear-bonus-row span{font-size:9px}.job-grid{gap:6px}}
 @media(prefers-reduced-motion:reduce){.gear-layer-wings{animation:none}}
+
+/* Four playstyles retain the compact 2 x 2 selector even on 320px phones. */
+.gear-slot.filled.star,.gear-item.star{background:linear-gradient(145deg,#ffedf9,#fff9fc);border-color:#dca6e4;box-shadow:0 2px 0 #e4c0e9}
+.gear-slot.filled.guardian,.gear-item.guardian{background:linear-gradient(145deg,#e3f8ed,#fffdf3);border-color:#a1d7b5;box-shadow:0 2px 0 #b8dfca}
+.gear-item.star.locked,.gear-item.guardian.locked{background:#f1eaf4;border-color:#e6dae9;box-shadow:none}
+.job-card.star{border-color:#d6a4e5;box-shadow:0 3px 0 #e1c1ea}.job-card.guardian{border-color:#a1d7b5;box-shadow:0 3px 0 #c1dfce}
+.job-card.star .job-art{background:radial-gradient(ellipse,#fff8dc,#f3d9fa 65%,#e4cbf1)}.job-card.guardian .job-art{background:radial-gradient(ellipse,#fffada,#dcf7e6 65%,#cce8dc)}
+.job-card.star .job-tag{color:#bc72d6}.job-card.guardian .job-tag{color:#6fbd91}
+.gear-set-toggles button{min-height:62px}.gear-set-toggles span{min-width:0}.gear-set-toggles small{font-size:10px;line-height:1.2;margin:2px 0}
+.gear-progress{display:flex;gap:3px;margin-top:3px;height:6px;align-items:center}.gear-set-toggles .gear-progress i{display:block;width:9px;height:5px;border-radius:3px;background:#dfd2df}.gear-set-toggles .gear-progress i.filled{background:var(--set-color);box-shadow:0 0 0 1px color-mix(in srgb,var(--set-color) 65%,#70436d)}
+.gear-playstyle{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:6px;border:1.5px solid color-mix(in srgb,var(--set-color) 50%,#e9d5ef);border-radius:12px;background:linear-gradient(100deg,color-mix(in srgb,var(--set-color) 17%,#fff),#fffaf5);padding:3px 9px;color:#6d507f;min-height:38px;flex:none}.gear-playstyle img{width:31px;height:31px;object-fit:contain}.gear-playstyle b{font-size:12px}.gear-playstyle small{font-size:10px;color:#755e82;font-weight:900}
+.gear-bonus-row span{font-size:11px;line-height:1.3;margin-top:-2px;padding:5px 2px}.gear-bonus-row span.active{border-radius:9px}
+@media(max-width:340px){.gear-set-toggles button{min-height:57px}.gear-set-toggles .gear-progress i{width:6px}.gear-playstyle b{font-size:11px}.gear-playstyle{padding:3px 6px}.gear-bonus-row span{font-size:10px}}
+
+.gear-slot img.gear-slot-empty-art{filter:grayscale(1) sepia(.2) hue-rotate(218deg) saturate(.45);opacity:.32;mix-blend-mode:multiply}
+.gear-slot.filled img{filter:drop-shadow(0 1px 1px #79558e35)}
+.gear-claim{min-height:44px;background:linear-gradient(165deg,#ffe4f8,#edbce8);color:#6a427f;border-color:#ca8cd6;font-weight:900}
+
+.gear-starter-footer{flex:none;border-top:1px solid #e9d9e4;background:linear-gradient(#fffbf0,#fff2fb);padding:5px 0 1px}
+.gear-starter-footer .gear-claim{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:13px}
+.gear-starter-footer .gear-claim img{height:31px;width:33px;object-fit:contain}
+.job-card button:disabled:not(.secondary){background:#eee6ee;border:1.5px solid #ded0df;box-shadow:none;color:#917d9c;opacity:1}
+.job-card button:disabled.secondary{background:#e2f0e2;border-color:#b9d4b7;color:#648b76;opacity:1}
+@media(max-height:650px){.gear-starter-footer .gear-claim{padding:4px 5px;min-height:38px}.gear-starter-footer .gear-claim img{height:27px;width:28px}}
+@media(max-height:650px) and (max-width:340px){
+ .gear-hero-panel{min-height:130px}.gear-doll{min-height:128px}.gear-hero,.gear-doll-full .gear-hero{height:101px}
+ .gear-slot{min-height:39px}.gear-slot img{height:26px}.gear-scroll{gap:5px}
+}

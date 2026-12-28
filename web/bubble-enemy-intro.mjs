@@ -1,11 +1,12 @@
 /** First-encounter introductions; the host pauses simulation and persists seen IDs.
  * Queue time uses simulation seconds, presentation time visible frame milliseconds. */
-import {BESTIARY,CHAPTERS,STAGE} from './bubble-chapters.mjs?v=44';
-const ELITES=new Set(['elite','mush-elite','ice-elite']);
+import {BESTIARY,CHAPTERS,STAGE} from './bubble-chapters.mjs?v=50';
+const ELITES=new Set(['elite','mush-elite','ice-elite','coral-elite']);
 const CHAPTER_ENEMIES=Object.freeze({
  1:['mint','peach','plum','spitter','elite'],
  2:['hopper','splitter','sporeling','protector','mush-elite','mint','peach','plum','spitter'],
- 3:['ice-flurry','ice-skater','ice-wisp','ice-armor','ice-elite','mint']
+ 3:['ice-flurry','ice-skater','ice-wisp','ice-armor','ice-elite','mint'],
+ 4:['coral-crab','coral-jelly','coral-puffer','coral-elite','mint']
 });
 const TIPS=Object.freeze({
  mint:'保持移动，别被贴身包围',peach:'冲刺前会预警，向侧面闪避',plum:'生命较厚，拉开距离持续攻击',
@@ -16,7 +17,8 @@ const TIPS=Object.freeze({
  'ice-armor':'巨型泡泡能更快破除冰铠','ice-elite':'侧闪躲滑冲，再避开冻结落点',
  'boss-1-1':'警示圈出现后马上离开','boss-1-2':'交错警示圈间留有安全空隙','boss-1-3':'护盾展开时闪避，消退后攻击',
  'boss-2-1':'看准跳跃落点，用弹跳板躲开','boss-2-2':'绕开孢子陷阱，必要时靠近魔法泉','boss-2-3':'先救援护卫，再攻击菌冠王',
- 'boss-3-1':'划线雪暴来临时向侧面闪避','boss-3-2':'破除冰铠，远离冻结法阵','boss-3-3':'注意冰线与交错冰圈的安全空隙'
+ 'boss-3-1':'划线雪暴来临时向侧面闪避','boss-3-2':'破除冰铠，远离冻结法阵','boss-3-3':'注意冰线与交错冰圈的安全空隙',
+ 'coral-crab':'直线冲刺前先沿侧面靠近','coral-jelly':'侧移穿过交错潮圈','coral-puffer':'膨胀时离开环形预警','coral-elite':'滑冲后还有延迟潮圈','boss-4-1':'双钳落点预警后，向侧面闪避','boss-4-2':'从月轮留出的缺口通过','boss-4-3':'避开中心潮圈，从星环缺口穿过'
 });
 export const ENEMY_INTRO_KEYS=Object.freeze(Object.keys(BESTIARY));
 const KEY_SET=new Set(ENEMY_INTRO_KEYS);

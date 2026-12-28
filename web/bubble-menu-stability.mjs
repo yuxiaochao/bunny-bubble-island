@@ -1,5 +1,5 @@
 /** Keep intra-panel state updates visually continuous on small mobile browsers. */
-const CONTAINERS=['.shop-items','.shop-scroll','.settings-scroll','.result-scroll','.rank-scroll','.cart-scroll','.trial-hall-body','.gear-scroll','.lab-body','.research-scroll','.book-scroll','.archive-scroll','.weapons-scroll','.garden-scroll','.cards','.overlay-scroll'];
+const CONTAINERS=['.shop-items','.shop-scroll','.settings-scroll','.result-scroll','.rank-scroll','.cart-scroll','.trial-hall-body','.gear-scroll','.hero-awake-scroll','.lab-body','.research-scroll','.book-scroll','.archive-scroll','.weapons-scroll','.garden-scroll','.cards','.overlay-scroll'];
 export function captureMenuScroll(root){
  if(!root)return null;const positions={};
  for(const name of CONTAINERS){const node=root.querySelector?.(name);if(node)positions[name]=Math.max(0,Number(node.scrollTop)||0);}
