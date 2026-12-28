@@ -1,0 +1,101 @@
+/* V42. One arena, three waypoints, three difficulty sigils, one boss duel.
+   Scope to the trial hall: record/challenge/bestiary retain their own UI. */
+.trial-hall-v42{--trial-accent:#7caa84;--trial-edge:#bcd9b0;--trial-glow:#ecf4d7;--trial-ink:#53745b;height:min(100%,760px);max-height:100%;min-height:0;gap:7px;padding:10px!important;overflow:hidden!important}
+.trial-hall-v42.trial-theme-2{--trial-accent:#b18ac9;--trial-edge:#dcc4e1;--trial-glow:#f5e8df;--trial-ink:#75568f}
+.trial-hall-v42.trial-theme-3{--trial-accent:#83b9d9;--trial-edge:#c5e0ef;--trial-glow:#e7f1fa;--trial-ink:#577eaa}
+.trial-hall-v42 .trial-hall-head{flex:none;padding:1px 2px 6px}
+.trial-hall-v42 .trial-hall-head h2{font-size:clamp(20px,5.9vw,26px);white-space:nowrap}
+.trial-hall-v42 .trial-hall-total{gap:3px;min-width:0;padding:5px 8px;white-space:nowrap}
+.trial-hall-total>img{width:25px!important;height:25px!important;object-fit:contain}
+.trial-hall-total>b{font-size:18px!important;font-variant-numeric:tabular-nums}
+.trial-hall-v42 .archive-tabs{flex:none}
+.trial-hall-islands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:none}
+.trial-hall-island{display:flex;align-items:center;justify-content:center;gap:3px;padding:4px 2px;min-width:0;min-height:42px;background:#fcf5e7;border:1px solid #e0d0bf;border-radius:12px;color:#786589;font-size:11px;line-height:1.05}
+.trial-hall-island img{width:32px;height:32px;flex:none;object-fit:contain;filter:drop-shadow(0 1px 1px #7468522b)}
+.trial-hall-island b{white-space:nowrap;min-width:0;font-size:12px}
+.trial-hall-island.selected{background:var(--trial-glow);border:1.5px solid var(--trial-accent);color:var(--trial-ink);box-shadow:0 2px 0 var(--trial-edge)}
+.trial-hall-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:9px;overflow-y:auto;overflow-x:hidden;padding:1px 1px 5px;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y}
+.trial-hall-feature{flex:1 0 auto;min-height:0;max-height:365px;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#fff8ed,var(--trial-glow));border:1.5px solid var(--trial-edge);border-radius:17px;box-shadow:0 3px 0 #a38b9a22;display:flex;flex-direction:column}
+.trial-hall-poster{min-height:118px;height:clamp(118px,20vh,182px);position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;flex:1 0 auto;background:linear-gradient(90deg,#fffcf1f1 0%,#fff8e8e9 27%,#fff2d58a 54%,#f5e3df13 100%),var(--trial-terrain) center 47%/cover no-repeat;border-bottom:1px solid var(--trial-edge)}
+.trial-hall-poster::after{content:"";position:absolute;inset:0 0 auto 0;height:35%;background:linear-gradient(180deg,#ffffff79,transparent);z-index:-1;pointer-events:none}
+.trial-poster-glow{position:absolute;inset:0 1% 0 auto;width:57%;background:radial-gradient(ellipse at 50% 47%,#fff4c9a8 0%,#fff7d53d 40%,transparent 72%);z-index:-1}
+.trial-poster-info{position:relative;z-index:1;max-width:61%;min-width:0;padding:11px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;color:#6d5385;text-align:left}
+.trial-poster-code{background:#fffdf7e6;border:1px solid var(--trial-edge);border-radius:8px;padding:3px 8px;color:var(--trial-ink);font-size:12px;font-weight:950;line-height:1.1;box-shadow:0 1px 1px #6e526126}
+.trial-poster-info h3{font-size:clamp(23px,6.3vw,30px);line-height:1.12;color:#604977;margin:0;white-space:nowrap;letter-spacing:.02em;text-shadow:0 2px #fff9eeaa}
+.trial-poster-progress{display:flex;align-items:center;gap:4px;padding:2px 5px;border-radius:8px;background:#fffff4b8;color:#8d729a;white-space:nowrap}
+.trial-poster-progress b{font-size:13px;font-variant-numeric:tabular-nums}
+.trial-poster-stars{display:flex;gap:2px;align-items:center}
+.trial-poster-stars i{font-style:normal;line-height:1;color:#d6c9cb;font-size:19px;text-shadow:0 1px #fff}
+.trial-poster-stars i.done{color:#e8ad49;text-shadow:0 1px #b17c40}
+.trial-poster-lock{font-size:10px;color:#796e7c;background:#f5efebcc;border-radius:8px;padding:3px 5px;white-space:nowrap}
+.trial-poster-boss{position:absolute;right:2%;bottom:0;width:49%;height:96%;object-fit:contain;object-position:center bottom;z-index:0;filter:drop-shadow(0 7px 5px #67557d2d)}
+.trial-hall-poster.locked .trial-poster-boss{filter:grayscale(.48) saturate(.58) drop-shadow(0 5px 3px #71667625);opacity:.78}
+.trial-hall-poster.locked .trial-poster-info{gap:3px}
+.trial-hall-waypoints{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:none;padding:7px 6px 6px;min-height:65px;background:#fffcf1b8}
+.trial-hall-waypoints::before{content:"";position:absolute;left:16.6%;right:16.6%;top:21px;z-index:-1;border-top:3px dashed var(--trial-edge)}
+.trial-hall-waypoint{min-width:0;background:none;border:0;border-radius:9px;box-shadow:none!important;padding:0 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#756289;min-height:50px;cursor:pointer}
+.trial-waypoint-pin{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:48% 48% 48% 48%;border:1.5px solid var(--trial-edge);background:#fffdf1;color:var(--trial-ink);font-size:13px;font-weight:950;line-height:1;box-shadow:0 2px 0 #cbb6c744;transition:transform .15s ease-out}
+.trial-hall-waypoint> b{font-size:12px;white-space:nowrap;line-height:1.15;font-weight:850}
+.trial-hall-waypoint small{font-size:9px;line-height:1;white-space:nowrap;color:#9b8ba4;font-variant-numeric:tabular-nums}
+.trial-hall-waypoint.selected .trial-waypoint-pin{background:var(--trial-accent);color:white;border-color:#fff6ea;box-shadow:0 0 0 2px var(--trial-accent),0 3px 2px #8f72983a;transform:scale(1.05)}
+.trial-hall-waypoint.selected>b{color:var(--trial-ink)}
+.trial-hall-waypoint.selected small{color:var(--trial-ink)}
+.trial-hall-waypoint.locked .trial-waypoint-pin{background:#f2eee9;border-color:#cfc6c9;color:#8e8795;font-size:10px}
+.trial-hall-waypoint.locked>b{color:#9a8c9b}
+.trial-hall-waypoint.locked.selected .trial-waypoint-pin{border-color:#fbf8ef;box-shadow:0 0 0 2px #b8a6be}
+.trial-hall-waypoint.completed .trial-waypoint-pin{background:#e5f4d4;border-color:#a8ca96;color:#67935c}
+.trial-hall-ranks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:none}
+.trial-hall-rank{--rank-edge:#cfbcdf;--rank-ink:#775a91;--rank-tint:#f2e9f9;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;gap:3px;padding:7px 3px 6px;min-height:118px;color:var(--rank-ink);background:linear-gradient(180deg,#fffaf0,var(--rank-tint));border:1.5px solid var(--rank-edge);border-radius:14px;box-shadow:0 3px 0 #bba8cc52;text-align:center}
+.trial-hall-rank.rank-2{--rank-edge:#dfbea1;--rank-ink:#a36b40;--rank-tint:#f9e6d0}
+.trial-hall-rank.rank-3{--rank-edge:#d9aeca;--rank-ink:#a16182;--rank-tint:#f9e4ee}
+.trial-hall-rank.ready{border:2px solid var(--rank-ink);box-shadow:0 3px 0 var(--rank-edge),0 0 0 2px #fff4d5}
+.trial-hall-rank.done{--rank-edge:#b6d4a7;--rank-ink:#5f8c5e;--rank-tint:#e8f5dd;box-shadow:0 2px 0 #b2cb9b55}
+.trial-hall-rank.locked{background:#f5f0eb;--rank-edge:#ded2d2;--rank-ink:#978899;box-shadow:none;opacity:1!important}
+.trial-hall-rank.locked .trial-rank-icon{filter:saturate(.38);opacity:.57}
+.trial-rank-index{position:absolute;left:6px;top:6px;min-width:17px;height:19px;display:grid;place-items:center;border-radius:6px;background:#ffffffa8;font-weight:950;font-size:11px;line-height:1;color:var(--rank-ink)}
+.trial-rank-mark{position:absolute;right:6px;top:7px;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;font-size:9px;line-height:1;color:#a89ba8}
+.trial-rank-mark.done{background:#d9edc9;color:#5c9459;font-size:12px}
+.trial-rank-mark.play{background:#f8eab7;color:#bd9143}
+.trial-rank-mark.lock{background:#eee7e2;font-size:9px}
+.trial-rank-icon{position:relative;display:block;width:47px;height:43px;flex:none;margin-top:6px}
+.trial-rank-icon img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 1px #8975822c)}
+.trial-rank-loss{position:absolute;right:-4px;bottom:-1px;font-style:normal;font-size:10px;line-height:1;color:#a55f77;background:#fff4ee;border:1px solid #ddb2ba;border-radius:8px;padding:2px 4px}
+.trial-rank-name{font-size:14px;white-space:nowrap;line-height:1.15}
+.trial-rank-cue{font-size:10px;white-space:nowrap;line-height:1.1;min-height:11px}
+.trial-rank-reward{display:inline-flex;align-items:center;justify-content:center;gap:2px;margin-top:auto;line-height:1;background:#fff8e0;border:1px solid #e8d5b2;color:#96743e;border-radius:7px;padding:3px 5px;font-size:12px;font-weight:900;white-space:nowrap}
+.trial-rank-reward img{width:15px;height:14px;object-fit:contain}
+.trial-rank-reward.done{background:#f3faea;border-color:#d1e5bd;color:#64865b;font-size:10px}
+.trial-hall-rank.locked .trial-rank-reward{background:#eee9e5;border-color:#e3dcd8;color:#a3969e;font-size:10px}
+.trial-hall-duel{display:flex;align-items:center;justify-content:center;gap:6px;color:#62548f;text-align:left;min-width:0;min-height:56px;flex:none;background:linear-gradient(135deg,#edf4ff,#f1e6f8 70%);border:1.5px solid #bfc8e1;border-radius:14px;padding:6px 7px;box-shadow:0 3px 0 #bcc3dc66}
+.trial-duel-art{width:44px;height:43px;object-fit:contain;flex:none}
+.trial-duel-info{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.trial-duel-info b{font-size:17px;color:#69518e;line-height:1.06;white-space:nowrap}
+.trial-duel-info small{font-size:11px;line-height:1.1;white-space:nowrap;color:#786d98}
+.trial-duel-record{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:34px;line-height:1;color:#705994}
+.trial-duel-record b{font-size:17px;font-variant-numeric:tabular-nums}
+.trial-duel-record small{font-size:9px;color:#9384a9}
+.trial-duel-arrow{flex:none;width:26px;height:26px;display:grid;place-items:center;background:#fffdf3;border:1px solid #cab9d7;border-radius:9px;font-size:11px}
+.trial-duel-arrow img{height:21px;width:21px;object-fit:contain}
+.trial-hall-duel.locked{background:#f2eeed;border-color:#ded4d4;color:#948b9d;opacity:.75;box-shadow:none}
+.trial-hall-v42 button:focus-visible{outline:2px dashed var(--trial-accent);outline-offset:2px}
+.trial-hall-rank.ready:active,.trial-hall-rank.done:active,.trial-hall-duel:not(:disabled):active{transform:translateY(1px);box-shadow:none}
+@media(max-width:350px){
+ .trial-hall-v42{padding:8px!important;gap:5px}
+ .trial-hall-total{padding:4px 5px!important}.trial-hall-total>img{width:21px!important;height:21px!important}.trial-hall-total>b{font-size:15px!important}
+ .trial-hall-island{gap:2px;padding:3px 1px;min-height:36px}.trial-hall-island img{width:25px;height:27px}.trial-hall-island b{font-size:10px}
+ .trial-poster-info{padding:8px 9px}.trial-poster-info h3{font-size:21px}.trial-poster-code{font-size:11px}
+ .trial-hall-waypoint>b{font-size:11px}.trial-hall-rank{padding-left:2px;padding-right:2px}.trial-rank-name{font-size:12px}.trial-rank-cue{font-size:9px}
+ .trial-duel-info b{font-size:15px}.trial-duel-info small{font-size:10px}.trial-duel-art{width:36px;height:37px}.trial-duel-record b{font-size:15px}.trial-duel-arrow{width:22px;height:22px}.trial-duel-arrow img{width:17px;height:17px}
+}
+@media(max-height:650px){
+ .trial-hall-v42{padding:7px!important;gap:5px}
+ .trial-hall-body{gap:6px;justify-content:space-between;padding:0 1px 3px}
+ .trial-hall-island{min-height:34px}.trial-hall-island img{width:26px;height:26px}
+ .trial-hall-poster{height:100px;min-height:100px}.trial-poster-info{gap:3px;padding:6px 9px}.trial-poster-info h3{font-size:22px}.trial-poster-stars i{font-size:16px}
+ .trial-hall-waypoints{min-height:52px;padding:4px 5px;gap:2px}.trial-hall-waypoints::before{top:16px}.trial-hall-waypoint{gap:1px;min-height:43px}.trial-waypoint-pin{width:24px;height:24px;font-size:11px}
+ .trial-hall-rank{min-height:97px;gap:2px;padding:5px 2px 4px;border-radius:11px}.trial-rank-index{left:4px;top:4px;height:17px;font-size:10px}.trial-rank-mark{right:4px;top:4px;width:17px;height:17px}
+ .trial-rank-icon{width:37px;height:34px;margin-top:3px}.trial-rank-name{font-size:12px}.trial-rank-cue{font-size:9px}.trial-rank-reward{font-size:10px;padding:2px 4px}.trial-rank-reward img{width:12px;height:12px}
+ .trial-hall-duel{min-height:46px;padding:4px 6px}.trial-duel-art{width:34px;height:35px}
+}
+@media(max-height:530px){.trial-hall-poster{height:86px;min-height:86px}.trial-hall-waypoints{min-height:46px}.trial-waypoint-pin{width:22px;height:22px}.trial-hall-rank{min-height:88px}.trial-rank-icon{height:29px;width:32px}.trial-hall-duel{min-height:42px}.trial-duel-art{width:31px;height:32px}}
+@media(prefers-reduced-motion:reduce){.trial-waypoint-pin{transition:none}}

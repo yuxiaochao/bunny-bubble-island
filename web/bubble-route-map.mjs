@@ -1,11 +1,12 @@
-import {VOYAGE_NODES,voyageOptions,voyageAvailable,voyageDecisions,voyageTerms,voyageNodeAffordable} from './bubble-voyage.mjs?v=41';
-import {CARDS} from './bubble-model.mjs?v=41';
+import {featureAllowed} from './bubble-adventurer.mjs?v=42';
+import {VOYAGE_NODES,voyageOptions,voyageAvailable,voyageDecisions,voyageTerms,voyageNodeAffordable} from './bubble-voyage.mjs?v=42';
+import {CARDS} from './bubble-model.mjs?v=42';
 /** Visual navigation only. Existing unlock, route, reward and save logic stays authoritative. */
-import {ISLANDS,CHAPTERS,STAGE,stagesOf,nextStage,unlockedStage,chapterCleared,BESTIARY} from './bubble-chapters.mjs?v=41';
-import {PATHS,BOONS,expeditionAvailable,PROFESSIONS} from './bubble-expedition.mjs?v=41';
-import {highestTier} from './bubble-trials.mjs?v=41';
-import {WEAPONS} from './bubble-weapons.mjs?v=41';
-import {asset} from './bubble-assets-plan.mjs?v=41';
+import {ISLANDS,CHAPTERS,STAGE,stagesOf,nextStage,unlockedStage,chapterCleared,BESTIARY} from './bubble-chapters.mjs?v=42';
+import {PATHS,BOONS,expeditionAvailable,PROFESSIONS} from './bubble-expedition.mjs?v=42';
+import {highestTier} from './bubble-trials.mjs?v=42';
+import {WEAPONS} from './bubble-weapons.mjs?v=42';
+import {uiAsset as asset} from './bubble-assets-plan.mjs?v=42';
 const art=id=>`<img src="${asset(id)}" alt="" draggable="false">`;
 const bg=id=>`--terrain:url('${asset(id)}')`;
 const positions=[{x:25,y:18},{x:74,y:46},{x:29,y:73}];
@@ -19,13 +20,13 @@ export function chapterWaypoints(p,islandId){return stagesOf(islandId).map((s,in
 function islandNav(p,selected){
  return `<nav class="cart-island-nav" aria-label="选择岛屿">${ISLANDS.map(i=>{const s=islandStatus(p,i);return `<button class="mini-island ${selected===i.id?'selected':''} ${s.unlocked?'':'locked'}" data-island="${i.id}" aria-pressed="${selected===i.id}" style="${bg(i.art)}"><span class="mini-island-disc">${art(i.bossArt)}<i>${s.unlocked?(s.count===3?'✓':s.count+'/3'):'🔒'}</i></span><b>${i.name}</b></button>`}).join('')}</nav>`;
 }
-function chapterNode(s){
+function chapterNode(s,p){
  const done=s.state==='cleared',ok=s.state!=='locked',label=done?'已通关 · 重玩':ok?'开始冒险':'未解锁';
- return `<div class="cart-stage ${s.x>50?'side-right':'side-left'} ${s.state} ${s.recommended&&ok&&!done?'recommended':''}" style="--x:${s.x}%;--y:${s.y}%;${bg(s.map)}"><button class="cart-stage-node" data-stage="${s.id}" ${ok?'':'disabled'} aria-label="${s.id} ${s.name} ${label}" title="${s.mechanic}"><span class="cart-stage-disc">${art(s.bossArt)}<i>${done?'✓ '+s.id:ok?'▶ '+s.id:'🔒 '+s.id}</i></span><b>${s.name}</b></button>${done?`<button class="cart-trial" data-mastery="${s.id}" aria-label="${s.name} 星光试炼">✦ ${s.tier?`试炼 ${s.tier}/3`:'试炼'}</button>`:''}</div>`;
+ return `<div class="cart-stage ${s.x>50?'side-right':'side-left'} ${s.state} ${s.recommended&&ok&&!done?'recommended':''}" style="--x:${s.x}%;--y:${s.y}%;${bg(s.map)}"><button class="cart-stage-node" data-stage="${s.id}" ${ok?'':'disabled'} aria-label="${s.id} ${s.name} ${label}" title="${s.mechanic}"><span class="cart-stage-disc">${art(s.bossArt)}<i>${done?'✓ '+s.id:ok?'▶ '+s.id:'🔒 '+s.id}</i></span><b>${s.name}</b></button>${done&&featureAllowed(p,'trials')?`<button class="cart-trial" data-mastery="${s.id}" aria-label="${s.name} 星光试炼">✦ ${s.tier?`试炼 ${s.tier}/3`:'试炼'}</button>`:''}</div>`;
 }
 export function campaignMap(p,islandId){
  const current=ISLANDS.find(i=>i.id===islandId)||ISLANDS[0],nodes=chapterWaypoints(p,current.id),active=nodes.find(n=>n.recommended);
- return `<section class="chapter-panel island-panel cart-panel"><header class="shop-head"><button class="shop-back" data-action="home" aria-label="返回">${art('ui-v41-back')}</button><h2>泡泡群岛</h2><div class="wallet">${art('star')}<b>${p.stageClears.length}/${CHAPTERS.length}</b></div></header>${islandNav(p,current.id)}<div class="cart-tools"><button class="cart-tool" data-action="weapons">${art(WEAPONS[p.selected.bubble].art)}<span><b>${WEAPONS[p.selected.bubble].name}</b></span></button><button class="cart-tool trip-tool" data-action="expedition">${art('home-v39-voyage')}<span><b>${p.expedition?.status==='active'?'继续探险':'群岛探险'}</b></span></button></div><div class="cart-scroll" tabindex="0" aria-label="岛屿路线地图"><div class="cart-map chapter-cart cart-theme-${current.id}" style="${bg(current.art)}"><span class="cart-compass" aria-hidden="true">✥</span>${mapSvg(routeD.map((d,n)=>road(d,nodes[n+1].state)).join(''))}${nodes.map(chapterNode).join('')}</div>${current.id<3?`<button class="cart-next" data-island="${current.id+1}" ${chapterCleared(p.stageClears,current.id)?'':'disabled'}>${art(ISLANDS[current.id].bossArt)}<span><b>${chapterCleared(p.stageClears,current.id)?'下一岛 · '+ISLANDS[current.id].name:'🔒 '+ISLANDS[current.id].name}</b></span></button>`:''}</div><div class="chapter-bottom fixed-actions"><button class="secondary" data-action="book">📖 魔法图鉴</button><button class="secondary" data-action="trials">🏅 挑战大厅</button><button class="secondary back-action" data-action="home">${art('ui-v41-back')}<span>返回乐园</span></button></div></section>`;
+ return `<section class="chapter-panel island-panel cart-panel"><header class="shop-head"><button class="shop-back" data-action="home" aria-label="返回">${art('ui-v41-back')}</button><h2>泡泡群岛</h2><div class="wallet">${art('star')}<b>${p.stageClears.length}/${CHAPTERS.length}</b></div></header>${islandNav(p,current.id)}<div class="cart-tools">${featureAllowed(p,'weapons')?`<button class="cart-tool" data-action="weapons">${art(WEAPONS[p.selected.bubble].art)}<span><b>${WEAPONS[p.selected.bubble].name}</b></span></button>`:''}${featureAllowed(p,'expedition')?`<button class="cart-tool trip-tool" data-action="expedition">${art('home-v39-voyage')}<span><b>${p.expedition?.status==='active'?'继续探险':'群岛探险'}</b></span></button>`:''}</div><div class="cart-scroll" tabindex="0" aria-label="岛屿路线地图"><div class="cart-map chapter-cart cart-theme-${current.id}" style="${bg(current.art)}"><span class="cart-compass" aria-hidden="true">✥</span>${mapSvg(routeD.map((d,n)=>road(d,nodes[n+1].state)).join(''))}${nodes.map(n=>chapterNode(n,p)).join('')}</div>${current.id<3?`<button class="cart-next" data-island="${current.id+1}" ${chapterCleared(p.stageClears,current.id)?'':'disabled'}>${art(ISLANDS[current.id].bossArt)}<span><b>${chapterCleared(p.stageClears,current.id)?'下一岛 · '+ISLANDS[current.id].name:'🔒 '+ISLANDS[current.id].name}</b></span></button>`:''}</div><div class="chapter-bottom fixed-actions">${featureAllowed(p,'book')?'<button class="secondary" data-action="book">📖 魔法图鉴</button>':''}${featureAllowed(p,'trials')?'<button class="secondary" data-action="trials">🏅 挑战大厅</button>':''}<button class="secondary back-action" data-action="home">${art('ui-v41-back')}<span>返回乐园</span></button></div></section>`;
 }
 /** Harbor art uses landscapes rather than boss portraits. Progress and unlock
  * state live below each island; the real voyageAvailable gate remains sole authority. */

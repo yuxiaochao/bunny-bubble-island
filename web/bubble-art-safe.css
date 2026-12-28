@@ -1,0 +1,30 @@
+/* V42 art safety: keep illustrated UI cutouts whole. Decorative scene backgrounds
+   and the Phaser canvas retain their original framing and intentional clipping. */
+:where(.voyage-stop,.cart-stage-disc,.cart-isle-disc,.path-round,.encounter-art,
+  .mini-island-disc,.voyage-start,.branch-checkpoint){overflow:visible;}
+:where(.voyage-stop,.cart-stage-disc,.cart-isle-disc,.path-round,.encounter-art,
+  .mini-island-disc,.voyage-start,.branch-checkpoint)>img{
+  display:block;object-fit:contain;object-position:center;border-radius:0;clip-path:none;mask-image:none;
+}
+.voyage-stop>img:first-child{max-width:calc(100% - 4px);max-height:calc(100% - 4px);padding:1px;}
+.voyage-stop>img:nth-of-type(2){border-radius:0;overflow:visible;background:transparent;padding:2px;}
+.voyage-node>img{max-width:100%;object-fit:contain;object-position:center;box-sizing:border-box;padding:2px;}
+.voyage-stop>b{bottom:-4px;right:-5px;}
+:where(.home-start,.home-loadout,.home-partner,.voyage-end,.voyage-trip-stats,
+  .cart-role,.cart-next,.route-banner,.weapon-tile,.weapon-showcase-art,.garden-task,
+  .garden-project,.goal-card,.recipe-row,.theater-ingredients,.theater-output,.result-panel,
+  .bestiary-row,.research-row,.facility-link,.village-building)>img,
+:where(.book-panel,.research-panel,.trial-panel,.challenge-panel,.commissions-panel) img{
+  object-fit:contain;object-position:center;clip-path:none;mask-image:none;
+}
+.card-art>img,.reveal-card .card-art>img{
+  box-sizing:border-box;
+  max-width:calc(100% - 4px);max-height:calc(100% - 4px);
+  object-fit:contain;object-position:center;border-radius:0;clip-path:none;mask-image:none;
+}
+.shop-item:not(.map-item)>img{object-fit:contain;object-position:center;clip-path:none;mask-image:none;padding:2px;}
+/* Card art has its own reserved space; only decorative card chrome can overflow hidden. */
+.reveal-card .card-art{min-width:0;min-height:0;}
+@media(max-height:620px){
+  .voyage-stop>img:first-child{max-width:calc(100% - 3px);max-height:calc(100% - 3px);}
+}

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {renderHome} from '../dist/bubble-ui.mjs';
 import {normalizeProfile} from '../dist/bubble-progress.mjs';
 test('V39 home illustration assets use three distinct self-hosted compressed raster images',()=>{
- const p=normalizeProfile({});const h=renderHome(p,true);
+ const p=normalizeProfile({stageClears:['1-1']});const h=renderHome(p,true);
  for(const [id,icon] of [['garden','garden'],['expedition','voyage'],['practice','practice']]){
   const match=h.match(new RegExp('data-action="'+id+'"[^>]*>.*?home-v39-'+icon+'\\.webp'));
   assert.ok(match,id);
