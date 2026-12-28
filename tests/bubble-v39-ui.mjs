@@ -13,7 +13,7 @@ test('V39 home illustration assets use three distinct self-hosted compressed ras
   assert.equal(file.toString('ascii',8,12),'WEBP');
   assert.ok(file.length<40000);
  }
- assert.match(h,/home-adventure/);assert.match(h,/home-dock/);assert.match(h,/版本 V39/);
+ assert.match(h,/home-adventure/);assert.match(h,/home-dock/);assert.match(h,/版本 V\d+/);
 });
 test('V39 animated interface honors small viewport and motion preferences',()=>{
  const css=fs.readFileSync(new URL('../dist/bubble.css',import.meta.url),'utf8');

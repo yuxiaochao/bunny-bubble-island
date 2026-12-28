@@ -1,0 +1,51 @@
+/* V40 expedition harbor: floating landscapes, readable independent labels,
+   and one nonduplicated collection of voyage statistics. */
+.harbor-panel-v40{gap:7px}
+.harbor-panel-v40 .shop-head{min-height:38px}
+.ocean-summary-v40{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:44px;line-height:1.05;color:#537e6d;padding:3px 6px;border:1px solid #c8ddcd;border-radius:10px;background:#eef7e5}
+.ocean-summary-v40 b{font-size:17px;font-variant-numeric:tabular-nums}
+.ocean-summary-v40 small{font-size:9px;color:#708b79}
+.harbor-scroll-v40{gap:4px;padding:0!important;scrollbar-width:thin}
+.harbor-scroll-v40 .cart-map-heading{padding:2px 1px 3px}
+.harbor-scroll-v40 .cart-map-heading b{font-size:16px;color:#654f75;line-height:1.15}
+.harbor-panel-v40 .ocean-v40{height:auto;flex:1 0 clamp(276px,51vh,390px);min-height:276px;max-height:520px;border:1.5px solid #c3e6dc;border-radius:17px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 24% 13%,#c8efe1 0%,transparent 42%),radial-gradient(ellipse at 82% 92%,#d0f1e8 0%,transparent 56%),linear-gradient(145deg,#b6e4e5,#80c8db 65%,#8cd5dc);isolation:isolate;box-shadow:inset 0 0 0 2px #e8fff152}
+.harbor-panel-v40 .ocean-v40::before{inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 15% 18%,transparent 0 29px,#ffffff6e 30px 31px,transparent 32px 52px);opacity:.20;transform:rotate(-8deg)}
+.harbor-panel-v40 .ocean-v40::after{inset:40% 0 0;z-index:-1;background:radial-gradient(ellipse at 93% 75%,#ffffff70,transparent 52%);opacity:.6;transform:none}
+.ocean-compass-v40{position:absolute;top:9px;right:10px;color:#eef9f2;font-size:21px;line-height:1;text-shadow:0 1px #70a7ad80;z-index:0}
+.ocean-lanes-v40{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+.ocean-lane{fill:none;stroke-width:4.8;stroke-linecap:round;stroke-dasharray:2 13}
+.ocean-lane.open{stroke:#fff3c5;filter:drop-shadow(0 1px 1px #6ea2a460)}
+.ocean-lane.locked{stroke:#edf9f4;opacity:.78}
+.ocean-islands-v40{position:absolute;inset:0;z-index:1}
+.ocean-island-v40{border:none;background:none!important;box-shadow:none!important;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;width:46%;max-width:167px;padding:0 2px 1px;color:#554c67;touch-action:manipulation;cursor:pointer;z-index:2;opacity:1!important}
+.ocean-island-v40.island-1{left:4%;top:5px}
+.ocean-island-v40.island-2{right:4%;top:50%;transform:translateY(-50%)}
+.ocean-island-v40.island-3{left:4%;bottom:5px}
+.ocean-island-v40 .ocean-land-v40{display:block;width:100%;height:clamp(77px,13.8vh,112px);min-height:0;filter:drop-shadow(0 3px 2px #3f8a9135);transition:transform .18s ease-out}
+.ocean-land-v40 img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 50%;pointer-events:none}
+.ocean-island-v40.locked{cursor:default;color:#5f6675}
+.ocean-island-v40.locked .ocean-land-v40{filter:saturate(.56) brightness(.96) drop-shadow(0 2px 1px #4c8e9629);opacity:.84}
+.ocean-island-v40.open:active .ocean-land-v40{transform:translateY(2px) scale(.95)}
+.ocean-island-v40:focus-visible{outline:2px dashed #fff2af;outline-offset:3px;border-radius:16px}
+.ocean-island-v40 .ocean-island-name{display:block;flex:none;font-size:15px;line-height:1.1;white-space:nowrap;border:1px solid #dcddc7;border-radius:10px;padding:3px 9px;background:#fffcf0;box-shadow:0 1px 2px #61969d35;color:#64527c;max-width:100%}
+.ocean-island-meta{display:flex;gap:3px;align-items:center;justify-content:center;max-width:100%;width:100%;line-height:1.06;min-height:19px;flex:none;white-space:nowrap}
+.ocean-island-progress{display:flex;align-items:center;gap:3px;border:1px solid #c2e2d6;border-radius:8px;color:#407777;background:#effaf3;padding:3px 4px;font-size:11px}
+.ocean-island-progress b{font-size:11px;font-variant-numeric:tabular-nums}
+.ocean-progress-dots{display:flex;align-items:center;gap:1.5px}
+.ocean-progress-dots i{width:4px;height:5px;border-radius:2px;background:#ceddd5}
+.ocean-progress-dots i.done{background:#76ab84}
+.ocean-island-action{display:inline-flex;align-items:center;gap:2px;color:#715a34;border:1px solid #dfc48b;border-radius:8px;background:#fff3c7;padding:3px 5px;font-size:11px;font-weight:800}
+.ocean-island-action i{font-size:8px;font-style:normal;line-height:1}
+.ocean-island-v40.locked .ocean-island-name{background:#f5f8f1;box-shadow:none;border-color:#c5d7cf;color:#697481}
+.ocean-island-v40.locked .ocean-island-action{background:#e9efed;border-color:#bbcfc9;color:#69777e}
+.ocean-island-v40.locked .ocean-island-action i{font-size:9px}
+.ocean-record-v40{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:none;padding:4px!important;border:1px solid #dfd5ce!important;border-radius:12px;background:#faf6ef!important;min-height:52px}
+.ocean-record-v40>span{min-width:0;display:grid!important;grid-template-columns:24px minmax(0,1fr);grid-template-rows:19px 13px;align-content:center;align-items:center;justify-content:center;column-gap:3px;padding:2px 4px;text-align:left;background:#fffdf6;border:1px solid #e8ded5;border-radius:9px}
+.ocean-record-v40>span>img{width:23px!important;height:23px!important;object-fit:contain;grid-row:1/span 2}
+.ocean-record-v40>span>b{font-size:15px!important;line-height:1;grid-column:2;color:#6d5b83;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ocean-record-v40>span>small{font-size:9px;line-height:1;grid-column:2;color:#887c8c;white-space:nowrap}
+.harbor-panel-v40>.secondary{min-height:36px;flex:none}
+@media(max-width:350px){.ocean-island-v40{width:47%}.ocean-island-v40.island-1,.ocean-island-v40.island-3{left:2%}.ocean-island-v40.island-2{right:2%}.ocean-island-v40 .ocean-island-name{font-size:13px;padding:3px 7px}.ocean-island-meta{gap:2px}.ocean-island-progress{padding:2px 3px;gap:2px}.ocean-island-action{font-size:10px;padding:2px 4px}.ocean-island-progress b{font-size:10px}.ocean-progress-dots i{width:3.5px}.ocean-record-v40>span{padding:2px 3px;grid-template-columns:19px minmax(0,1fr);column-gap:2px}.ocean-record-v40>span>img{width:19px!important;height:19px!important}}
+@media(max-height:620px){.harbor-panel-v40{gap:4px;padding:7px!important}.harbor-scroll-v40 .cart-map-heading b{font-size:14px}.harbor-panel-v40 .ocean-v40{flex-basis:276px;min-height:276px}.ocean-island-v40 .ocean-land-v40{height:80px}.ocean-record-v40{min-height:43px;padding:3px!important}.ocean-record-v40>span{grid-template-rows:16px 12px;padding:1px 3px}.harbor-panel-v40>.secondary{min-height:33px}}
+@media(max-height:525px){.harbor-panel-v40 .ocean-v40{min-height:253px;flex-basis:253px}.ocean-island-v40 .ocean-land-v40{height:70px}.ocean-island-v40 .ocean-island-name{font-size:12px;padding:2px 6px}}
+@media(prefers-reduced-motion:reduce){.ocean-island-v40 .ocean-land-v40{transition:none}}

@@ -32,7 +32,7 @@ export const COMMISSION_GROUPS={
   {label:'发现 1 个史诗分支',goal:1,key:'branches',reward:13},
   {label:'觉醒 1 个融合魔法',goal:1,key:'evolutions',reward:17},
   {label:'组合 2 套魔法',goal:2,key:'combos',reward:19}]},
- explore:{name:'冒险委托',art:'garden-crown',tasks:[
+ explore:{name:'冒险委托',art:'ui-v40-commission',tasks:[
   {label:'救出 1 个精英',goal:1,key:'elites',reward:10},
   {label:'击败任意首领',goal:1,key:'boss',reward:14},
   {label:'闪避 10 次且受击不超过 3 次',goal:10,key:'dashes',maxDamage:3,reward:16},

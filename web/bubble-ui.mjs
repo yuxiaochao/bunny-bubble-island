@@ -1,19 +1,19 @@
-/** V39: polished, visual-first game menus. Game rules remain in the model. */
-import {asset} from './bubble-assets-plan.mjs?v=39';
-import {STAGE,nextStage} from './bubble-chapters.mjs?v=39';
-import {WEAPONS} from './bubble-weapons.mjs?v=39';
-import {SHOP} from './bubble-progress.mjs?v=39';
+/** V40: polished, visual-first game menus. Game rules remain in the model. */
+import {asset} from './bubble-assets-plan.mjs?v=40';
+import {STAGE,nextStage} from './bubble-chapters.mjs?v=40';
+import {WEAPONS} from './bubble-weapons.mjs?v=40';
+import {SHOP} from './bubble-progress.mjs?v=40';
 const img=(id,cls='')=>`<img${cls?' class="'+cls+'"':''} src="${asset(id)}" alt="" draggable="false">`;
 const nav=(id,icon,name)=>`<button class="home-destination" data-action="${id}">${img(icon)}<b>${name}</b></button>`;
 export function renderHome(p,ready,goal='',cloudBadge=''){
  const stage=STAGE(nextStage(p.stageClears)),all=p.stageClears.length===9,w=WEAPONS[p.selected.bubble],hero=SHOP.hero[p.selected.hero];
- return `<div class="home-content home-v26 home-v39"><header class="home-top"><div class="home-audio-controls"><button class="home-settings" data-action="settings" aria-label="操作和画质设置">⚙</button><button id="home-music" class="home-settings home-music" data-action="home-music" aria-label="播放背景音乐" aria-pressed="false">♫</button>${cloudBadge}</div><span class="home-bank" aria-label="${p.stars} 颗星星">${img('star')}<b>${p.stars}</b></span></header>
+ return `<div class="home-content home-v26 home-v39 home-v40"><header class="home-top"><div class="home-audio-controls"><button class="home-settings" data-action="settings" aria-label="操作和画质设置">${img('ui-v40-settings','home-tool-icon')}</button><button id="home-music" class="home-settings home-music" data-action="home-music" aria-label="播放背景音乐" aria-pressed="false">${img('ui-v40-music','home-tool-icon')}</button>${cloudBadge}</div><span class="home-bank" aria-label="${p.stars} 颗星星">${img('star')}<b>${p.stars}</b></span></header>
  <div class="home-brand"><h1 class="title">兔兔<em>泡泡岛</em></h1></div>
  <div class="home-hero-stage"><div class="home-hero-shadow"></div><button class="home-partner" data-action="shop" aria-label="更换伙伴：${hero.name}">${img(hero.art)}<span class="partner-name">${hero.name}</span></button><span class="home-orb one">${img(w.art)}</span><span class="home-orb two">${img('star')}</span><span class="home-orb three">${img('bubble')}</span></div>
- <div class="home-adventure"><div class="home-start-row"><button class="home-start primary" data-action="map" ${ready?'':'disabled'} aria-label="${ready?'继续冒险，'+stage.name:'准备中'}" style="--next-map:url('${asset(stage.map)}')">${img(stage.bossArt)}<span><strong>${ready?(all?'继续冒险':p.stageClears.length?'继续冒险':'开始冒险'):'准备中…'}</strong><small>${stage.id} · ${stage.name}</small></span><i class="home-play-triangle" aria-hidden="true"></i></button><button class="home-loadout" data-action="weapons" aria-label="切换泡泡武器：${w.name}">${img(w.art)}<b>${w.tag}</b></button></div>
+ <div class="home-adventure"><div class="home-start-row"><button class="home-start primary" data-action="map" ${ready?'':'disabled'} aria-label="${ready?'继续冒险，'+stage.name:'准备中'}" style="--next-map:url('${asset(stage.map)}')">${img(stage.bossArt)}<span><strong>${ready?(all?'继续冒险':p.stageClears.length?'继续冒险':'开始冒险'):'准备中…'}</strong><small>${stage.id} · ${stage.name}</small></span>${img('ui-v40-play','home-play-icon')}</button><button class="home-loadout" data-action="weapons" aria-label="切换泡泡武器：${w.name}">${img(w.art)}<b>${w.tag}</b></button></div>
  <div class="home-progress" aria-label="通关 ${p.stageClears.length}/9">${[0,1,2].map(i=>`<i class="home-progress-world">${[0,1,2].map(n=>`<span class="${p.stageClears.length>i*3+n?'complete':p.stageClears.length===i*3+n?'next':''}"></span>`).join('')}</i>`).join('')}<b>${p.stageClears.length}/9</b></div></div>
  <div class="home-dock"><nav class="home-destinations" aria-label="乐园活动">${nav('garden','home-v39-garden','乐园小屋')}${nav('expedition','home-v39-voyage','群岛探险')}<button class="home-destination" data-action="practice" ${ready?'':'disabled'}>${img('home-v39-practice')}<b>练习</b></button></nav>
- ${goal}</div><span class="home-version" aria-label="版本 V39">V39</span></div>`;
+ ${goal}</div><span class="home-version" aria-label="版本 V40">V40</span></div>`;
 }
 const demoTarget=(x,y,cls='')=>`<span class="demo-target ${cls}" style="--x:${x}%;--y:${y}%">${img('angry-mint')}</span>`;
 const projectile=(x,y,id,cls='',delay=0)=>`<span class="demo-projectile ${cls}" style="--x:${x}%;--y:${y}%;--delay:${delay}s">${img(WEAPONS[id].art)}</span>`;

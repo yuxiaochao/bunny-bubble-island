@@ -1,10 +1,13 @@
 /** Shared asset manifests: canvas textures and decoded UI art. */
-import {BESTIARY,STAGE,nextStage} from './bubble-chapters.mjs?v=39';
-import {CARDS,RECIPES} from './bubble-model.mjs?v=39';
-import {WEAPONS} from './bubble-weapons.mjs?v=39';
-import {GROUND_TEXTURES} from './bubble-ground-fx.mjs?v=39';
+import {BESTIARY,STAGE,nextStage} from './bubble-chapters.mjs?v=40';
+import {CARDS,RECIPES} from './bubble-model.mjs?v=40';
+import {WEAPONS} from './bubble-weapons.mjs?v=40';
+import {GROUND_TEXTURES} from './bubble-ground-fx.mjs?v=40';
 const legacy=new Set(['hero','bear','cat','mint','peach','charger','spitter','plum','elite','boss','boss-candy','boss-star','meadow','candy','festival','twin','bounce','split','rainbow','frost','magnet','quick','heart','wide','pierce','orbit','rainstorm','shield',...['hero','bear','cat'].flatMap(n=>['idle','run0','run1','run2','run3','cast','hurt','win'].map(k=>n+'-'+k))]);
-export const asset=id=>'./bubble-assets/'+(legacy.has(id)?'v16-'+id:id)+((id==='guard-shell'||GROUND_TEXTURES.includes(id)||/^(garden-|voyage-|branch-|evo-prism$|evo-glacier$)/.test(id))?'.svg':'.webp');
+// Semantic art IDs stay stable for game rules and old save data; V40 replaces
+// just the corresponding illustration files across all existing UI consumers.
+const illustratedAliases=Object.freeze({'garden-crown':'ui-v40-crown','garden-seed':'ui-v40-flower','garden-windmill':'ui-v40-windmill','garden-pond':'ui-v40-fountain','garden-tree':'ui-v40-tree','garden-island':'ui-v40-tower','garden-home':'home-v39-garden'});
+export const asset=id=>illustratedAliases[id]?'./bubble-assets/'+illustratedAliases[id]+'.webp':'./bubble-assets/'+(legacy.has(id)?'v16-'+id:id)+((id==='guard-shell'||GROUND_TEXTURES.includes(id)||/^(garden-|voyage-|branch-|evo-prism$|evo-glacier$)/.test(id))?'.svg':'.webp');
 export const INITIAL_TEXTURES=Object.freeze(['meadow','hero']);
 const unique=values=>[...new Set(values.filter(Boolean))];
 /** Every card-art, recipe ingredient/result and awakening shown by draw/choice, fusion or HUD. */
@@ -12,7 +15,7 @@ export const CARD_ART=Object.freeze(unique(['bubble','star','heart',...Object.va
 /** Prime the actual first screen rather than all islands/characters. */
 export function homeAssets(p,goal=null){
  const stage=STAGE(nextStage(p?.stageClears||[])),hero=['hero','bear','cat'].includes(p?.selected?.hero)?p.selected.hero:'hero',weapon=WEAPONS[p?.selected?.bubble]||WEAPONS.star;
- return unique(['meadow',hero,weapon.art,stage.map,stage.bossArt,'star','bubble','home-v39-garden','home-v39-voyage','home-v39-practice','garden-seed',goal]);
+ return unique(['meadow',hero,weapon.art,stage.map,stage.bossArt,'star','bubble','home-v39-garden','home-v39-voyage','home-v39-practice','ui-v40-settings','ui-v40-music','ui-v40-cloud','ui-v40-play','garden-seed',goal]);
 }
 export function battleUiAssets(hero='hero'){
  const character=['hero','bear','cat'].includes(hero)?hero:'hero';

@@ -1,5 +1,5 @@
-import {CHAPTERS,STAGE} from './bubble-chapters.mjs?v=39';
-import {WEAPONS,weaponRecipe} from './bubble-weapons.mjs?v=39';
+import {CHAPTERS,STAGE} from './bubble-chapters.mjs?v=40';
+import {WEAPONS,weaponRecipe} from './bubble-weapons.mjs?v=40';
 const stageIds=CHAPTERS.map(s=>s.id),stages=x=>Array.isArray(x)?[...new Set(x.filter(id=>stageIds.includes(id)))]:[],n=x=>Math.max(0,Math.min(999999,Math.floor(Number(x)||0)));
 export const TRIAL_TIERS={
  1:{name:'星光',label:'I',desc:'敌人更强',reward:15},
