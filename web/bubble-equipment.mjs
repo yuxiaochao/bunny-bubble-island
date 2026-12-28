@@ -35,7 +35,7 @@ export function equipmentEffects(p){
  frost:{pieces:sets.frost,pulse:sets.frost>=2||e.job==='frost',dash:sets.frost>=4,shatter:sets.frost>=6,radius:48+(e.slots.helmet==='frost-helmet'?15:0),slow:1.4+(e.slots.cape==='frost-cape'?.65:0),dashRadius:58+(e.slots.wings==='frost-wings'?23:0),match:e.slots.focus==='frost-focus'},
  thunder:{pieces:sets.thunder,chain:sets.thunder>=2||e.job==='thunder',dash:sets.thunder>=4,storm:sets.thunder>=6,radius:85+(e.slots.helmet==='thunder-helmet'?18:0),cooldown:3.2-(e.slots.cape==='thunder-cape'?.45:0),dashRadius:64+(e.slots.wings==='thunder-wings'?20:0),match:e.slots.focus==='thunder-focus'}};
 }
-/** Existing unique-run settlement must call exactly once. One elite reward or boss first-clear two pieces; no stacking/farming. */
+/** Existing unique-run settlement must call exactly once. One targeted unique equipment piece per meaningful adventure; no stacking/farming. */
 export function settleEquipment(p,g,{firstClear=false}={}){
  const e=read(p);p.equipment=e;
  if(g.practice||g.duel||!g.stageId||!['won','lost'].includes(g.status))return {items:[],jobs:[]};
@@ -43,7 +43,7 @@ export function settleEquipment(p,g,{firstClear=false}={}){
  if(!earned)return {items:[],jobs:[]};
  const active=g.equipmentBuild?.slots?g.equipmentBuild:equipmentEffects(p),jobs=[];
  if(realVictory)for(const set of Object.keys(SETS))if(active.sets?.[set]>=2){e.victories[set]=Math.min(999,e.victories[set]+1);if(e.victories[set]>=1&&!e.jobs.includes(set)){e.jobs.push(set);jobs.push(set);}}
- const items=[],priority=['armor','boots','cape','wings','helmet','focus'],n=realVictory&&firstClear?2:1;
+ const items=[],priority=['armor','boots','cape','wings','helmet','focus'],n=1;
  for(let i=0;i<n;i++){let next=null;for(const set of [e.hunt,...Object.keys(SETS).filter(k=>k!==e.hunt)]){next=priority.map(slot=>set+'-'+slot).find(id=>!e.owned.includes(id));if(next)break;}if(!next)break;e.owned.push(next);items.push(next);}
  return {items,jobs,source:realVictory?'boss':eliteReward?'elite':'adventure'};
 }

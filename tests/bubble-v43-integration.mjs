@@ -15,7 +15,7 @@ test('V43 gear workshop unlocks through meta progression, old players have acces
 test('V43 actual settlement delivers boss loot and career; repeating the same run never duplicates rewards',()=>{
  let p=normalizeProfile({stageClears:['1-1'],stars:50});p=claimStarterEquipment(p,'frost').profile;
  const g=createGame(907,false,{stageId:'1-2',profile:p});g.t=94;g.status='won';g.bossCleared=true;g.saved=65;g.hasMoved=true;
- const r=finishRun(p,g);assert.equal(r.firstClear,true);assert.equal(r.equipmentReward.source,'boss');assert.equal(r.equipmentReward.items.length,2);assert.ok(r.equipmentReward.jobs.includes('frost'));
+ const r=finishRun(p,g);assert.equal(r.firstClear,true);assert.equal(r.equipmentReward.source,'boss');assert.equal(r.equipmentReward.items.length,1);assert.ok(r.equipmentReward.jobs.includes('frost'));
  const q=normalizeProfile(r.profile);assert.ok(q.equipment.owned.includes(r.equipmentReward.items[0]));assert.ok(chooseSpecialization(q,'frost').ok);
  const again=finishRun(q,g);assert.equal(again.reward,0);assert.equal(again.equipmentReward,undefined);assert.deepEqual(again.profile.equipment,q.equipment);
 });

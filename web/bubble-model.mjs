@@ -1,14 +1,14 @@
-import {initEquipment,onEquipmentHit,onEquipmentDash,onEquipmentGuard} from './bubble-equipment.mjs?v=43';
-import {VOYAGE_XP,normalizeCarry,normalizeVoyageEquipment,voyageTerms} from './bubble-voyage.mjs?v=43';
-import {enqueueEffect} from './bubble-controls.mjs?v=43';
-import {trialTier,trialStage,duelStage,duelKit} from './bubble-trials.mjs?v=43';
-import {WEAPONS,weaponDef,weaponRecipe,weaponCadence} from './bubble-weapons.mjs?v=43';
-import {routeStage} from './bubble-expedition.mjs?v=43';
-import {RESEARCH} from './bubble-research.mjs?v=43';
-import {SHOP} from './bubble-progress.mjs?v=43';
-import {STAGE} from './bubble-chapters.mjs?v=43';
-import {WINTER_ENEMY,winterKind,makeWinterProps,winterMotion,winterProps,winterMove,winterBoss,frostArmor,chillPlayer} from './bubble-winter.mjs?v=43';
-import {MUSHROOM_ENEMY,mushroomKind,makeProps,spawnTreasure,updateProps,wardAbsorb,mushroomMove,mushroomBoss,bossDamage} from './bubble-mushrooms.mjs?v=43';
+import {initEquipment,onEquipmentHit,onEquipmentDash,onEquipmentGuard} from './bubble-equipment.mjs?v=44';
+import {VOYAGE_XP,normalizeCarry,normalizeVoyageEquipment,voyageTerms} from './bubble-voyage.mjs?v=44';
+import {enqueueEffect} from './bubble-controls.mjs?v=44';
+import {trialTier,trialStage,duelStage,duelKit} from './bubble-trials.mjs?v=44';
+import {WEAPONS,weaponDef,weaponRecipe,weaponCadence} from './bubble-weapons.mjs?v=44';
+import {routeStage} from './bubble-expedition.mjs?v=44';
+import {RESEARCH} from './bubble-research.mjs?v=44';
+import {SHOP} from './bubble-progress.mjs?v=44';
+import {STAGE} from './bubble-chapters.mjs?v=44';
+import {WINTER_ENEMY,winterKind,makeWinterProps,winterMotion,winterProps,winterMove,winterBoss,frostArmor,chillPlayer} from './bubble-winter.mjs?v=44';
+import {MUSHROOM_ENEMY,mushroomKind,makeProps,spawnTreasure,updateProps,wardAbsorb,mushroomMove,mushroomBoss,bossDamage} from './bubble-mushrooms.mjs?v=44';
 export const W=400,H=680,DURATION=180,DT=1/60;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),unit=(x,y)=>{const d=Math.hypot(x,y);return d?[x/d,y/d]:[0,0]};
 export const CARDS={

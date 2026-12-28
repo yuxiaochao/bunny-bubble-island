@@ -16,7 +16,7 @@ test('starter grants one free two-piece set and cannot be farmed',()=>{
 });
 test('targeted gear rewards and career choice never duplicate items',()=>{
  let p=claimStarterEquipment({},'thunder').profile,g=game({status:'won',bossCleared:true});initEquipment(g,p);
- const r=settleEquipment(p,g,{firstClear:true});assert.equal(r.items.length,2);assert.equal(r.jobs[0],'thunder');assert.equal(r.source,'boss');assert.equal(p.equipment.owned.length,4);assert.equal(chooseSpecialization(p,'thunder').ok,true);
+ const r=settleEquipment(p,g,{firstClear:true});assert.equal(r.items.length,1);assert.equal(r.jobs[0],'thunder');assert.equal(r.source,'boss');assert.equal(p.equipment.owned.length,3);assert.equal(chooseSpecialization(p,'thunder').ok,true);
  p=selectEquipmentHunt(p,'frost').profile;for(let i=0;i<12;i++)settleEquipment(p,g,{firstClear:true});assert.equal(p.equipment.owned.length,12);assert.equal(new Set(p.equipment.owned).size,12);assert.equal(settleEquipment(p,g).items.length,0);
 });
 test('elite chest rewards one item after real play, not idle/quit; boss keeps first-clear two items without stacking',()=>{
@@ -24,7 +24,7 @@ test('elite chest rewards one item after real play, not idle/quit; boss keeps fi
  let g=game({status:'lost',t:42,hasMoved:false,stats:{elites:2},saved:8});assert.equal(settleEquipment(p,g).items.length,0);
  g.hasMoved=true;g.t=14;assert.equal(settleEquipment(p,g).items.length,0);
  g.t=42;const a=settleEquipment(p,g);assert.equal(a.items.length,1);assert.equal(a.source,'elite');
- g.status='won';g.bossCleared=true;const b=settleEquipment(p,g,{firstClear:true});assert.equal(b.items.length,2);assert.equal(b.source,'boss');
+ g.status='won';g.bossCleared=true;const b=settleEquipment(p,g,{firstClear:true});assert.equal(b.items.length,1);assert.equal(b.source,'boss');
 });
 test('other sustained loss earns one item and practice/duel/standardized trials ignore permanent combat boosts',()=>{
  const p=profile('frost'),r=game({status:'lost',t:15,saved:100,hasMoved:false});assert.equal(settleEquipment(p,r).items.length,0);r.hasMoved=true;r.t=80;assert.equal(settleEquipment(p,r).items.length,1);

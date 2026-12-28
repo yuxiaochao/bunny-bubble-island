@@ -1,9 +1,9 @@
-import {equipmentEffects} from './bubble-equipment.mjs?v=43';
+import {equipmentEffects} from './bubble-equipment.mjs?v=44';
 /** Shared asset manifests: canvas textures and decoded UI art. */
-import {BESTIARY,STAGE,nextStage} from './bubble-chapters.mjs?v=43';
-import {CARDS,RECIPES} from './bubble-model.mjs?v=43';
-import {WEAPONS} from './bubble-weapons.mjs?v=43';
-import {GROUND_TEXTURES} from './bubble-ground-fx.mjs?v=43';
+import {BESTIARY,STAGE,nextStage} from './bubble-chapters.mjs?v=44';
+import {CARDS,RECIPES} from './bubble-model.mjs?v=44';
+import {WEAPONS} from './bubble-weapons.mjs?v=44';
+import {GROUND_TEXTURES} from './bubble-ground-fx.mjs?v=44';
 const legacy=new Set(['hero','bear','cat','mint','peach','charger','spitter','plum','elite','boss','boss-candy','boss-star','meadow','candy','festival','twin','bounce','split','rainbow','frost','magnet','quick','heart','wide','pierce','orbit','rainstorm','shield',...['hero','bear','cat'].flatMap(n=>['idle','run0','run1','run2','run3','cast','hurt','win'].map(k=>n+'-'+k))]);
 // Semantic art IDs stay stable for game rules and old save data; V40 replaces
 // just the corresponding illustration files across all existing UI consumers.

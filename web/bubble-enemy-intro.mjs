@@ -1,6 +1,6 @@
 /** First-encounter introductions; the host pauses simulation and persists seen IDs.
  * Queue time uses simulation seconds, presentation time visible frame milliseconds. */
-import {BESTIARY,CHAPTERS,STAGE} from './bubble-chapters.mjs?v=43';
+import {BESTIARY,CHAPTERS,STAGE} from './bubble-chapters.mjs?v=44';
 const ELITES=new Set(['elite','mush-elite','ice-elite']);
 const CHAPTER_ENEMIES=Object.freeze({
  1:['mint','peach','plum','spitter','elite'],
