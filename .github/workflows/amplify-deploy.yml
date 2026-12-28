@@ -1,0 +1,63 @@
+name: Deploy Bunny Bubble Island
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Amplify environment (preview first)'
+        type: choice
+        required: true
+        default: preview
+        options:
+          - preview
+          - production
+  push:
+    branches: [main]
+
+concurrency:
+  group: bunny-bubble-island-amplify
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # Auto-deployment is opt-in after the OIDC role and preview have been verified.
+    if: github.repository == 'yuxiaochao/bunny-bubble-island' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.AMPLIFY_AUTO_DEPLOY == 'true')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 20
+    env:
+      AWS_REGION: ap-northeast-1
+      DEPLOY_ENV: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'production' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Build and verify before taking AWS credentials
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          npm test
+          (cd backend && python -m unittest test_guest_save test_leaderboard)
+      - name: Install AWS CLI v2 with Amplify Gen 3
+        run: |
+          curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscli-amplify.zip
+          unzip -q /tmp/awscli-amplify.zip -d /tmp/awscli-amplify
+          sudo /tmp/awscli-amplify/aws/install --update
+          aws --version
+      - name: Assume the scoped deployment role
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::099781182628:role/BunnyBubbleIslandGitHubDeploy
+          role-session-name: bunny-bubble-island-deploy
+          role-duration-seconds: 900
+          aws-region: ap-northeast-1
+          allowed-account-ids: '099781182628'
+      - name: Deploy only the verified static build
+        run: |
+          case "$DEPLOY_ENV" in preview|production) ;; *) exit 1 ;; esac
+          aws amplifygen3 deploy --app bunny-bubble-island --region "$AWS_REGION" --env "$DEPLOY_ENV" --prebuilt dist --yes
