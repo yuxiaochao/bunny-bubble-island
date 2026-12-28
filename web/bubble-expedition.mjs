@@ -1,5 +1,5 @@
-import {normalizeVoyage,newVoyage,voyageAvailable,selectVoyageNode,voyageBoon,stageVoyage,settleVoyage,VOYAGE_NODES} from './bubble-voyage.mjs?v=33';
-import {STAGE,chapterCleared} from './bubble-chapters.mjs?v=33';
+import {normalizeVoyage,newVoyage,voyageAvailable,selectVoyageNode,voyageBoon,stageVoyage,settleVoyage,VOYAGE_NODES} from './bubble-voyage.mjs?v=34';
+import {STAGE,chapterCleared} from './bubble-chapters.mjs?v=34';
 /** Side adventure: three consecutive arena encounters on an already cleared island.
  * A loss ends the trip but never removes stars/rescues/discoveries. Between fights
  * choose one temporary boon. Campaign clears and mastery are unaffected. */
@@ -30,7 +30,7 @@ export function normalizeExpedition(raw){
 }
 export const expeditionAvailable=(p,island)=>[1,2,3].includes(island)&&chapterCleared(p.stageClears,island);
 export function beginExpedition(p,island,id='route-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),modern=false){
- if(!(modern?voyageAvailable(p,island):expeditionAvailable(p,island))||p.expedition?.status==='active'||!routeId(id))return false;p.expedition={id,island,status:'active',history:[],leg:0,path:null,boon:null,needsBoon:false,...(modern?{voyage:newVoyage(id)}:{})};return true;
+ if(!(modern?voyageAvailable(p,island):expeditionAvailable(p,island))||p.expedition?.status==='active'||!routeId(id))return false;p.expedition={id,island,status:'active',history:[],leg:0,path:null,boon:null,needsBoon:false,...(modern?{voyage:newVoyage(id,modern==='v2'?2:1)}:{})};return true;
 }
 export function abandonExpedition(p){const e=p.expedition;if(!e||e.status!=='active')return false;e.status='failed';e.path=null;e.boon=null;e.needsBoon=false;if(e.voyage)e.voyage.node=null;p.expeditions.trips++;return true;}
 export function pickBoon(p,id){const e=p.expedition;if(!e||e.status!=='active'||e.voyage||!e.needsBoon||!Object.hasOwn(BOONS,id))return false;e.boon=id;e.needsBoon=false;return true;}

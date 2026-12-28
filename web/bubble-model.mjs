@@ -1,13 +1,13 @@
-import {VOYAGE_XP,normalizeCarry} from './bubble-voyage.mjs?v=33';
-import {enqueueEffect} from './bubble-controls.mjs?v=33';
-import {trialTier,trialStage,duelStage,duelKit} from './bubble-trials.mjs?v=33';
-import {WEAPONS,weaponDef,weaponRecipe,weaponCadence} from './bubble-weapons.mjs?v=33';
-import {routeStage} from './bubble-expedition.mjs?v=33';
-import {RESEARCH} from './bubble-research.mjs?v=33';
-import {SHOP} from './bubble-progress.mjs?v=33';
-import {STAGE} from './bubble-chapters.mjs?v=33';
-import {WINTER_ENEMY,winterKind,makeWinterProps,winterMotion,winterProps,winterMove,winterBoss,frostArmor,chillPlayer} from './bubble-winter.mjs?v=33';
-import {MUSHROOM_ENEMY,mushroomKind,makeProps,spawnTreasure,updateProps,wardAbsorb,mushroomMove,mushroomBoss,bossDamage} from './bubble-mushrooms.mjs?v=33';
+import {VOYAGE_XP,normalizeCarry} from './bubble-voyage.mjs?v=34';
+import {enqueueEffect} from './bubble-controls.mjs?v=34';
+import {trialTier,trialStage,duelStage,duelKit} from './bubble-trials.mjs?v=34';
+import {WEAPONS,weaponDef,weaponRecipe,weaponCadence} from './bubble-weapons.mjs?v=34';
+import {routeStage} from './bubble-expedition.mjs?v=34';
+import {RESEARCH} from './bubble-research.mjs?v=34';
+import {SHOP} from './bubble-progress.mjs?v=34';
+import {STAGE} from './bubble-chapters.mjs?v=34';
+import {WINTER_ENEMY,winterKind,makeWinterProps,winterMotion,winterProps,winterMove,winterBoss,frostArmor,chillPlayer} from './bubble-winter.mjs?v=34';
+import {MUSHROOM_ENEMY,mushroomKind,makeProps,spawnTreasure,updateProps,wardAbsorb,mushroomMove,mushroomBoss,bossDamage} from './bubble-mushrooms.mjs?v=34';
 export const W=400,H=680,DURATION=180,DT=1/60;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),unit=(x,y)=>{const d=Math.hypot(x,y);return d?[x/d,y/d]:[0,0]};
 export const CARDS={
@@ -94,10 +94,41 @@ function offers(g,rare=false){if(g.campaign)return campaignOffers(g,rare);const 
 export function campaignOffers(g,rare){if(rare){const evolutions=RECIPES.filter(r=>recipeMatches(g,r)&&combo(g,r.id)&&!evo(g,r.id)).sort((a,b)=>Number(!!b.weapon)-Number(!!a.weapon)).map(r=>'evo-'+r.id),available=['pierce','super','guard'].filter(k=>!has(g,k));const list=[...evolutions,...available];while(list.length<3){const id=['heal','pulse','shieldGift'].find(k=>!list.includes(k));if(!id)break;list.push(id);}return list.slice(0,3);}
  if(g.xpTier===0&&!g.cards.length)return g.weapon==='ice'?['frost','wide','twin']:g.weapon==='rainbow'?['rainbow','bounce','split']:g.weapon==='giant'?['wide','split','twin']:['twin','bounce','split'];if(!g.active&&g.xpTier>=1)return g.unlockedMagic.includes('legendMaster')?[...ACTIVE.filter((_,i)=>i!==g.seed%3),'comet']:[...ACTIVE];
  const result=[],pool=Object.keys(CARDS).filter(k=>{const c=CARDS[k];if(c.rare||c.transient||c.active&&k!==g.active||c.challenge&&!g.unlockedMagic.includes(c.challenge))return false;if(has(g,k))return lv(g,k)<3&&!(lv(g,k)===2&&Object.values(BRANCHES).some(b=>b.parent===k));return !c.active&&g.aux.length<3;});const eligible=Object.entries(BRANCHES).filter(([key,b])=>lv(g,b.parent)===2&&!g.branches[b.parent]);if(eligible.length){const parent=eligible[0][1].parent;result.push(...eligible.filter(([,b])=>b.parent===parent).map(([key])=>key));}const synergy=RECIPES.filter(r=>recipeMatches(g,r)&&r.need.some(k=>has(g,k))&&!r.need.every(k=>has(g,k))).flatMap(r=>r.need.filter(k=>pool.includes(k)));const wp=RECIPES.find(r=>r.weapon===g.weapon),partner=g.weapon!=='star'&&wp?.need.some(k=>has(g,k))?wp.need.find(k=>pool.includes(k)&&!has(g,k)):null;if(partner&&result.length<3&&!result.includes(partner))result.push(partner);if(synergy.length&&result.length<3){const left=synergy.filter(k=>!result.includes(k));if(left.length)result.push(left[Math.floor(g.random()*left.length)]);}const upgrade=pool.filter(k=>has(g,k)&&!result.includes(k));if(upgrade.length&&result.length<3)result.push(upgrade[Math.floor(g.random()*upgrade.length)]);const remaining=pool.filter(k=>!result.includes(k));while(result.length<3&&remaining.length)result.push(remaining.splice(Math.floor(g.random()*remaining.length),1)[0]);for(const k of ['heal','pulse','shieldGift'])if(result.length<3&&!result.includes(k))result.push(k);return result.sort(()=>g.random()-.5);}
+/** The workshop works on the real equipped weapon/build; legal cards only, stable on reload. */
+export function voyageDraft(g,forge=false){
+ const v=g.expedition?.voyage;
+ if(v?.version!==2)return campaignOffers(g,false);
+ const rng=RNG((v.seed+Math.imul(g.expedition.leg+1,0x9e3779b9)+(forge?841:71))>>>0);
+ const roll=pool=>pool[Math.floor(rng()*pool.length)];
+ // Never advance the battle RNG for a pre-fight draft.
+ if(!forge){const original=g.random;try{g.random=rng;return campaignOffers(g,false);}finally{g.random=original;}}
+ const eligible=id=>{
+  const c=CARDS[id],n=lv(g,id);
+  if(!c||c.transient||c.challenge&&!g.unlockedMagic.includes(c.challenge))return false;
+  if(c.branch)return lv(g,c.parent)===2&&!g.branches[c.parent];
+  if(c.evo)return combo(g,c.evo)&&!evo(g,c.evo);
+  if(c.rare)return false;
+  if(c.active&&g.active&&g.active!==id)return false;
+  if(!n&&!c.active&&g.aux.length>=3)return false;
+  return n<3&&!(n===2&&Object.values(BRANCHES).some(b=>b.parent===id));
+ };
+ const result=[],add=id=>{if(result.length<3&&eligible(id)&&!result.includes(id))result.push(id);};
+ const w=weaponDef(g.weapon),awaken='evo-'+weaponRecipe(g.weapon);
+ add(awaken);
+ for(const id of w.recipe.filter(id=>!has(g,id)))add(id);
+ for(const id of w.recipe.filter(id=>has(g,id)))add(id);
+ const synergy=RECIPES.filter(r=>recipeMatches(g,r)&&r.need.some(k=>has(g,k))&&!r.need.every(k=>has(g,k))).flatMap(r=>r.need.filter(k=>!has(g,k)));
+ for(const id of synergy)add(id);
+ const branches=Object.keys(BRANCHES).filter(eligible);if(branches.length)add(roll(branches));
+ const pool=Object.keys(CARDS).filter(id=>eligible(id)&&!CARDS[id].evo&&!CARDS[id].branch&&!result.includes(id));
+ while(result.length<3&&pool.length){const id=roll(pool);add(id);pool.splice(pool.indexOf(id),1);}
+ for(const id of ['heal','shieldGift','pulse'])if(result.length<3)result.push(id);
+ return result;
+}
 export function choose(g,id){if(g.status!=='choice'||!g.choices.includes(id)||!CARDS[id])return false;const c=CARDS[id],old=lv(g,id);if(c.branch&&(!g.campaign||lv(g,c.parent)!==2||g.branches[c.parent]))return false;if(!g.campaign&&old)return false;if(g.campaign&&!c.transient){if(c.active&&g.active&&g.active!==id)return false;if(!old&&!c.active&&!c.rare&&g.aux.length>=3)return false;if(old>=3)return false;if(c.evo&&(!combo(g,c.evo)||evo(g,c.evo)))return false;if(c.challenge&&!g.unlockedMagic.includes(c.challenge))return false;}
  if(c.branch){g.branches[c.parent]=id;g.cardLevels[c.parent]=3;g.events.push('branch:'+id);}else if(c.transient){if(id==='heal')g.player.hp=Math.min(g.player.maxHP,g.player.hp+2);else if(id==='shieldGift'){if(!g.player.guard)emit(g,'guard-gain',g.player.x,g.player.y,'ice',.4);g.player.guard=1;}else if(id==='pulse')for(const e of g.enemies)magicHit(g,e,e.x,e.y);}
  else{if(!old){g.cards.push(id);if(g.campaign){if(c.active){g.active=id;g.nextActive=g.t;}else if(c.rare){g.rare.push(id);if(c.evo)g.evolutions.push(c.evo);}else g.aux.push(id);}}g.cardLevels[id]=old+1;}
- if(!c.transient&&!g.discoveries.includes(id))g.discoveries.push(id);g.level++;if(g.choiceKind==='rare')g.rarePending=Math.max(0,g.rarePending-1);else if(g.choiceKind==='treasure')g.treasurePending=Math.max(0,g.treasurePending-1);else if(g.choiceKind==='market')g.marketPending=0;else g.xpTier++;g.choices=[];if(id==='heart'){g.player.maxHP=Math.min(9,g.player.maxHP+1);g.player.hp=Math.min(g.player.maxHP,g.player.hp+2);g.stats.heals++;}if(id==='guard'){if(!g.player.guard)emit(g,'guard-gain',g.player.x,g.player.y,'ice',.4);g.player.guard=1;g.guardAt=g.t+18;}for(const r of RECIPES)if(recipeMatches(g,r)&&(g.campaign||!['prism','glacier'].includes(r.id))&&!combo(g,r.id)&&r.need.every(k=>has(g,k))){g.combos.push(r.id);g.events.push('combo:'+r.id);emit(g,'fusion-'+r.id,g.player.x,g.player.y,'rainbow',1.15);}if(c.evo){g.events.push('evolution:'+c.evo);emit(g,'fusion-'+c.evo,g.player.x,g.player.y,'gold',1.4);}g.status='play';g.events.push('card');return true;}
+ if(!c.transient&&!g.discoveries.includes(id))g.discoveries.push(id);g.level++;if(g.choiceKind==='rare')g.rarePending=Math.max(0,g.rarePending-1);else if(g.choiceKind==='treasure')g.treasurePending=Math.max(0,g.treasurePending-1);else if(g.choiceKind==='market'||g.choiceKind==='forge')g.marketPending=0;else g.xpTier++;g.choices=[];if(id==='heart'){g.player.maxHP=Math.min(9,g.player.maxHP+1);g.player.hp=Math.min(g.player.maxHP,g.player.hp+2);g.stats.heals++;}if(id==='guard'){if(!g.player.guard)emit(g,'guard-gain',g.player.x,g.player.y,'ice',.4);g.player.guard=1;g.guardAt=g.t+18;}for(const r of RECIPES)if(recipeMatches(g,r)&&(g.campaign||!['prism','glacier'].includes(r.id))&&!combo(g,r.id)&&r.need.every(k=>has(g,k))){g.combos.push(r.id);g.events.push('combo:'+r.id);emit(g,'fusion-'+r.id,g.player.x,g.player.y,'rainbow',1.15);}if(c.evo){g.events.push('evolution:'+c.evo);emit(g,'fusion-'+c.evo,g.player.x,g.player.y,'gold',1.4);}g.status='play';g.events.push('card');return true;}
 export function advance(g,input={},dt=DT){if(g.status!=='play')return;dt=Math.min(.04,Math.max(0,dt));g.t=Math.min(g.end,g.t+dt);const p=g.player;let vx=input.x||0,vy=input.y||0,m=Math.hypot(vx,vy);if(m>1){vx/=m;vy/=m}p.moving=Math.hypot(vx,vy)>.08;if(p.moving)g.hasMoved=true;p.motion+=p.moving||p.dash>0?dt:0;p.cast=Math.max(0,p.cast-dt);p.hurt=Math.max(0,p.hurt-dt);p.dashCD=Math.max(0,p.dashCD-dt);p.dash=Math.max(0,p.dash-dt);p.windTime=Math.max(0,(p.windTime||0)-dt);if(p.moving){[p.dx,p.dy]=unit(vx,vy);if(Math.abs(vx)>.05)p.face=vx>=0?1:-1;}if(g.campaign&&input.dash&&p.dashCD<=0){p.dash=g.hero==='cat'?.25:.21;p.dashCD=(g.hero==='cat'?4.5:6)*(g.expedition?.boon==='wind'?.85:1);if(g.hero==='cat'){p.windTime=1.65;g.stats.professionTriggers++;g.events.push('profession-cat');}if(g.hero==='bear'){let pushed=0;for(const e of g.enemies){const d=dist(p,e);if(e.hp>0&&d<95&&!['boss','elite','mush-elite','ice-elite'].includes(e.kind)){const [dx,dy]=unit(e.x-p.x,e.y-p.y);e.x=clamp(e.x+dx*40,8,W-8);e.y=clamp(e.y+dy*40,8,g.height-8);e.slow=Math.max(e.slow,.85);pushed++;}}if(pushed){g.stats.professionTriggers++;emit(g,'orbit',p.x,p.y,'gold',.55);g.events.push('profession-bear');}}p.dashX=p.dx;p.dashY=p.dy;p.inv=Math.max(p.inv,.28);g.stats.dashes++;emit(g,'orbit',p.x,p.y,'blue',.38);g.events.push('dash');if(has(g,'dashburst')){const n=4+lv(g,'dashburst')*2;for(let i=0;i<n;i++)makeBubble(g,p.x,p.y,i*6.283/n,{kind:'rainbow',gen:1,life:.7,bounces:0,canSplit:false});emit(g,'prism',p.x,p.y,'rainbow',.65);}}[vx,vy]=winterMotion(g,vx,vy,dt);p.x=clamp(p.x+(p.dash>0?p.dashX*390:vx*p.speed*(p.windTime>0?1.12:1))*dt,22,W-22);p.y=clamp(p.y+(p.dash>0?p.dashY*390:vy*p.speed*(p.windTime>0?1.12:1))*dt,23,g.height-22);p.inv=Math.max(0,p.inv-dt);if(has(g,'guard')&&g.t>=g.guardAt){if(!p.guard)emit(g,'guard-gain',p.x,p.y,'ice',.4);p.guard=1;g.guardAt=g.t+18;}if(g.props.length){updateProps(g,dt,emit);if(g.stage?.chapter===3)winterProps(g,dt,emit);}
  if(g.t>=g.nextSpawn){const wave=1+Math.floor(g.t/33);for(let i=0;i<(g.campaign&&g.bossSpawned?Math.min(2,wave):Math.min(3,wave));i++)spawn(g);g.nextSpawn=g.t+Math.max(.72,1.12-g.t*.0023-(g.map==='candy'?.12:0))*(g.practice?1.35:1)*(g.stage?.spawnFactor??1)*(g.campaign&&g.bossSpawned?1.65:1);}
  if(g.duel&&g.t>=g.duelPulseAt){g.duelPulseAt=g.t+4.6;hazard(g,p.x,p.y,33,1.25,'trial');}if(g.masteryTier===3&&g.t>=g.trialAt){g.trialAt=g.t+22;for(let i=0;i<3;i++){const a=i*2.094+g.t*.04;hazard(g,p.x+Math.cos(a)*54,p.y+Math.sin(a)*54,30,1.35,'trial');}hazard(g,p.x,p.y,24,1.55,'trial');g.events.push('trial-wave');}
@@ -114,7 +145,7 @@ export function advance(g,input={},dt=DT){if(g.status!=='play')return;dt=Math.mi
  for(const s of g.stars){s.age+=dt;const d=dist(s,p);if(d<(lv(g,'magnet')?120+lv(g,'magnet')*23:g.hero==='hero'?79:73)){const [dx,dy]=unit(p.x-s.x,p.y-s.y);s.x+=dx*(115+Math.max(0,73-d)*2.2)*dt;s.y+=dy*(115+Math.max(0,73-d)*2.2)*dt;}if(dist(s,p)<22){s.taken=true;g.xp+=s.value;if(g.campaign&&g.hero==='hero'&&p.dashCD>0){p.dashCD=Math.max(0,p.dashCD-.22*s.value);g.stats.professionTriggers+=s.value;}if(has(g,'starluck')&&Math.floor(g.xp/(11-lv(g,'starluck'))) > g.starHealed){g.starHealed=Math.floor(g.xp/(11-lv(g,'starluck')));g.player.hp=Math.min(g.player.maxHP,g.player.hp+1);emit(g,'star',g.player.x,g.player.y,'heart',.55);}g.score+=2;g.events.push('star');emit(g,'star',s.x,s.y,'yellow',.45);}}
  g.stars=g.stars.filter(s=>!s.taken&&s.age<25).slice(-120);g.effects=g.effects.filter(f=>(f.ttl-=dt)>0);if(g.t-g.lastCombo>.85)g.comboCount=0;
  if(p.hp<=0||g.duel&&g.stats.damage>3||g.bossCleared||g.t>=g.end-1e-6){g.status=p.hp<=0||g.duel&&g.stats.damage>3?'lost':g.bossCleared||g.practice?'won':'lost';return;}
- if(g.marketPending>0){g.choiceKind='market';g.choices=campaignOffers(g,false);g.status='choice';g.events.push('level');return;}
+ if(g.marketPending>0){const forge=g.expedition?.voyage?.node==='forge';g.choiceKind=forge?'forge':'market';g.choices=voyageDraft(g,forge);g.status='choice';g.events.push('level');return;}
  if(!g.duel&&g.treasurePending>0){g.choiceKind='treasure';g.choices=['heal','shieldGift','pulse'];g.status='choice';g.events.push('level');return;}
  if(!g.duel&&g.rarePending>0&&(g.campaign||g.cards.length<10)){g.choiceKind='rare';g.choices=offers(g,true);if(g.choices.length){g.status='choice';g.events.push('level');return;}}
  const steps=g.expedition?.voyage?VOYAGE_XP:g.campaign?CX:XP;if(g.xpTier<steps.length&&g.xp+(g.travelXP||0)>=steps[g.xpTier]&&(g.campaign||g.cards.length<10)){g.choiceKind='xp';g.choices=offers(g);if(g.choices.length){g.status='choice';g.events.push('level');}}
@@ -132,6 +163,6 @@ export function restoreVoyage(g,v){
   if(g.expedition.path==='wild')p.hp=Math.max(1,p.hp-1);
  }else{g.travelXP=0;}
  if(v.node==='rest'){if(g.player.hp>=g.player.maxHP)g.player.guard=1;else g.player.hp=Math.min(g.player.maxHP,g.player.hp+2);}
- if(v.node==='market')g.marketPending=1;
+ if(v.node==='market'||v.node==='forge')g.marketPending=1;
  if(v.node==='chest')g.rarePending++;
 }

@@ -1,6 +1,6 @@
 {
   "name":"bunny-bubble-island",
-  "version":"33.0.0",
+  "version":"34.0.0",
   "private":true,
   "description":"兔兔泡泡岛 · AWS Amplify 静态部署版",
   "scripts":{"build":"node build.mjs","test":"node --test tests/*.mjs"}
