@@ -43,3 +43,14 @@ test('V50 fourth finale contracts are achievable; defense build earns the strict
  }
  assert.equal(contractCount(p,'4-3'),3);assert.ok(JSON.stringify(p).length<65536);
 });
+
+test('V50 polish: all equipment/awakening portraits and fourth-island icon have embedded original-art previews',async()=>{
+ const {EQUIPMENT_ART}=await import('../dist/bubble-equipment.mjs');
+ const {HERO_AWAKEN_ART}=await import('../dist/bubble-hero-awakening.mjs');
+ const {uiAsset}=await import('../dist/bubble-assets-plan.mjs');
+ const {artworkPreview}=await import('../dist/bubble-menu-art.mjs');
+ for(const id of [...EQUIPMENT_ART,...HERO_AWAKEN_ART,'ui-v40-island-4']){
+  const preview=artworkPreview(uiAsset(id));assert.ok(preview,id);
+  const b=Buffer.from(preview.split(',')[1],'base64');assert.equal(b.toString('ascii',0,4),'RIFF',id);assert.equal(b.toString('ascii',8,12),'WEBP',id);
+ }
+});

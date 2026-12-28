@@ -62,3 +62,10 @@
 
 /* An unavailable ritual must not look like the enabled golden confirmation. */
 .hero-awake-panel .awake-action:disabled{background:linear-gradient(#f2e9e4,#e8dedc);border-color:#d5c5c6;color:#836f77;box-shadow:0 2px 0 #cab9b9;opacity:1;cursor:default}
+
+@media(max-height:640px){
+ #hero-awake-live{margin-left:1px}
+ .hero-awake-badge{width:29px;min-width:29px;height:28px;border-radius:9px}
+ .hero-awake-badge>img{width:24px;height:24px;border-radius:7px}
+ .hero-awake-badge b{font-size:7px;min-width:17px;bottom:0;padding:0 2px}
+}

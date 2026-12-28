@@ -737,3 +737,14 @@ button,[role=button],a{-webkit-tap-highlight-color:transparent}button:focus-visi
 @media(max-width:350px){.cart-island-nav .mini-island-disc{width:51px;height:44px}.cart-island-nav .mini-island-disc img{width:42px;height:42px}}
 .record-boxes{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:350px){.home-v39 .home-progress-world{gap:3px}.home-v39 .home-progress-world span{width:8px;height:8px}}
+
+/* V50 final phone HUD: later-game hearts remain readable rather than shrinking
+   as the player's armor and upgrades raise maximum health. */
+.heartbox.health-dense{gap:4px;min-height:32px;justify-content:center;padding:3px 7px}
+.heartbox.health-dense .health-heart{width:24px;height:27px;flex:0 0 24px;max-width:24px}
+.health-number{display:grid;grid-template-columns:auto auto;align-items:baseline;column-gap:1px;color:#ab5079;min-width:0;font-variant-numeric:tabular-nums}
+.health-number b{font-size:17px;font-weight:900;line-height:1}
+.health-number small{font-size:10px;color:#916d83;font-weight:800;line-height:1}
+.health-track{grid-column:1/-1;min-width:33px;height:5px;margin-top:2px;border-radius:8px;background:#e9cbd5;overflow:hidden}
+.health-track em{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#e47da6,#efadbc);transition:width .15s}
+@media(max-height:640px){#magic-strip{height:32px;padding-block:1px}.game-foot{bottom:max(7px,env(safe-area-inset-bottom))}}
