@@ -1,13 +1,13 @@
-import {VOYAGE_XP,normalizeCarry,voyageTerms} from './bubble-voyage.mjs?v=40';
-import {enqueueEffect} from './bubble-controls.mjs?v=40';
-import {trialTier,trialStage,duelStage,duelKit} from './bubble-trials.mjs?v=40';
-import {WEAPONS,weaponDef,weaponRecipe,weaponCadence} from './bubble-weapons.mjs?v=40';
-import {routeStage} from './bubble-expedition.mjs?v=40';
-import {RESEARCH} from './bubble-research.mjs?v=40';
-import {SHOP} from './bubble-progress.mjs?v=40';
-import {STAGE} from './bubble-chapters.mjs?v=40';
-import {WINTER_ENEMY,winterKind,makeWinterProps,winterMotion,winterProps,winterMove,winterBoss,frostArmor,chillPlayer} from './bubble-winter.mjs?v=40';
-import {MUSHROOM_ENEMY,mushroomKind,makeProps,spawnTreasure,updateProps,wardAbsorb,mushroomMove,mushroomBoss,bossDamage} from './bubble-mushrooms.mjs?v=40';
+import {VOYAGE_XP,normalizeCarry,voyageTerms} from './bubble-voyage.mjs?v=41';
+import {enqueueEffect} from './bubble-controls.mjs?v=41';
+import {trialTier,trialStage,duelStage,duelKit} from './bubble-trials.mjs?v=41';
+import {WEAPONS,weaponDef,weaponRecipe,weaponCadence} from './bubble-weapons.mjs?v=41';
+import {routeStage} from './bubble-expedition.mjs?v=41';
+import {RESEARCH} from './bubble-research.mjs?v=41';
+import {SHOP} from './bubble-progress.mjs?v=41';
+import {STAGE} from './bubble-chapters.mjs?v=41';
+import {WINTER_ENEMY,winterKind,makeWinterProps,winterMotion,winterProps,winterMove,winterBoss,frostArmor,chillPlayer} from './bubble-winter.mjs?v=41';
+import {MUSHROOM_ENEMY,mushroomKind,makeProps,spawnTreasure,updateProps,wardAbsorb,mushroomMove,mushroomBoss,bossDamage} from './bubble-mushrooms.mjs?v=41';
 export const W=400,H=680,DURATION=180,DT=1/60;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),unit=(x,y)=>{const d=Math.hypot(x,y);return d?[x/d,y/d]:[0,0]};
 export const CARDS={

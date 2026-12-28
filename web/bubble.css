@@ -701,3 +701,28 @@ html,body{height:var(--app-height);max-height:var(--app-height);overflow:hidden;
  .garden-v40-goals .garden-task-copy b{font-size:13px}
  .garden-v40-goals .garden-task-copy small{font-size:11px}
 }
+
+/* V41: one illustrated back control in every menu. */
+.shop-head .shop-back{
+ display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;
+ padding:0;border-radius:15px;border:1.5px solid #d0b6dd;
+ background:radial-gradient(ellipse at 34% 15%,#fffef7,#f0e2f8 87%);
+ box-shadow:inset 0 1px 0 #fff,0 3px 0 #bba0cb92,0 5px 12px #76538c20;
+ cursor:pointer;touch-action:manipulation;transition:transform .16s var(--ui-ease),box-shadow .16s,filter .16s;
+}
+.shop-head .shop-back img{display:block;width:28px;height:28px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px #9574a133);transition:transform .16s var(--ui-ease)}
+.shop-head .shop-back:active{transform:translateY(2px) scale(.96);box-shadow:inset 0 1px 0 #fff,0 1px 0 #bba0cb90;filter:brightness(1.07)}
+.shop-head .shop-back:active img{transform:translateX(-2px)}
+.shop-head .shop-back:focus-visible{outline:3px solid #b896da;outline-offset:2px}
+button.back-action{display:flex;align-items:center;justify-content:center;gap:7px}
+button.back-action img{display:block;width:21px;height:21px;flex:none;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px #8b6c9e25);transition:transform .16s var(--ui-ease)}
+button.back-action:active img{transform:translateX(-2px)}
+button.back-action span{min-width:0;white-space:nowrap}
+@media(max-width:359px),(max-height:660px){
+ .shop-head .shop-back{width:36px;height:36px;flex-basis:36px;border-radius:12px}
+ .shop-head .shop-back img{width:24px;height:24px}
+ button.back-action{gap:5px}
+ button.back-action img{width:17px;height:17px}
+}
+@media(prefers-reduced-motion:reduce){.shop-head .shop-back,.shop-head .shop-back img,button.back-action img{transition:none!important}}
+.economy .shop-head .shop-back,.economy .shop-head .shop-back img,.economy button.back-action img{transition:none!important}

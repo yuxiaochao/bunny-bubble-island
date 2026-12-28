@@ -1,10 +1,10 @@
-import {normalizeGardenProjects} from './bubble-garden.mjs?v=40';
-import {normalizeTrials,tierAllowed,highestTier,trialTier,TRIAL_TIERS,recordRun,finishDuel} from './bubble-trials.mjs?v=40';
-import {normalizeExpedition,matchesExpedition,settleExpedition} from './bubble-expedition.mjs?v=40';
-import {RESEARCH,researchState,normalizeResearch,normalizeCommissions,commissionFor,commissionMet,COMMISSION_GROUPS} from './bubble-research.mjs?v=40';
-import {WEAPONS} from './bubble-weapons.mjs?v=40';
-import {GARDEN,journeyCount,uniqueStrings} from './bubble-journey.mjs?v=40';
-import {CHAPTERS,STAGE,CHALLENGES,BESTIARY,chapterCleared,unlockedStage,nextStage} from './bubble-chapters.mjs?v=40';
+import {normalizeGardenProjects} from './bubble-garden.mjs?v=41';
+import {normalizeTrials,tierAllowed,highestTier,trialTier,TRIAL_TIERS,recordRun,finishDuel} from './bubble-trials.mjs?v=41';
+import {normalizeExpedition,matchesExpedition,settleExpedition} from './bubble-expedition.mjs?v=41';
+import {RESEARCH,researchState,normalizeResearch,normalizeCommissions,commissionFor,commissionMet,COMMISSION_GROUPS} from './bubble-research.mjs?v=41';
+import {WEAPONS} from './bubble-weapons.mjs?v=41';
+import {GARDEN,journeyCount,uniqueStrings} from './bubble-journey.mjs?v=41';
+import {CHAPTERS,STAGE,CHALLENGES,BESTIARY,chapterCleared,unlockedStage,nextStage} from './bubble-chapters.mjs?v=41';
 export const SHOP={
  bubble:WEAPONS,
  hero:{hero:{name:'兔兔',art:'hero',price:0,desc:'寻星者 · 拾取星星加快闪避恢复',hp:5,speed:145},bear:{name:'熊熊',art:'bear',price:28,desc:'守护者 · 开局护盾，闪避震退小怪',hp:7,speed:126},cat:{name:'喵喵',art:'cat',price:45,desc:'疾风斥候 · 闪避更远，落地加速',hp:4,speed:174}},

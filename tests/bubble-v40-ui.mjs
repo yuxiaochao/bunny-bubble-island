@@ -10,7 +10,7 @@ test('V40 hand-painted achievements preserve six stable logical IDs and render v
 test('V40 homepage represents marked settings, music and start arrows with illustrated assets; advanced profile retained',()=>{
  const p=normalizeProfile({stars:821,stageClears:['1-1','1-2','1-3','2-1'],unlocked:{hero:['bear'],bubble:['giant']},selected:{hero:'bear',bubble:'giant'}});
  const h=renderHome(p,true);assert.match(h,/ui-v40-settings.webp/);assert.match(h,/ui-v40-music.webp/);assert.match(h,/ui-v40-play.webp/);assert.doesNotMatch(h,/home-play-triangle/);
- assert.match(h,/821 颗星星/);assert.match(h,/2-2 · 迷雾菇沼/);assert.match(h,/版本 V40/);assert.match(h,/4\/9/);
+ assert.match(h,/821 颗星星/);assert.match(h,/2-2 · 迷雾菇沼/);assert.match(h,/版本 V\d+/);assert.match(h,/4\/9/);
  for(const id of ['ui-v40-settings','ui-v40-music','ui-v40-cloud','ui-v40-play']){assert.ok(homeAssets(p).includes(id));assert.ok(read(asset(id)).length>0);}
 });
 test('V40 garden renders one achievement list, with highlighted next goal and preserved status',()=>{
