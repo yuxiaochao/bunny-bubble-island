@@ -1,13 +1,13 @@
-import {VOYAGE_XP,normalizeCarry} from './bubble-voyage.mjs?v=34';
-import {enqueueEffect} from './bubble-controls.mjs?v=34';
-import {trialTier,trialStage,duelStage,duelKit} from './bubble-trials.mjs?v=34';
-import {WEAPONS,weaponDef,weaponRecipe,weaponCadence} from './bubble-weapons.mjs?v=34';
-import {routeStage} from './bubble-expedition.mjs?v=34';
-import {RESEARCH} from './bubble-research.mjs?v=34';
-import {SHOP} from './bubble-progress.mjs?v=34';
-import {STAGE} from './bubble-chapters.mjs?v=34';
-import {WINTER_ENEMY,winterKind,makeWinterProps,winterMotion,winterProps,winterMove,winterBoss,frostArmor,chillPlayer} from './bubble-winter.mjs?v=34';
-import {MUSHROOM_ENEMY,mushroomKind,makeProps,spawnTreasure,updateProps,wardAbsorb,mushroomMove,mushroomBoss,bossDamage} from './bubble-mushrooms.mjs?v=34';
+import {VOYAGE_XP,normalizeCarry,voyageTerms} from './bubble-voyage.mjs?v=35';
+import {enqueueEffect} from './bubble-controls.mjs?v=35';
+import {trialTier,trialStage,duelStage,duelKit} from './bubble-trials.mjs?v=35';
+import {WEAPONS,weaponDef,weaponRecipe,weaponCadence} from './bubble-weapons.mjs?v=35';
+import {routeStage} from './bubble-expedition.mjs?v=35';
+import {RESEARCH} from './bubble-research.mjs?v=35';
+import {SHOP} from './bubble-progress.mjs?v=35';
+import {STAGE} from './bubble-chapters.mjs?v=35';
+import {WINTER_ENEMY,winterKind,makeWinterProps,winterMotion,winterProps,winterMove,winterBoss,frostArmor,chillPlayer} from './bubble-winter.mjs?v=35';
+import {MUSHROOM_ENEMY,mushroomKind,makeProps,spawnTreasure,updateProps,wardAbsorb,mushroomMove,mushroomBoss,bossDamage} from './bubble-mushrooms.mjs?v=35';
 export const W=400,H=680,DURATION=180,DT=1/60;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),unit=(x,y)=>{const d=Math.hypot(x,y);return d?[x/d,y/d]:[0,0]};
 export const CARDS={
@@ -97,7 +97,7 @@ export function campaignOffers(g,rare){if(rare){const evolutions=RECIPES.filter(
 /** The workshop works on the real equipped weapon/build; legal cards only, stable on reload. */
 export function voyageDraft(g,forge=false){
  const v=g.expedition?.voyage;
- if(v?.version!==2)return campaignOffers(g,false);
+ if(v?.version!==2&&v?.version!==3)return campaignOffers(g,false);
  const rng=RNG((v.seed+Math.imul(g.expedition.leg+1,0x9e3779b9)+(forge?841:71))>>>0);
  const roll=pool=>pool[Math.floor(rng()*pool.length)];
  // Never advance the battle RNG for a pre-fight draft.
@@ -162,7 +162,9 @@ export function restoreVoyage(g,v){
   p.maxHP=Math.max(4,Math.min(9,c.maxHP));p.hp=Math.min(p.maxHP,c.hp);p.guard=c.guard||g.expedition.boon==='shield'?1:0;if(g.cards.includes('guard'))g.guardAt=18;g.nextActive=.9;
   if(g.expedition.path==='wild')p.hp=Math.max(1,p.hp-1);
  }else{g.travelXP=0;}
- if(v.node==='rest'){if(g.player.hp>=g.player.maxHP)g.player.guard=1;else g.player.hp=Math.min(g.player.maxHP,g.player.hp+2);}
- if(v.node==='market'||v.node==='forge')g.marketPending=1;
- if(v.node==='chest')g.rarePending++;
+ const terms=voyageTerms(v,g.expedition.leg);
+ if(terms?.guard||terms?.guardFull&&g.player.hp>=g.player.maxHP)g.player.guard=1;
+ if(terms?.heal)g.player.hp=Math.min(g.player.maxHP,g.player.hp+terms.heal);
+ if(terms?.draft)g.marketPending=1;
+ if(terms?.rare)g.rarePending+=terms.rare;
 }

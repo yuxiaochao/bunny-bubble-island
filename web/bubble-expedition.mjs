@@ -1,5 +1,5 @@
-import {normalizeVoyage,newVoyage,voyageAvailable,selectVoyageNode,voyageBoon,stageVoyage,settleVoyage,VOYAGE_NODES} from './bubble-voyage.mjs?v=34';
-import {STAGE,chapterCleared} from './bubble-chapters.mjs?v=34';
+import {normalizeVoyage,newVoyage,voyageAvailable,selectVoyageNode,voyageBoon,voyageTerms,chooseVoyageDecision,stageVoyage,settleVoyage,VOYAGE_NODES} from './bubble-voyage.mjs?v=35';
+import {STAGE,chapterCleared} from './bubble-chapters.mjs?v=35';
 /** Side adventure: three consecutive arena encounters on an already cleared island.
  * A loss ends the trip but never removes stars/rescues/discoveries. Between fights
  * choose one temporary boon. Campaign clears and mastery are unaffected. */
@@ -30,13 +30,14 @@ export function normalizeExpedition(raw){
 }
 export const expeditionAvailable=(p,island)=>[1,2,3].includes(island)&&chapterCleared(p.stageClears,island);
 export function beginExpedition(p,island,id='route-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),modern=false){
- if(!(modern?voyageAvailable(p,island):expeditionAvailable(p,island))||p.expedition?.status==='active'||!routeId(id))return false;p.expedition={id,island,status:'active',history:[],leg:0,path:null,boon:null,needsBoon:false,...(modern?{voyage:newVoyage(id,modern==='v2'?2:1)}:{})};return true;
+ if(!(modern?voyageAvailable(p,island):expeditionAvailable(p,island))||p.expedition?.status==='active'||!routeId(id))return false;p.expedition={id,island,status:'active',history:[],leg:0,path:null,boon:null,needsBoon:false,...(modern?{voyage:newVoyage(id,modern==='v3'?3:modern==='v2'?2:1)}:{})};return true;
 }
-export function abandonExpedition(p){const e=p.expedition;if(!e||e.status!=='active')return false;e.status='failed';e.path=null;e.boon=null;e.needsBoon=false;if(e.voyage)e.voyage.node=null;p.expeditions.trips++;return true;}
+export function abandonExpedition(p){const e=p.expedition;if(!e||e.status!=='active')return false;e.status='failed';e.path=null;e.boon=null;e.needsBoon=false;if(e.voyage){e.voyage.node=null;if(e.voyage.version===3)e.voyage.decision=null;}p.expeditions.trips++;return true;}
 export function pickBoon(p,id){const e=p.expedition;if(!e||e.status!=='active'||e.voyage||!e.needsBoon||!Object.hasOwn(BOONS,id))return false;e.boon=id;e.needsBoon=false;return true;}
 export function pickPath(p,id){const e=p.expedition;if(!e||e.status!=='active'||e.voyage||e.needsBoon||!Object.hasOwn(PATHS,id))return false;e.path=id;return true;}
 export function pickEncounter(p,id){const ok=selectVoyageNode(p.expedition,id);if(ok)p.expedition.boon=voyageBoon(p.expedition);return ok;}
-export function expeditionSnapshot(p){const e=p.expedition;if(!e||e.status!=='active'||e.needsBoon||!Object.hasOwn(PATHS,e.path)||!(e.voyage?voyageAvailable(p,e.island)&&e.voyage.node:expeditionAvailable(p,e.island)))return null;return {id:e.id,island:e.island,leg:e.leg,path:e.path,boon:e.boon,stageId:e.island+'-'+(e.leg+1),...(e.voyage?{voyage:structuredClone(e.voyage)}:{})};}
+export function pickDecision(p,id){const ok=chooseVoyageDecision(p.expedition,id);if(ok)p.expedition.boon=voyageBoon(p.expedition);return ok;}
+export function expeditionSnapshot(p){const e=p.expedition;if(!e||e.status!=='active'||e.needsBoon||!Object.hasOwn(PATHS,e.path)||!(e.voyage?voyageAvailable(p,e.island)&&e.voyage.node&&voyageTerms(e.voyage,e.leg):expeditionAvailable(p,e.island)))return null;return {id:e.id,island:e.island,leg:e.leg,path:e.path,boon:e.boon,stageId:e.island+'-'+(e.leg+1),...(e.voyage?{voyage:structuredClone(e.voyage)}:{})};}
 export function matchesExpedition(p,s){const x=expeditionSnapshot(p);return !!x&&s?.id===x.id&&s.island===x.island&&s.leg===x.leg&&s.path===x.path&&s.boon===x.boon&&s.stageId===x.stageId&&JSON.stringify(s.voyage||null)===JSON.stringify(x.voyage||null);}
 export function routeStage(stage,s){if(!s||s.stageId!==stage.id||!Object.hasOwn(PATHS,s.path))return stage;if(s.voyage?.node&&Object.hasOwn(VOYAGE_NODES,s.voyage.node))return stageVoyage(stage,s);const path=PATHS[s.path],factor=.80,elites=stage.elites.map(e=>Math.round(e*(s.path==='wild'?.68:.8)));if(s.path==='wild')elites.push(Math.min(Math.round(stage.bossAt*.76)-8,elites.at(-1)+14));return {...stage,duration:Math.round(stage.duration*factor),bossAt:Math.round(stage.bossAt*.76),bossHP:Math.ceil(stage.bossHP*factor*path.hp),elites,spawnFactor:stage.spawnFactor*path.spawn,enemyOffset:stage.enemyOffset+(s.path==='wild'?10:0),route:true};}
 export function settleExpedition(p,g){

@@ -1,8 +1,8 @@
 /** V34: concise, visual-first game menus. Game rules remain in the model. */
-import {asset} from './bubble-assets-plan.mjs?v=34';
-import {STAGE,nextStage} from './bubble-chapters.mjs?v=34';
-import {WEAPONS} from './bubble-weapons.mjs?v=34';
-import {SHOP} from './bubble-progress.mjs?v=34';
+import {asset} from './bubble-assets-plan.mjs?v=35';
+import {STAGE,nextStage} from './bubble-chapters.mjs?v=35';
+import {WEAPONS} from './bubble-weapons.mjs?v=35';
+import {SHOP} from './bubble-progress.mjs?v=35';
 const img=(id,cls='')=>`<img${cls?' class="'+cls+'"':''} src="${asset(id)}" alt="" draggable="false">`;
 const nav=(id,icon,name)=>`<button class="home-destination" data-action="${id}">${img(icon)}<b>${name}</b></button>`;
 export function renderHome(p,ready,goal=''){
