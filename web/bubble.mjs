@@ -1,24 +1,25 @@
-import {CLOUD_CONFIG} from './bubble-cloud-config.mjs?v=36';
-import {GuestCloud,validName,validToken} from './bubble-cloud.mjs?v=36';
-import {GROUND_TEXTURES,iceStamp,dangerStyle,drawDangerOverlay,drawChargeLane,drawIceBurst} from './bubble-ground-fx.mjs?v=36';
-import {loadAudio,saveAudio,musicScene,MusicDirector} from './bubble-music.mjs?v=36';
-import {SEED_PROJECTS,projectOwned,unlockProject} from './bubble-garden.mjs?v=36';
-import {VOYAGE_NODES,voyageTerms} from './bubble-voyage.mjs?v=36';
-import {openLoadout,previewLoadout,selectedLoadout,commitLoadout} from './bubble-loadout.mjs?v=36';
-import {guardPose,guardFragments} from './bubble-guard.mjs?v=36';
-import {renderHome,weaponPreview,cardCue} from './bubble-ui.mjs?v=36';
-import {campaignMap,expeditionMap} from './bubble-route-map.mjs?v=36';
-import {asset,INITIAL_TEXTURES,battleTextures,loadBattleTextures} from './bubble-assets-plan.mjs?v=36';
-import {loadControls,saveControls,beginStick,updateStick,stickDisplay,renderScale,renderEffects,makeHudCache} from './bubble-controls.mjs?v=36';
-import {TRIAL_TIERS,trialTier,highestTier,tierAllowed,totalTiers,duelAllowed,duelCount,duelKey,duelKit} from './bubble-trials.mjs?v=36';
-import {W,H,DURATION,DT,CARDS,RECIPES,BRANCHES,RARITIES,rarityFor,describeCard,recipeMatches,createGame,advance,choose,xpRange,resizeField} from './bubble-model.mjs?v=36';
-import {SHOP,STORAGE,normalizeProfile,readProfile,saveProfile,equip,finishRun,selectStage,selectTechnique,selectCommission} from './bubble-progress.mjs?v=36';
-import {CHAPTERS,ISLANDS,BESTIARY,STAGE,CHALLENGES,stagesOf,chapterCleared,nextFrom,unlockedStage,nextStage} from './bubble-chapters.mjs?v=36';
-import {PATHS,BOONS,PROFESSIONS,beginExpedition,abandonExpedition,pickBoon,pickPath,pickEncounter,pickDecision,expeditionSnapshot,expeditionAvailable} from './bubble-expedition.mjs?v=36';
-import {FACILITIES,RESEARCH,researchState,facilityLevel,availableResearch,canResearch,COMMISSION_GROUPS,commissionFor,commissionProgress} from './bubble-research.mjs?v=36';
-import {GARDEN,journeyCount,nextGoal,journeyMagic} from './bubble-journey.mjs?v=36';
-import {WEAPONS,weaponDef,weaponRecipe,weaponCadence} from './bubble-weapons.mjs?v=36';
-import {cardRecipes,awakeningView,revealPlan,fusionSequence,RARITY_MS} from './bubble-presentation.mjs?v=36';
+import {enemyBodyFrame,damageBadgePosition} from './bubble-enemy-art.mjs?v=37';
+import {CLOUD_CONFIG} from './bubble-cloud-config.mjs?v=37';
+import {GuestCloud,validName,validToken} from './bubble-cloud.mjs?v=37';
+import {GROUND_TEXTURES,iceStamp,dangerStyle,drawDangerOverlay,drawChargeLane,drawIceBurst} from './bubble-ground-fx.mjs?v=37';
+import {loadAudio,saveAudio,musicScene,MusicDirector} from './bubble-music.mjs?v=37';
+import {SEED_PROJECTS,projectOwned,unlockProject} from './bubble-garden.mjs?v=37';
+import {VOYAGE_NODES,voyageTerms} from './bubble-voyage.mjs?v=37';
+import {openLoadout,previewLoadout,selectedLoadout,commitLoadout} from './bubble-loadout.mjs?v=37';
+import {guardPose,guardFragments} from './bubble-guard.mjs?v=37';
+import {renderHome,weaponPreview,cardCue} from './bubble-ui.mjs?v=37';
+import {campaignMap,expeditionMap} from './bubble-route-map.mjs?v=37';
+import {asset,INITIAL_TEXTURES,battleTextures,loadBattleTextures} from './bubble-assets-plan.mjs?v=37';
+import {loadControls,saveControls,beginStick,updateStick,stickDisplay,renderScale,renderEffects,makeHudCache} from './bubble-controls.mjs?v=37';
+import {TRIAL_TIERS,trialTier,highestTier,tierAllowed,totalTiers,duelAllowed,duelCount,duelKey,duelKit} from './bubble-trials.mjs?v=37';
+import {W,H,DURATION,DT,CARDS,RECIPES,BRANCHES,RARITIES,rarityFor,describeCard,recipeMatches,createGame,advance,choose,xpRange,resizeField} from './bubble-model.mjs?v=37';
+import {SHOP,STORAGE,normalizeProfile,readProfile,saveProfile,equip,finishRun,selectStage,selectTechnique,selectCommission} from './bubble-progress.mjs?v=37';
+import {CHAPTERS,ISLANDS,BESTIARY,STAGE,CHALLENGES,stagesOf,chapterCleared,nextFrom,unlockedStage,nextStage} from './bubble-chapters.mjs?v=37';
+import {PATHS,BOONS,PROFESSIONS,beginExpedition,abandonExpedition,pickBoon,pickPath,pickEncounter,pickDecision,expeditionSnapshot,expeditionAvailable} from './bubble-expedition.mjs?v=37';
+import {FACILITIES,RESEARCH,researchState,facilityLevel,availableResearch,canResearch,COMMISSION_GROUPS,commissionFor,commissionProgress} from './bubble-research.mjs?v=37';
+import {GARDEN,journeyCount,nextGoal,journeyMagic} from './bubble-journey.mjs?v=37';
+import {WEAPONS,weaponDef,weaponRecipe,weaponCadence} from './bubble-weapons.mjs?v=37';
+import {cardRecipes,awakeningView,revealPlan,fusionSequence,RARITY_MS} from './bubble-presentation.mjs?v=37';
 const $=s=>document.querySelector(s),overlay=$('#overlay'),stage=$('#stage'),shell=$('#app');
 const art=id=>`<img src="${asset(id)}" alt="" draggable="false">`,keys=new Set();
 let controls=loadControls(null);try{controls=loadControls(localStorage);}catch{}const hudCache=makeHudCache();let settingsReturn='home',audioBus=null,music=null,audioPrefs=loadAudio(null);try{audioPrefs=loadAudio(localStorage);}catch{}
@@ -120,7 +121,7 @@ async function start(practice=false,stageId=profile.stage,mastery=false,route=fa
  resizeArena();g=createGame(Date.now(),practice,{height:dims.height,...selected,stageId:practice?'1-1':stageId,unlockedMagic:journeyMagic(profile),mastery,technique:carried?carried.technique:profile.technique,commission:commissionFor(profile),expedition,duel});
  scene.clearDynamic();scene.bg.setTexture(g.map);scene.hero.setTexture(g.hero+'-idle');scene.refreshCamera();setView(document.hidden?'pause':'play');if(!document.hidden)announce(practice?'60 秒自由练习':`${duel?'首领擂台 · ':mastery?'✦ '+TRIAL_TIERS[trialTier(mastery)].name+' · ':''}${STAGE(stageId).name} · ${weaponDef(g.weapon).name}`);
 }
-function hurtFeedback(){if(!scene)return;clearTimeout(hitTimer);const a=stage.getBoundingClientRect(),b=shell.getBoundingClientRect(),p=g.player,mark=$('#hit-mark'),flash=$('#hit-flash');mark.style.left=(a.left-b.left+p.x/W*a.width)+'px';mark.style.top=(a.top-b.top+p.y/g.height*a.height-18)+'px';mark.hidden=false;flash.hidden=false;mark.classList.remove('pop-in');flash.classList.remove('hit-in');void mark.offsetWidth;mark.classList.add('pop-in');flash.classList.add('hit-in');const reduce=prefersReduced()||controls.quality==='economy';haptic(24);if(!reduce)scene.cameras.main.shake(95,.0024);hitTimer=setTimeout(()=>{mark.hidden=true;flash.hidden=true;},820);}
+function hurtFeedback(){if(!scene)return;clearTimeout(hitTimer);const a=stage.getBoundingClientRect(),b=shell.getBoundingClientRect(),p=g.player,mark=$('#hit-mark'),flash=$('#hit-flash');const badge=damageBadgePosition(p,a,b,W,g.height);mark.style.left=badge.x+'px';mark.style.top=badge.y+'px';mark.hidden=false;flash.hidden=false;mark.classList.remove('pop-in');flash.classList.remove('hit-in');void mark.offsetWidth;mark.classList.add('pop-in');flash.classList.add('hit-in');const reduce=prefersReduced()||controls.quality==='economy';haptic(24);if(!reduce)scene.cameras.main.shake(95,.0024);hitTimer=setTimeout(()=>{mark.hidden=true;flash.hidden=true;},820);}
 function announce(text){const n=$('#combo-toast');n.textContent=text;n.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,2400);}
 function toast(id,phase=''){const base=RECIPES.find(r=>r.id===id);if(!base)return;const recipe=phase==='awaken'?awakeningView(base):base;const n=$('#combo-toast');n.innerHTML=art(recipe.art)+'<span>'+(phase==='awaken'?'觉醒！':recipe.weapon?'觉醒配方已就绪':'融合！')+'<b>'+recipe.name+'</b></span>';n.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,2000);}
 overlay.addEventListener('submit',async e=>{const form=e.target;if(!['cloud-name-form','cloud-migrate-form'].includes(form.id))return;e.preventDefault();cloudFormError='';cloudCopyNotice='';const field=form.querySelector('input'),btn=form.querySelector('button');if(btn)btn.disabled=true;const val=field.value.trim();try{if(form.id==='cloud-name-form'){if(!validName(val)){cloudFormError='昵称长度为 1–24 个字符';return;}if(cloud.record){cloud.rename(val);await cloud.flush();}else if(await cloud.register(val)){cloudSkipped=true;setView('home');return;}else cloudFormError='浏览器无法保存游客身份';}else{if(!validToken(val.toLowerCase())){cloudFormError='迁移码格式不正确';return;}if(await cloud.migrate(val)){cloudSkipped=true;setView('home');return;}cloudFormError='未找到存档或网络未连接';}}catch{cloudFormError='网络异常，游戏仍可本地保存';}finally{if(view==='cloud')setView('cloud');}});
@@ -166,7 +167,7 @@ class BubbleScene extends Phaser.Scene{
  refreshCamera(){this.cameras.main.setZoom(dims.pixel).centerOn(W/2,dims.height/2);this.bg.setDisplaySize(W,dims.height).setPosition(W/2,dims.height/2);this.drawMemo='';}
  releaseImage(group,img){img.setVisible(false).setActive(false);const pool=this.pools[group];if(pool.length<this.poolLimits[group])pool.push(img);else img.destroy();}
  clearDynamic(){for(const [group,bucket] of Object.entries(this.maps)){for(const image of bucket.values())this.releaseImage(group,image);bucket.clear();}this.effects?.clear();this.warning?.clear();this.tracer?.clear();this.guardShell?.setVisible(false);}
- imageFor(group,id,key){let img=this.maps[group].get(id);if(!img){img=this.pools[group].pop()||this.add.image(0,0,key);img.setTexture(key).setVisible(true).setActive(true).setAlpha(1).setRotation(0).setFlip(false,false).clearTint();this.maps[group].set(id,img);}else if(img.texture.key!==key)img.setTexture(key);return img;}
+ imageFor(group,id,key){const frame=group==='enemy'?enemyBodyFrame(this.textures,key):undefined;let img=this.maps[group].get(id);if(!img){img=this.pools[group].pop()||this.add.image(0,0,key,frame);img.setTexture(key,frame).setVisible(true).setActive(true).setAlpha(1).setRotation(0).setFlip(false,false).clearTint();this.maps[group].set(id,img);}else if(img.texture.key!==key||frame&&img.frame?.name!==frame)img.setTexture(key,frame);return img;}
  prune(group,seen){for(const [id,img] of this.maps[group])if(!seen.has(id)){this.releaseImage(group,img);this.maps[group].delete(id);}}
  sized(img,w,h){const ar=img.width/img.height;if(w/h>ar)img.setDisplaySize(h*ar,h);else img.setDisplaySize(w,w/ar);return img;}
  draw(){if(!this.hero)return;if(menus.includes(view)){this.clearDynamic();this.hero.setVisible(false);this.landing.clear();return;}const p=g.player;const action=p.hurt>0?'hurt':p.moving||p.dash>0?'run'+(Math.floor(p.motion*11)%4):p.cast>0?'cast':'idle',key=g.hero+'-'+action;if(this.hero.texture.key!==key)this.hero.setTexture(key);this.hero.setVisible(true).setPosition(p.x,p.y+13-(p.moving?Math.abs(Math.sin(p.motion*18))*3:Math.sin(g.t*3.4)*1.5)).setFlipX(p.face<0).setAlpha(1);this.sized(this.hero,73,78);if(p.cast>0&&!p.moving)this.hero.setScale(this.hero.scaleX*(1+p.cast*.18),this.hero.scaleY*(1-p.cast*.10));if(!p.moving&&p.cast<=0&&p.hurt<=0)this.hero.setScale(this.hero.scaleX*(1+Math.sin(g.t*3)*.012),this.hero.scaleY*(1-Math.sin(g.t*3)*.012));if(p.hurt>0)this.hero.setTint(0xffb4bc);else this.hero.clearTint();

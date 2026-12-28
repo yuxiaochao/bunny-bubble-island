@@ -496,3 +496,16 @@ html,body{height:var(--app-height);max-height:var(--app-height);overflow:hidden;
 .cloud-create,.cloud-rename,.cloud-transfer form{display:flex;gap:6px;flex-direction:column}.cloud-create label{font-weight:800;color:#856e53}.cloud-panel input{width:100%;min-width:0;min-height:42px;text-align:center;font:inherit;color:#54493b;border-radius:13px;border:2px solid #d9c7a3;background:#fffdf5;padding:6px 9px;font-size:16px;box-sizing:border-box}
 .cloud-rename,.cloud-transfer form{flex-direction:row}.cloud-rename button,.cloud-transfer form button{min-width:60px;white-space:nowrap}.cloud-transfer{border-top:1px solid #e5d4b4;padding:7px 4px;text-align:left;color:#795c42}.cloud-transfer summary{cursor:pointer;padding:5px;font-weight:700;font-size:13px}.cloud-transfer form{padding-top:8px}.cloud-transfer small{display:block;line-height:1.4;padding-top:5px;font-size:11px;color:#8f795b}.cloud-conflict{background:#fff0d2;border-radius:14px;padding:7px;display:grid;gap:5px;color:#80572c}.cloud-conflict small{font-size:12px}.cloud-panel #cloud-form-note{font-size:12px;color:#b07b38}
 @media(max-width:350px){.home-cloud{max-width:76px;min-width:37px;padding:2px 4px}.home-cloud b{max-width:36px}.home-cloud span{font-size:13px}.cloud-portrait{height:80px;width:80px}.cloud-portrait img{height:70px;width:70px}}
+
+/* V37: every top-bar control shares one baseline. Relative music button used
+   to inherit the old absolute left/top offsets, overlapping the cloud pill. */
+.home-v26 .home-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;--top-control:44px}
+.home-v26 .home-audio-controls{display:flex;min-width:0;gap:7px;align-items:center;justify-content:flex-start}
+.home-v26 .home-settings,.home-v26 .home-music{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;margin:0!important;flex:0 0 var(--top-control);width:var(--top-control);height:var(--top-control);align-self:center;box-sizing:border-box}
+.home-v26 .home-cloud{position:relative;inset:auto;min-width:0;max-width:105px;height:var(--top-control);flex:0 1 auto;align-self:center;white-space:nowrap;box-sizing:border-box}
+.home-v26 .home-cloud b{min-width:0;max-width:62px}
+.home-v26 .home-bank{height:var(--top-control);min-height:0;align-self:center;box-sizing:border-box}
+@media(max-height:650px),(max-width:350px){.home-v26 .home-top{--top-control:35px;column-gap:5px}.home-v26 .home-audio-controls{gap:5px}.home-v26 .home-settings{font-size:19px}.home-v26 .home-cloud{max-width:82px;min-width:0}.home-v26 .home-bank{padding:3px 8px}.home-v26 .home-bank b{font-size:19px}}
+/* Preserve hit readability without a large label covering the player. */
+#hit-mark{font-size:14px;padding:2px 5px;border-width:1.5px;border-radius:11px;line-height:1.25}
+#hit-flash{box-shadow:inset 0 0 0 4px #f07eac,inset 0 0 28px 5px #ea608966}
