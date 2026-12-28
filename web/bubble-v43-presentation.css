@@ -1,0 +1,25 @@
+/* Keep the dock concise: equipment belongs beside the character. */
+.home-v42 .home-gear-link{position:absolute;left:3%;bottom:0;z-index:4;width:66px;min-height:57px;border-radius:17px;border:1.5px solid #e0cb9e;background:linear-gradient(150deg,#fff9e8,#e4e5fc);box-shadow:0 3px 0 #d1b4aa,0 3px 14px #9871a022;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px;color:#6f5796;font-weight:900}
+.home-gear-link img{width:40px;height:36px;object-fit:contain}.home-gear-link b{font-size:12px}.home-gear-link:active{transform:translateY(2px);box-shadow:0 1px 0 #d1b4aa}
+.overlay.outcome-overlay{background:linear-gradient(#31204a40,#31204a16 45%,#31204a44);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px}
+.battle-outcome{position:relative;isolation:isolate;width:min(96%,360px);display:grid;place-items:center;gap:12px;color:#fffdf2;text-align:center;animation:outcome-appear .36s cubic-bezier(.2,.9,.24,1.3) both}
+.outcome-rays{position:absolute;inset:-85px -45px;z-index:-1;opacity:.8;background:radial-gradient(ellipse,#ffe8a481,transparent 64%);transform-origin:center;animation:outcome-rays 1.65s ease-out both}
+.battle-outcome.lost .outcome-rays{background:radial-gradient(ellipse,#c8abe98c,transparent 65%)}
+.outcome-title{width:100%;display:flex;align-items:center;justify-content:center;min-height:87px;position:relative;border:3px solid #fff2bc;border-radius:30px 14px;background:linear-gradient(170deg,#ffe48e,#f0a95a 70%,#e8a044);box-shadow:0 8px 0 #a5674358,0 0 22px #ffefa6c2;color:#824c52;transform:rotate(-2deg)}
+.outcome-title h2{font-size:clamp(38px,11vw,58px);line-height:1.1;letter-spacing:3px;margin:0;text-shadow:0 2px #fff4c3;filter:drop-shadow(0 2px 0 #be865a55)}
+.outcome-title i{font-size:27px;color:#fff7cd;font-style:normal;text-shadow:0 2px #b88b4b;margin:0 8px;animation:outcome-star .72s ease-out both}
+.battle-outcome.lost .outcome-title{background:linear-gradient(#e3c9f5,#af91dd);border-color:#f8eaff;color:#594877;box-shadow:0 7px 0 #72578e50,0 0 20px #e4d0fde0;transform:none}
+.battle-outcome.lost .outcome-title h2{font-size:clamp(32px,9vw,43px);text-shadow:0 2px #eadbff}
+.outcome-subtitle{font-weight:900;font-size:14px;padding:5px 15px;border-radius:18px;color:#5c4673;background:#fff5dce0;box-shadow:0 3px 9px #634b6260;animation:outcome-sub .4s .25s both}
+.outcome-skip{margin-top:10px;background:#fff8f2db;border:1px solid #fff8eb;color:#6d5688;min-height:38px;padding:4px 13px;border-radius:18px;font-weight:800;animation:outcome-sub .4s .5s both}
+.result-panel .result-scroll{animation:result-unfold .36s ease-out both}.result-panel .result-actions{animation:result-unfold .4s .1s both}
+@keyframes outcome-appear{0%{opacity:0;transform:scale(.55) translateY(22px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes outcome-rays{from{opacity:0;transform:scale(.4) rotate(-15deg)}60%{opacity:.9}to{opacity:.55;transform:scale(1.1) rotate(10deg)}}
+@keyframes outcome-star{0%{transform:scale(.1) rotate(-45deg)}80%{transform:scale(1.25) rotate(14deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes outcome-sub{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes result-unfold{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:359px),(max-height:620px){.home-v42 .home-gear-link{width:54px;min-height:45px;padding:2px}.home-gear-link img{width:31px;height:28px}.home-gear-link b{font-size:11px}.outcome-title{min-height:68px}}
+@media(prefers-reduced-motion:reduce){.battle-outcome,.outcome-rays,.outcome-title i,.outcome-subtitle,.outcome-skip,.result-panel .result-scroll,.result-panel .result-actions{animation:none}}
+
+.outcome-treasure{display:flex;align-items:center;gap:5px;padding:4px 12px 4px 7px;border-radius:18px;background:linear-gradient(#fff7d8,#fde2a7);border:1.5px solid #f7d98d;color:#795076;box-shadow:0 4px 12px #62415166;animation:outcome-sub .35s .68s both}.outcome-treasure img{width:42px;height:36px;object-fit:contain}.outcome-treasure b{font-size:12px}@media(prefers-reduced-motion:reduce){.outcome-treasure{animation:none}}
+.gear-unlock-soon{display:block;margin:-2px 0 6px;color:#8b7699;font-size:11px;text-align:center}

@@ -604,7 +604,8 @@ html,body{height:var(--app-height);max-height:var(--app-height);overflow:hidden;
 .cart-stage.recommended .cart-stage-disc{animation:ui-route-glow 3s ease-in-out infinite}
 .garden-panel .garden-scene{border-radius:20px;border:1px solid #c8d5ac;box-shadow:inset 0 0 0 2px #fff8,0 5px 15px #71836622}
 .garden-project,.garden-task{border-radius:15px}
-.overlay:not(.choice):not(.home)>:is(.shop-panel,.chapter-panel,.illustrated-panel,.weapon-panel){animation:ui-panel-in .2s var(--ui-ease) both}
+/* Keep the entire modal opaque and stationary through navigation and data refreshes. Motion belongs to the touched control and explicit reveal moments. */
+.overlay:not(.choice):not(.home)>:is(.shop-panel,.chapter-panel,.illustrated-panel,.weapon-panel){animation:none;opacity:1}
 .overlay.choice{background:linear-gradient(150deg,#f5eddfdc,#eee5f3e6);backdrop-filter:blur(4px)}
 .card.reveal-card[class*="rarity-"]{border-radius:19px;box-shadow:inset 0 0 0 1px #fff9,0 4px 0 var(--rarity-edge),0 6px 14px #70538218}
 .reveal-card .card-art{border-radius:14px;background:radial-gradient(ellipse at 48% 40%,#fff,var(--rarity-soft) 75%)}
@@ -613,7 +614,7 @@ html,body{height:var(--app-height);max-height:var(--app-height);overflow:hidden;
 .card-formula-row{border-radius:13px;border-style:solid;background:linear-gradient(110deg,#fffdf5d9,#fff6e6c9)}
 .card.reveal-card:active{transform:scale(.975)}
 .xp-track i,.boss-track i,.goal-card em{transition:width .26s var(--ui-ease)}
-@keyframes ui-panel-in{from{opacity:.6;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+
 @keyframes ui-node-glow{0%,100%{box-shadow:0 0 0 2px #fff0ba,0 0 5px #ffca58}50%{box-shadow:0 0 0 3px #fff0ba77,0 0 11px #ffd259}}
 @keyframes ui-route-glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
 @keyframes ui-equip-pop{0%{transform:scale(.89)}65%{transform:scale(1.06)}100%{transform:scale(1)}}
@@ -726,3 +727,6 @@ button.back-action span{min-width:0;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){.shop-head .shop-back,.shop-head .shop-back img,button.back-action img{transition:none!important}}
 .economy .shop-head .shop-back,.economy .shop-head .shop-back img,.economy button.back-action img{transition:none!important}
+
+/* Mobile browsers otherwise draw a translucent tap overlay over custom painted controls. */
+button,[role=button],a{-webkit-tap-highlight-color:transparent}button:focus-visible,[role=button]:focus-visible{outline:2px solid #936bc7;outline-offset:2px}

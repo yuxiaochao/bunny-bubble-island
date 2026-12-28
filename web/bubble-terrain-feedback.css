@@ -1,0 +1,16 @@
+/* Treasure choice comes immediately after collection; show the open art above cards
+   rather than letting the paused overlay hide the 0.8s canvas effect. */
+.draw-medallion.terrain-chest-reveal{
+ width:58px;height:57px;padding:2px;display:grid;place-items:center;overflow:visible;
+ background:radial-gradient(circle,#fff1bf,#fff6e9 74%,transparent 76%);
+ box-shadow:none;border-color:transparent;
+}
+.terrain-chest-reveal img{
+ width:100%;height:100%;display:block;object-fit:contain;object-position:center;
+ clip-path:none;border-radius:0;filter:drop-shadow(0 3px 2px #9d733c50);
+ animation:terrain-chest-bloom .42s cubic-bezier(.18,.83,.31,1.15) both;
+}
+@keyframes terrain-chest-bloom{from{opacity:0;transform:translateY(9px) scale(.65);}to{opacity:1;transform:none;}}
+@media(max-height:620px){.draw-medallion.terrain-chest-reveal{width:45px;height:43px;}}
+@media(prefers-reduced-motion:reduce){.terrain-chest-reveal img{animation:none!important;}}
+.economy .terrain-chest-reveal img{animation:none!important;}

@@ -12,7 +12,7 @@ export function loadAudio(storage){
 }
 export function saveAudio(next,storage){const p=normalizeAudio(next);try{storage?.setItem(KEY,JSON.stringify(p));storage?.setItem('bubble-island.sound.v1',p.master?'1':'0');}catch{}return p;}
 export function musicScene(view,game,settingsReturn='home'){
- const combat=['play','choice','pause','quit-confirm'].includes(view)||view==='settings'&&settingsReturn==='pause';
+ const combat=['play','choice','pause','quit-confirm','enemy-intro','outcome'].includes(view)||view==='settings'&&settingsReturn==='pause';
  return combat?{track:game?.bossSpawned&&!game?.bossCleared?'boss':'adventure',duck:view==='play'?1:view==='choice'?.42:.27}:{track:'harbor',duck:view==='over'?.63:1};
 }
 const gainTo=(param,value,t,seconds)=>{param.cancelScheduledValues(t);param.setTargetAtTime(value,t,seconds);};

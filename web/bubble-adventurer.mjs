@@ -15,6 +15,7 @@ export const ADVENTURER_FEATURES=Object.freeze({
  challenge:{level:4,name:'成就',art:'star'},
  bestiary:{level:4,name:'怪物图鉴',art:'angry-mint'},
  expedition:{level:5,name:'群岛探险',art:'home-v39-voyage'},
+ equipment:{level:5,name:'装备工坊',art:'gear-frost-focus'},
  research:{level:6,name:'魔法研究所',art:'ui-v40-tower'},
  commissions:{level:6,name:'委托',art:'ui-v40-commission'}
 });

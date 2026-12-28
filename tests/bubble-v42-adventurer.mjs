@@ -13,7 +13,7 @@ function attempt(seed,{t=0,saved=0,won=false,practice=false,duel=false,expeditio
 
 test('V42 fresh adventurer level 1 reveals only main/practice; each level unlocks features, system controls remain available',()=>{
  const p=newP(),a=adventurerInfo(p);
- assert.equal(p.schema,32);assert.deepEqual(p.adventurer,{version:1,xp:0,legacy:false,settled:[]});
+ assert.equal(p.schema,33);assert.deepEqual(p.adventurer,{version:1,xp:0,legacy:false,settled:[]});
  assert.equal(a.level,1);assert.equal(a.xp,0);assert.equal(a.needed,10);assert.equal(a.remaining,10);assert.equal(a.fraction,0);
  assert.deepEqual(a.unlocks,['map','practice']);assert.deepEqual(a.nextUnlocks,['weapons','shop']);assert.equal(a.nextUnlockLevel,2);
  for(const [key,item] of Object.entries(ADVENTURER_FEATURES))assert.equal(featureAllowed(p,key),item.level===1,key);

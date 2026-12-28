@@ -1,9 +1,9 @@
 /** V42 trial hall: keep the real progression and entry points, replace the
  * nine repetitive panels with one illustrated challenge and three waypoints. */
-import {ISLANDS,STAGE,stagesOf} from './bubble-chapters.mjs?v=42';
-import {TRIAL_TIERS,highestTier,tierAllowed,totalTiers,duelAllowed,duelCount} from './bubble-trials.mjs?v=42';
-import {WEAPONS} from './bubble-weapons.mjs?v=42';
-import {uiAsset as asset} from './bubble-assets-plan.mjs?v=42';
+import {ISLANDS,STAGE,stagesOf} from './bubble-chapters.mjs?v=43';
+import {TRIAL_TIERS,highestTier,tierAllowed,totalTiers,duelAllowed,duelCount} from './bubble-trials.mjs?v=43';
+import {WEAPONS} from './bubble-weapons.mjs?v=43';
+import {uiAsset as asset} from './bubble-assets-plan.mjs?v=43';
 
 const art=(id,cls='')=>`<img${cls?' class="'+cls+'"':''} src="${asset(id)}" alt="" draggable="false">`;
 const islandFor=id=>ISLANDS.find(x=>x.id===Number(id))||ISLANDS[0];

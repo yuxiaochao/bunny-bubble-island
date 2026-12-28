@@ -1,0 +1,181 @@
+/** Render-only, state-driven enemy animation. No gameplay coordinates or hitboxes are modified.
+ * Model states are authoritative: phase form switches only when bossPhase advances; guard
+ * is separately represented (first chapter has no HP-threshold phase state).
+ */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), finite=(n,f=0)=>Number.isFinite(n)?n:f;
+const TAU=Math.PI*2, eliteKinds=new Set(['elite','mush-elite','ice-elite']);
+const forms=Object.freeze({
+ 'mush-captain':['enemy-form-mush-captain-2'],
+ 'mush-witch':['enemy-form-mush-witch-2'],
+ 'mush-monarch':['enemy-form-mush-monarch-2','enemy-form-mush-monarch-3'],
+ 'ice-owl':['enemy-form-ice-owl-2'],
+ 'ice-queen':['enemy-form-ice-queen-2'],
+ 'ice-dragon':['enemy-form-ice-dragon-2','enemy-form-ice-dragon-3']
+});
+const bodyArt=Object.freeze({
+ mint:'angry-mint',peach:'angry-charger',plum:'angry-plum',spitter:'angry-spitter',elite:'angry-elite',
+ hopper:'mush-hopper',splitter:'mush-splitter',sporeling:'mush-sporeling',protector:'mush-protector','mush-elite':'mush-elite',
+ 'ice-flurry':'ice-flurry','ice-skater':'ice-skater','ice-wisp':'ice-wisp','ice-armor':'ice-armor','ice-elite':'ice-elite'
+});
+const motionArt=Object.freeze({
+ mint:['enemy-motion-mint-compress','enemy-motion-mint-spring'],
+ hopper:['enemy-motion-hopper-crouch','enemy-motion-hopper-jump'],
+ 'ice-skater':['enemy-motion-skater-bank','enemy-motion-skater-slide']
+});
+const eliteMotion=Object.freeze({
+ elite:'enemy-motion-elite-dash','mush-elite':'enemy-motion-mush-elite-dash','ice-elite':'enemy-motion-ice-elite-slide'
+});
+export const ENEMY_MOTION_ART=Object.freeze([...Object.values(forms).flat(),'enemy-form-star-guard',...Object.values(motionArt).flat(),...Object.values(eliteMotion)]);
+export function enemyMotionAssets(stageId,practice=false){
+ const s=String(stageId||'1-1'), chapter=practice?1:Number(s.split('-')[0]);
+ const base=[...motionArt.mint,eliteMotion.elite];
+ if(chapter===1)return s==='1-3'&&!practice?[...base,'enemy-form-star-guard']:base;
+ const boss=({'2-1':'mush-captain','2-2':'mush-witch','2-3':'mush-monarch','3-1':'ice-owl','3-2':'ice-queen','3-3':'ice-dragon'})[s];
+ const extra=chapter===2?[...motionArt.hopper,eliteMotion['mush-elite']]:[...motionArt['ice-skater'],eliteMotion['ice-elite']];
+ return [...new Set([...base,...extra,...(forms[boss]||[])])];
+}
+const baseKey=(e,g)=>e.kind==='boss'?(g.stage?.bossArt||'angry-boss'):(bodyArt[e.kind]||'angry-mint');
+/** Returns genuine, stage-specific phase artwork (null = normal base sprite).
+ * No HP-derived phase: only the actual model's state can switch combat forms. */
+export function bossPhaseForm(e,g){
+ if(e.kind!=='boss')return null;
+ const key=baseKey(e,g), phase=Math.max(1,Math.trunc(finite(e.bossPhase,1)));
+ if(phase>1&&forms[key])return forms[key][Math.min(phase-2,forms[key].length-1)];
+ if(key==='angry-boss-star'&&e.state==='guard')return 'enemy-form-star-guard';
+ return null;
+}
+export function enemyMotionState(e,g,record={}){
+ if(e.hp<=0)return 'rescue';
+ if(e.frozen>0&&e.kind!=='boss'&&e.state!=='hop')return 'frozen';
+ if(e.kind==='boss'&&e.phaseGateUntil>g.t&&e.bossPhase>1)return 'transform';
+ if(e.impact>0||e.flash>0)return 'hit';
+ if(['windup','hop-windup','ice-windup','boss-windup'].includes(e.state))return 'windup';
+ if(['dash','hop','ice-slide','cast','ice-cast'].includes(e.state))return 'attack';
+ if(['recover','ice-recover','boss-recover'].includes(e.state))return 'recover';
+ if(e.state==='guard'||e.shield)return 'guard';
+ if(e.kind==='boss'&&e.attack>0&&finite(record.attackAge,10)<.52)return 'attack';
+ if(e.kind==='protector'&&e.timer>2.65)return 'attack';
+ const moving=record.moving??(e.state==='chase');
+ return moving?'move':'idle';
+}
+const family=e=>e.kind==='boss'?'boss':e.kind.startsWith('ice-')?'ice':['hopper','splitter','sporeling','protector','mush-elite'].includes(e.kind)?'mush':'jelly';
+/** Pure pose: anchored on model ground coordinates; only visual offsets, scale,
+ * rotation, texture IDs and feedback are returned. All modifiers are bounded. */
+export function enemyMotionPose(e,g,record={},reduced=false){
+ const t=finite(g.t), state=enemyMotionState(e,g,record),type=family(e),phase=clamp(finite(e.bossPhase,1),1,3);
+ const boss=e.kind==='boss',elite=eliteKinds.has(e.kind);
+ const stride=t*(type==='jelly'?9:type==='mush'?8:type==='ice'?5.8:3.2)+finite(e.phase);
+ const wave=Math.sin(stride),beat=Math.abs(wave);
+ const dirX=Math.abs(e.dx||0)>.06?e.dx:finite(record.directionX,0), facing=dirX<-.09;
+ let key=bossPhaseForm(e,g)||baseKey(e,g), sx=1,sy=1,lift=0,angle=0,flash=false,trail=0,transform=0;
+ const age=clamp(finite(record.stateAge),0,10);
+ if(state==='move'){
+  if(type==='jelly'){sx=1+wave*.12;sy=1-wave*.13;lift=Math.max(0,-wave*5);if(e.kind==='mint'&&Math.abs(wave)>.24)key=motionArt.mint[wave>=0?0:1];}
+  else if(type==='mush'){sx=1+wave*.05;sy=1-wave*.08;lift=Math.max(0,wave)*5;angle=wave*.065;if(e.kind==='hopper')key=motionArt.hopper[wave>.16?1:0];}
+  else if(type==='ice'){sx=1+beat*.04;sy=1-beat*.04;angle=wave*.075;trail=.25+beat*.15;if(e.kind==='ice-skater')key=motionArt['ice-skater'][0];}
+  else{sx=1+wave*.035;sy=1-wave*.045;angle=wave*.026;lift=beat*1.5;}
+ }else if(state==='idle'){sx=1+wave*.022;sy=1-wave*.022;lift=0;}
+ else if(state==='windup'){
+  const duration=e.state==='boss-windup'?1.05:e.state==='hop-windup'?.72:e.state==='ice-windup'?(elite?.82:.68):(elite?.74:.82);
+  const f=clamp(1-finite(e.timer,duration)/duration,0,1);
+  sx=1+.15*f;sy=1-.26*f;angle=-Math.sign(dirX)*(.06+.16*f);lift=-e.r*.08*f;
+  if(e.kind==='hopper')key=motionArt.hopper[0];else if(e.kind==='ice-skater')key=motionArt['ice-skater'][0];
+  else if(elite)key=eliteMotion[e.kind]||key;else if(e.kind==='mint')key=motionArt.mint[0];
+ }else if(state==='attack'){
+  if(e.state==='hop'){sx=.95;sy=1.12;key=motionArt.hopper[1];angle=dirX*.08;}
+  else if(e.state==='dash'||e.state==='ice-slide'){
+   sx=1.17;sy=.89;angle=Math.sign(dirX)*.15;trail=1;key=eliteMotion[e.kind]||(e.kind==='ice-skater'?motionArt['ice-skater'][1]:key);
+  }else{const pulse=Math.sin(clamp(age/.52,0,1)*Math.PI);sx=1+.11*pulse;sy=1+.16*pulse;lift=3*pulse;angle=wave*.035;trail=.25*pulse;}
+ }else if(state==='recover'){const f=1-clamp(age/.35,0,1);sx=1+.14*f;sy=1-.13*f;lift=-e.r*.06*f;}
+ else if(state==='hit'){const hit=clamp(Math.max(finite(e.impact)/.15,finite(e.flash)/.18),0,1);sx=1+.17*hit;sy=1-.16*hit;angle=dirX*.10*hit;flash=true;}
+ else if(state==='guard'){sx=1.04;sy=1.035;lift=0;}
+ else if(state==='transform'){
+  transform=clamp((e.phaseGateUntil-t)/1.45,0,1);
+  const pulse=Math.sin(transform*Math.PI);sx=1+.12*pulse;sy=1+.09*pulse;lift=4*pulse;angle=0;
+ }
+ if(state==='frozen'){sx=1;sy=1;angle=0;lift=0;}
+ if(reduced){
+  // Reduced motion still shows discrete state/phase artwork and a purposeful
+  // compressed warning/attack pose, but removes continual rocking and bouncing.
+  if(state==='idle'||state==='move'){sx=1;sy=1;angle=0;lift=0;key=bossPhaseForm(e,g)||baseKey(e,g);}
+  else{angle*=.4;lift*=.4;sx=1+(sx-1)*.6;sy=1+(sy-1)*.6;}trail*=.5;
+ }
+ const hit=state==='hit'?clamp(finite(e.impact)/.15,0,1):0,d=Math.hypot(finite(e.impactX),finite(e.impactY))||1;
+ const faceFlip=(type==='ice'&&(e.kind==='ice-skater'||e.kind==='ice-elite'))?dirX>.09:(!boss&&['peach','hopper','mush-elite','elite'].includes(e.kind)?facing:false);
+ const phaseScale=boss&&phase>1?1+(phase-1)*.055:1;
+ const color=type==='ice'?0xb4edff:type==='mush'?0xffd788:0xffd58e;
+ return {key,state,type,sx:clamp(sx,.72,1.35),sy:clamp(sy,.72,1.35),lift,angle,flip:faceFlip,flash,trail,transform,color,phase,
+  x:e.x+hit*finite(e.impactX)/d*5,y:e.y-lift-finite(e.air)+hit*finite(e.impactY)/d*5,size:e.r*2.45*phaseScale};
+}
+const memories=new WeakMap();
+function memory(scene,g){
+ let m=memories.get(scene);
+ if(!m||m.runId!==g.runId||g.t<m.time-.001){m={runId:g.runId,time:g.t,records:new Map(),ghosts:new Map()};memories.set(scene,m);}
+ m.time=g.t;return m;
+}
+export function resetEnemyMotion(scene){memories.delete(scene);}
+function drawTrail(shadow,e,pose,record){
+ if(!shadow||pose.trail<=0)return;
+ const vx=Math.abs(record.directionX||0)+Math.abs(record.directionY||0)>.05?record.directionX:e.dx||0;
+ const vy=Math.abs(record.directionX||0)+Math.abs(record.directionY||0)>.05?record.directionY:e.dy||0;
+ const len=Math.hypot(vx,vy)||1,x=vx/len,y=vy/len, strength=pose.trail;
+ for(let i=0;i<3;i++){
+  const side=(i-1)*e.r*.27, tail=e.r*(.4+.4*i)*strength;
+  const ax=e.x-y*side,ay=e.y+e.r*.25+x*side;
+  shadow.lineStyle(Math.max(1,3-i*.4),pose.color,.46*strength).lineBetween(ax,ay,ax-x*tail,ay-y*tail);
+ }
+}
+/** For one live enemy per frame. Pass scene.imageFor and scene.sized-compatible
+ * BubbleScene; does not touch warning graphics or threat state. */
+export function drawEnemyMotion(scene,g,e,shadow,{reduced=false}={}){
+ const m=memory(scene,g),prior=m.records.get(e.id),dt=prior?g.t-prior.time:0;
+ const distance=prior&&dt>0?Math.hypot(e.x-prior.x,e.y-prior.y):0;
+ const dir=distance>.01?[ (e.x-prior.x)/distance,(e.y-prior.y)/distance ]:[finite(prior?.directionX),finite(prior?.directionY)];
+ const record={x:e.x,y:e.y,time:g.t,state:e.state,phase:e.bossPhase,attack:e.attack,
+  moving:dt>0?distance/dt>3:prior?.moving??true,directionX:dir[0],directionY:dir[1],
+  stateSince:prior&&prior.state===e.state?prior.stateSince:g.t,
+  attackAt:prior&&prior.attack===e.attack?prior.attackAt:g.t};
+ record.stateAge=clamp(g.t-record.stateSince,0,10);record.attackAge=record.attack?g.t-record.attackAt:10;
+ const pose=enemyMotionPose(e,g,record,reduced);
+ const key=scene.textures.exists(pose.key)?pose.key:baseKey(e,g);
+ const img=scene.imageFor('enemy',e.id,key);
+ // Reset each frame because the pool reuses scaled, tinted sprites.
+ scene.sized(img,pose.size,pose.size);
+ img.setDisplaySize(img.displayWidth*pose.sx,img.displayHeight*pose.sy)
+  .setPosition(pose.x,pose.y).setDepth(e.kind==='boss'?9:Math.min(9,Math.round(e.y/82)))
+  .setRotation(pose.angle).setFlipX(pose.flip).setAlpha(1);
+ if(pose.flash)img.setTintFill(0xfff5bd);else if(e.frozen>0)img.setTint(0xa3e6ff);else if(e.slow>0)img.setTint(0xc3eefd);else img.clearTint();
+ if(shadow){
+  const airborne=(finite(e.air)+Math.max(0,pose.lift))/Math.max(1,e.r*2);
+  shadow.fillStyle(0x608454,clamp(.18-airborne*.10,.06,.18)).fillEllipse(e.x,e.y+e.r*.65,e.r*1.9*(1-airborne*.3),e.r*.55);
+  drawTrail(shadow,e,pose,record);
+  if(pose.transform>0){ // a few diamonds close to the body: not a hazard ring
+   const k=reduced?4:8,a=Math.sin(pose.transform*Math.PI)*.85;
+   for(let i=0;i<k;i++){const q=i*TAU/k+pose.transform*1.2,x=e.x+Math.cos(q)*e.r*1.25,y=e.y+Math.sin(q)*e.r*1.05,r=3+4*a;shadow.fillStyle(i%2?pose.color:0xffffff,a).fillTriangle(x-r,y,x,y-r*2,x+r,y).fillTriangle(x-r,y,x,y+r*2,x+r,y);}
+  }
+ }
+ m.records.set(e.id,{...record,enemy:e,pose,key});return pose;
+}
+/** Capture the short rescue/dissolve after the model has removed an enemy.
+ * This is a visual ghost in the sprite pool; never a live collision target. Call
+ * immediately before scene.prune('enemy', seen). */
+export function finishEnemyMotionFrame(scene,g,seen,{reduced=false}={}){
+ const m=memory(scene,g);
+ for(const [id,rec] of m.records){
+  if(seen.has(id))continue;
+  m.records.delete(id);
+  const e=rec.enemy;
+  if(g.t-rec.time>.45||!e||!g.effects?.some(f=> (f.type==='rescue'||f.type==='elite-reward'||f.type==='boss-reward')&&Math.hypot(f.x-rec.x,f.y-rec.y)<e.r+14))continue;
+  if(m.ghosts.size>=24)m.ghosts.delete(m.ghosts.keys().next().value);
+  m.ghosts.set(id,{key:rec.key,pose:rec.pose,x:rec.x,y:rec.y,born:g.t});
+ }
+ for(const [id,d] of m.ghosts){
+  const f=clamp((g.t-d.born)/(reduced?.16:.3),0,1);
+  if(f>=1){m.ghosts.delete(id);continue;}
+  const k='enemy-ghost-'+id;seen.add(k);
+  const ghost=scene.imageFor('enemy',k,d.key),s=d.pose.size*(1+.15*Math.sin(f*Math.PI))*(1-f*.64);
+  scene.sized(ghost,s,s);
+  ghost.setPosition(d.x,d.y-f*(reduced?4:15)).setDepth(10).setFlipX(d.pose.flip).setRotation(0)
+   .setAlpha((1-f)*.76).setTint(0xffe4b0);
+ }
+}

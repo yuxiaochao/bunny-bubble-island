@@ -1,8 +1,9 @@
+import {equipmentEffects} from './bubble-equipment.mjs?v=43';
 /** Shared asset manifests: canvas textures and decoded UI art. */
-import {BESTIARY,STAGE,nextStage} from './bubble-chapters.mjs?v=42';
-import {CARDS,RECIPES} from './bubble-model.mjs?v=42';
-import {WEAPONS} from './bubble-weapons.mjs?v=42';
-import {GROUND_TEXTURES} from './bubble-ground-fx.mjs?v=42';
+import {BESTIARY,STAGE,nextStage} from './bubble-chapters.mjs?v=43';
+import {CARDS,RECIPES} from './bubble-model.mjs?v=43';
+import {WEAPONS} from './bubble-weapons.mjs?v=43';
+import {GROUND_TEXTURES} from './bubble-ground-fx.mjs?v=43';
 const legacy=new Set(['hero','bear','cat','mint','peach','charger','spitter','plum','elite','boss','boss-candy','boss-star','meadow','candy','festival','twin','bounce','split','rainbow','frost','magnet','quick','heart','wide','pierce','orbit','rainstorm','shield',...['hero','bear','cat'].flatMap(n=>['idle','run0','run1','run2','run3','cast','hurt','win'].map(k=>n+'-'+k))]);
 // Semantic art IDs stay stable for game rules and old save data; V40 replaces
 // just the corresponding illustration files across all existing UI consumers.
@@ -17,9 +18,10 @@ const unique=values=>[...new Set(values.filter(Boolean))];
 /** Every card-art, recipe ingredient/result and awakening shown by draw/choice, fusion or HUD. */
 export const CARD_ART=Object.freeze(unique(['bubble','star','heart',...Object.values(CARDS).map(c=>c.art),...RECIPES.map(r=>r.art),...Object.values(WEAPONS).flatMap(w=>[w.art,w.evoArt])]));
 /** Prime the actual first screen rather than all islands/characters. */
+export function homePortrait(p){const hero=['hero','bear','cat'].includes(p?.selected?.hero)?p.selected.hero:'hero',kit=equipmentEffects(p),full=['frost','thunder'].find(id=>kit.sets[id]===6);return full?'job-'+full+'-'+hero:hero;}
 export function homeAssets(p,goal=null){
  const stage=STAGE(nextStage(p?.stageClears||[])),hero=['hero','bear','cat'].includes(p?.selected?.hero)?p.selected.hero:'hero',weapon=WEAPONS[p?.selected?.bubble]||WEAPONS.star;
- return unique(['meadow',hero,weapon.art,stage.map,stage.bossArt,'star','bubble','home-v39-garden','home-v39-voyage','home-v39-practice','ui-v42-rank','ui-v40-settings','ui-v40-music','ui-v40-cloud','ui-v40-play','garden-seed',goal]);
+ return unique(['meadow',hero,homePortrait(p),weapon.art,stage.map,stage.bossArt,'star','bubble','home-v39-garden','home-v39-voyage','home-v39-practice','ui-v42-rank','gear-frost-focus','ui-v40-settings','ui-v40-music','ui-v40-cloud','ui-v40-play','garden-seed',goal]);
 }
 export function battleUiAssets(hero='hero'){
  const character=['hero','bear','cat'].includes(hero)?hero:'hero';
@@ -32,7 +34,7 @@ const props={1:[],2:['prop-pad','prop-fountain','prop-chest','prop-spore'],3:['p
 const combatArt=['bubble','star',...Object.values(WEAPONS).flatMap(w=>[w.art,w.evoArt]),...RECIPES.map(r=>r.art),...Object.values(CARDS).filter(c=>c.evo).map(c=>c.art)];
 export function battleTextures(stageId,hero='hero',map='meadow',practice=false){
  const stage=STAGE(stageId),chapter=practice?1:stage.chapter,character=['hero','bear','cat'].includes(hero)?hero:'hero';
- return [...new Set([practice?map:stage.map,stage.bossArt,...commonEnemies.concat(chapterEnemies[chapter]).map(id=>BESTIARY[id].art),...props[chapter],...combatArt,'guard-shell',...GROUND_TEXTURES,...['idle','run0','run1','run2','run3','cast','hurt'].map(k=>character+'-'+k)])];
+ return [...new Set([practice?map:stage.map,stage.bossArt,...commonEnemies.concat(chapterEnemies[chapter]).map(id=>BESTIARY[id].art),...props[chapter],...combatArt,'guard-shell',...GROUND_TEXTURES,...['idle','run0','run1','run2','run3','cast','hurt','win'].map(k=>character+'-'+k)])];
 }
 /** Request missing textures only. Completion means all required textures exist, not merely loader finished. */
 export function loadBattleTextures(scene,names,onProgress=()=>{}){

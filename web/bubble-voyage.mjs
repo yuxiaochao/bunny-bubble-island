@@ -1,3 +1,4 @@
+import {normalizeEquipment} from './bubble-equipment.mjs?v=43';
 /** V28–31: each node is a real encounter, and each trip is a persisted run. */
 export const VOYAGE_NODES={
  rest:{name:'露水泉',art:'garden-pond',path:'calm',detail:'+2 爱心 / 满心加盾',cost:0,stars:0,seeds:0},
@@ -62,7 +63,13 @@ const ids=(a)=>Array.isArray(a)?[...new Set(a.filter(x=>typeof x==='string'&&/^[
 const pick=(x,valid,fallback)=>valid.includes(x)?x:fallback;
 const safeLevels=(raw)=>Object.fromEntries(Object.entries(raw&&typeof raw==='object'?raw:{}).filter(([id,v])=>/^[\w-]{1,40}$/.test(id)&&Number.isFinite(v)&&v>=1).slice(0,30).map(([id,v])=>[id,clamp(v,1,3)]));
 export const voyageAvailable=(p,island)=>[1,2,3].includes(island)&&(island===1?p.stageClears.includes('1-1'):p.stageClears.includes(island+'-3'));
-export function normalizeCarry(c){if(!c||typeof c!=='object')return null;return {hero:pick(c.hero,['hero','bear','cat'],'hero'),bubble:pick(c.bubble,['star','crystal','giant','ice','rainbow'],'star'),wand:pick(c.wand,['normal','spring','fan'],'normal'),technique:typeof c.technique==='string'&&/^[\w-]{1,40}$/.test(c.technique)?c.technique:null,hp:clamp(c.hp,1,9),maxHP:clamp(c.maxHP,4,9),guard:c.guard?1:0,cardLevels:safeLevels(c.cardLevels),branches:Object.fromEntries(Object.entries(c.branches&&typeof c.branches==='object'?c.branches:{}).filter(([k,v])=>/^[\w-]{1,40}$/.test(k)&&typeof v==='string'&&/^[\w-]{1,40}$/.test(v)).slice(0,12)),cards:ids(c.cards),xp:clamp(c.xp,0,3000),tier:clamp(c.tier,0,VOYAGE_XP.length),level:clamp(c.level,0,100)};}
+/** Freeze only the fitted gear and active career, rather than mutable inventory.
+ * Old in-progress trips normalize to an empty kit and cannot acquire gear mid-voyage. */
+export function normalizeVoyageEquipment(raw){
+ const e=normalizeEquipment({equipment:raw}).equipment;
+ return normalizeEquipment({equipment:{owned:Object.values(e.slots).filter(Boolean),slots:e.slots,jobs:e.job?[e.job]:[],job:e.job}}).equipment;
+}
+export function normalizeCarry(c){if(!c||typeof c!=='object')return null;return {hero:pick(c.hero,['hero','bear','cat'],'hero'),bubble:pick(c.bubble,['star','crystal','giant','ice','rainbow'],'star'),wand:pick(c.wand,['normal','spring','fan'],'normal'),technique:typeof c.technique==='string'&&/^[\w-]{1,40}$/.test(c.technique)?c.technique:null,hp:clamp(c.hp,1,9),maxHP:clamp(c.maxHP,4,9),guard:c.guard?1:0,cardLevels:safeLevels(c.cardLevels),branches:Object.fromEntries(Object.entries(c.branches&&typeof c.branches==='object'?c.branches:{}).filter(([k,v])=>/^[\w-]{1,40}$/.test(k)&&typeof v==='string'&&/^[\w-]{1,40}$/.test(v)).slice(0,12)),cards:ids(c.cards),xp:clamp(c.xp,0,3000),tier:clamp(c.tier,0,128),level:clamp(c.level,0,256),equipment:normalizeVoyageEquipment(c.equipment)};}
 const oldOptions=leg=>leg===0?['rest','market','chest']:leg===1?['rest','market','mystery']:['rest','market','chest','mystery'];
 const scramble=x=>{let n=x>>>0;n=Math.imul(n^(n>>>16),0x21f0aaad);n=Math.imul(n^(n>>>15),0x735a2d97);return (n^(n>>>15))>>>0;};
 /** V2 offers are deterministic from the persisted voyage seed; no reload rerolls. */
@@ -93,7 +100,7 @@ export function stageVoyage(stage,s){const n=voyageTerms(s.voyage,s.leg)||VOYAGE
  const elites=[Math.round(bossAt*.48),...(leg>0||hard?[Math.round(bossAt*.78)]:[])];if(hard&&leg>0)elites.push(Math.round(bossAt*.30));if(bounty||n.extraElite)elites.push(Math.round(bossAt*.22));elites.sort((a,b)=>a-b);
  return {...stage,bossAt,duration,bossHP:Math.ceil(stage.bossHP*(hard?1.03:.83)*[.88,1.22,1.62][leg]*(wind?.92:1)),elites,spawnFactor:stage.spawnFactor*(hard?.94:1.09)*[1,.89,.82][leg]*(wind?1.05:bounty?.98:1),enemyOffset:stage.enemyOffset+(hard?9:0)+leg*9,route:true};
 }
-export function captureCarry(g){return normalizeCarry({hero:g.hero,bubble:g.weapon,wand:g.wand,technique:g.technique,hp:g.player.hp,maxHP:g.player.maxHP,guard:g.player.guard,cardLevels:g.cardLevels,branches:g.branches,cards:g.cards,xp:(g.travelXP||0)+g.xp,tier:g.xpTier,level:g.level});}
+export function captureCarry(g){return normalizeCarry({hero:g.hero,bubble:g.weapon,wand:g.wand,technique:g.technique,hp:g.player.hp,maxHP:g.player.maxHP,guard:g.player.guard,cardLevels:g.cardLevels,branches:g.branches,cards:g.cards,xp:(g.travelXP||0)+g.xp,tier:g.xpTier,level:g.level,equipment:g.equipmentSnapshot});}
 export function settleVoyage(p,e,g,win){
  const v=e.voyage,n=voyageTerms(v,e.leg),node=v.node,decision=v.decision,fulfilled=!n.quota||g.stats.elites>=n.quota;
  const seeds=win?1+(fulfilled?n.seeds:0)+(e.leg===2?2:0):g.saved>=15?1:0,coins=win?3+Math.min(5,g.stats.elites*2)+(n.coins||0):0;
