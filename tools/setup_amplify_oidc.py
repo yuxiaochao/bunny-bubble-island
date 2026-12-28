@@ -15,6 +15,8 @@ import sys
 ACCOUNT="099781182628"
 REGION="ap-northeast-1"
 REPO="yuxiaochao/bunny-bubble-island"
+# GitHub immutable subject ties trust to both stable owner/repository IDs.
+OIDC_SUBJECT="repo:yuxiaochao@37611199/bunny-bubble-island@1514418205:ref:refs/heads/main"
 APP="bunny-bubble-island"
 ROLE="BunnyBubbleIslandGitHubDeploy"
 POLICY_NAME="DeployOnlyBunnyBubbleIsland"
@@ -26,7 +28,7 @@ ENVS=[f"{APP_ARN}/environment/{e}" for e in ("preview","production")]
 TRUST={"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Federated":PROVIDER},
  "Action":"sts:AssumeRoleWithWebIdentity","Condition":{"StringEquals":{
   f"{PROVIDER_HOST}:aud":"sts.amazonaws.com",
-  f"{PROVIDER_HOST}:sub":f"repo:{REPO}:ref:refs/heads/main"}}}]}
+  f"{PROVIDER_HOST}:sub":OIDC_SUBJECT}}}]}
 DEPLOY_POLICY={"Version":"2012-10-17","Statement":[
  {"Sid":"ReadOnlyGameApp","Effect":"Allow","Action":["amplifygen3:GetApp","amplifygen3:ListEnvironments","amplifygen3:ListDeploymentsForApp"],"Resource":APP_ARN},
  {"Sid":"DeployOnlyGameEnvironments","Effect":"Allow","Action":["amplifygen3:GetEnvironment","amplifygen3:CreateDeployment","amplifygen3:ListDeploymentsForEnvironment"],"Resource":ENVS},
