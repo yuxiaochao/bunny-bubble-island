@@ -1,6 +1,26 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e5f5dc"><meta name="description" content="兔兔泡泡岛：一指移动、趣味魔法抽卡的软萌竖屏游戏。"><title>兔兔泡泡岛 · 魔法乐园</title><link rel="preload" href="./fonts/bubble-rounded-bold.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="./bubble.css?v=38"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e5f5dc"><meta name="description" content="兔兔泡泡岛：一指移动、趣味魔法抽卡的软萌竖屏游戏。"><title>兔兔泡泡岛 · 魔法乐园</title><link rel="preload" href="./fonts/bubble-rounded-bold.woff2?v=39" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="./bubble.css?v=39">
+<link rel="stylesheet" href="./bubble-loading.css?v=39">
+<!-- Start the visible homepage art while Phaser and the module graph are downloading. -->
+<link rel="preload" as="image" href="./bubble-assets/v16-meadow.webp" fetchpriority="high">
+<link rel="preload" as="image" href="./bubble-assets/star.webp">
+<link rel="preload" as="image" href="./bubble-assets/bubble.webp">
+<link rel="preload" as="image" href="./bubble-assets/home-v39-garden.webp">
+<link rel="preload" as="image" href="./bubble-assets/home-v39-voyage.webp">
+<link rel="preload" as="image" href="./bubble-assets/home-v39-practice.webp">
+<link rel="preload" as="image" href="./bubble-assets/v16-bear-idle.webp" fetchpriority="low">
+<script>
+(()=>{let p={};try{p=JSON.parse(localStorage.getItem('bubble-island.profile.v2')||'{}')||{};}catch{}
+const heroes=['hero','bear','cat'],weapons=['star','crystal','giant','ice','rainbow'];
+const picks=p.selected||{},hero=heroes.includes(picks.hero)?picks.hero:'hero',weapon=weapons.includes(picks.bubble)?picks.bubble:'star';
+const stages=['1-1','1-2','1-3','2-1','2-2','2-3','3-1','3-2','3-3'],clears=Array.isArray(p.stageClears)?p.stageClears:[],n=Math.min(8,Math.max(0,stages.findIndex(id=>!clears.includes(id))<0?8:stages.findIndex(id=>!clears.includes(id))));
+const maps=['v16-meadow','v16-candy','v16-festival','mush-path','mush-swamp','mush-palace','ice-forest','ice-cave','ice-palace'],bosses=['angry-boss','angry-boss-candy','angry-boss-star','mush-captain','mush-witch','mush-monarch','ice-owl','ice-queen','ice-dragon'];
+function hint(file,priority){if(document.querySelector('link[href="./bubble-assets/'+file+'"]'))return;const node=document.createElement('link');node.rel='preload';node.as='image';node.href='./bubble-assets/'+file;if(priority)node.fetchPriority=priority;document.head.append(node);}
+hint('v16-'+hero+'.webp','high');hint('weapon-'+weapon+'.webp');hint(maps[n]+'.webp');hint(bosses[n]+'.webp');
+})();
+</script>
+</head>
 <body><main class="game-shell" id="app" aria-label="兔兔泡泡岛">
 <div class="scene-back"></div><div id="stage" aria-label="泡泡岛游戏画面"></div>
 <header class="topbar" id="topbar" hidden><div class="heartbox" id="health" aria-label="爱心"></div><div class="time-pill"><span class="sun">☀</span><time id="clock">03:00</time></div><div class="tools"><button id="sound" aria-label="音效开关" aria-pressed="true">♫</button><button id="pause" aria-label="暂停">Ⅱ</button></div></header>
@@ -8,4 +28,4 @@
 <div id="bossbar" hidden><span id="boss-name">👑 果冻国王</span><div class="boss-track"><i id="boss-fill"></i></div><b id="boss-state">挑战中</b></div><div id="magic-strip" hidden><div id="magic-list"></div><div id="fusion-list" hidden aria-label="融合与觉醒配方"></div></div><div id="chain-meter" hidden aria-live="polite"></div><div id="combo-toast" aria-live="polite" hidden></div>
 <div id="first-hint" hidden aria-label="按住画面任意空白处拖动，点击闪避按钮躲避"><span class="hint-stick"><i>✥</i></span><b>按住 · 拖动</b><small>泡泡自动发射</small></div><div id="hit-flash" hidden aria-hidden="true"></div><div id="hit-mark" hidden aria-live="polite">💔 −1</div><div id="thumb" hidden><i></i></div>
 <div id="overlay" class="overlay"></div><button id="dash-button" hidden aria-label="闪避">✦<small>闪避</small></button><footer class="game-foot" id="foot" hidden><span id="stage-label">1-1</span><span id="move-hint"><b>✥</b> 移动</span><span id="auto-hint"><b>○</b> 自动攻击</span><span id="commission-live" hidden></span></footer>
-<div id="portrait-hint" hidden><div class="portrait-card"><img src="./bubble-assets/hero.webp" alt=""><h2>把手机竖起来吧</h2><p>兔兔泡泡岛是竖屏冒险哦！</p></div></div></main><script src="./bubble-assets/phaser.min.js"></script><script type="module" src="./bubble.mjs?v=38"></script></body></html>
+<div id="portrait-hint" hidden><div class="portrait-card"><img src="./bubble-assets/hero.webp" alt=""><h2>把手机竖起来吧</h2><p>兔兔泡泡岛是竖屏冒险哦！</p></div></div></main><script defer src="./bubble-assets/phaser.min.js"></script><script type="module" src="./bubble.mjs?v=39"></script></body></html>
