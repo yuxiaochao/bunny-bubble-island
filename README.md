@@ -63,3 +63,6 @@ V25，与原 ChatGPT Site 同一游戏版本（源提交 c6a1f4fdab3ef98df7ea65a
 - 主页设置、音乐及云端昵称改为统一行高与基线，移除音乐按钮继承的旧定位偏移，避免压住昵称。
 - 第一章五种敌人和菌巫的原始图集有相邻图块残片；在 Phaser 中注册精确主体帧，完整保留原画但不再绘制残片，不改变碰撞与攻击逻辑。
 - 受击标记缩小并定位于角色上方，保留清楚的掉心提示且不遮挡角色。
+
+## V38 中文字体
+界面采用 975 圆体 SC（400W/700W），统一中文、数字与拉丁字母的圆润风格，正文与标题保持清晰粗细层级。基于 [975Yuan](https://github.com/lxgw/975Yuan/tree/37b753f408b25d3ab3d25cbddb5dd9dacca0289a) 制作、重命名为 Bubble Island Rounded 的本地 WOFF2 子集，按 SIL OFL 1.1 分发，许可证及上游版权保留在 `web/fonts/OFL-975Yuan.txt` 和字体内部。无需外部 CDN；未收录字符（例如昵称）由系统字体补齐。更新 UI 文案后可使用 `tools/subset-ui-font.py` 重新生成。

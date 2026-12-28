@@ -1,7 +1,7 @@
 /** Texture manifest for the Phaser canvas. DOM images continue using the browser cache. */
-import {BESTIARY,STAGE} from './bubble-chapters.mjs?v=37';
-import {CARDS,RECIPES} from './bubble-model.mjs?v=37';
-import {WEAPONS} from './bubble-weapons.mjs?v=37';
+import {BESTIARY,STAGE} from './bubble-chapters.mjs?v=38';
+import {CARDS,RECIPES} from './bubble-model.mjs?v=38';
+import {WEAPONS} from './bubble-weapons.mjs?v=38';
 const legacy=new Set(['hero','bear','cat','mint','peach','charger','spitter','plum','elite','boss','boss-candy','boss-star','meadow','candy','festival','twin','bounce','split','rainbow','frost','magnet','quick','heart','wide','pierce','orbit','rainstorm','shield',...['hero','bear','cat'].flatMap(n=>['idle','run0','run1','run2','run3','cast','hurt','win'].map(k=>n+'-'+k))]);
 export const asset=id=>'./bubble-assets/'+(legacy.has(id)?'v16-'+id:id)+(/^(garden-|voyage-|branch-|evo-prism$|evo-glacier$)/.test(id)?'.svg':'.webp');
 export const INITIAL_TEXTURES=Object.freeze(['meadow','hero']);
