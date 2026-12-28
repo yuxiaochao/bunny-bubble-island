@@ -17,10 +17,13 @@ export function musicScene(view,game,settingsReturn='home'){
 }
 const gainTo=(param,value,t,seconds)=>{param.cancelScheduledValues(t);param.setTargetAtTime(value,t,seconds);};
 export class MusicDirector{
- constructor(context,output,{fetcher=globalThis.fetch}={}){
+ constructor(context,output,{fetcher=(...args)=>globalThis.fetch(...args),onStatus=()=>{}}={}){
   this.ctx=context;this.out=context.createGain();this.out.gain.value=0;this.out.connect(output);
-  this.fetcher=fetcher;this.buffers=new Map();this.current=null;this.wanted=null;this.revision=0;this.volume=.55;this.duck=1;this.enabled=false;this.hidden=false;
+  this.fetcher=fetcher;this.onStatus=onStatus;this.lastError=null;this.buffers=new Map();this.current=null;this.wanted=null;this.revision=0;this.volume=.55;this.duck=1;this.enabled=false;this.hidden=false;
+  context.addEventListener?.('statechange',()=>this.notify());
  }
+ status(){if(!this.enabled||!this.volume)return 'off';if(this.hidden)return 'waiting';if(this.lastError)return 'error';if(this.ctx.state&&this.ctx.state!=='running')return 'waiting';if(this.current?.track===this.wanted&&this.current)return 'playing';return this.wanted?'loading':'waiting';}
+ notify(){this.onStatus(this.status());}
  load(track){
   if(!MUSIC_TRACKS[track])return Promise.reject(new Error('Unknown score'));
   if(!this.buffers.has(track)){
@@ -30,21 +33,21 @@ export class MusicDirector{
   return this.buffers.get(track);
  }
  prefetch(){for(const id of Object.keys(MUSIC_TRACKS))this.load(id).catch(()=>{});}
- level(){gainTo(this.out.gain,this.enabled&&!this.hidden?this.volume*this.duck*.48:0,this.ctx.currentTime,.09);}
+ level(){gainTo(this.out.gain,this.enabled&&!this.hidden?Math.min(1,this.volume*1.12)*this.duck:0,this.ctx.currentTime,.09);}
  async setScene({track,duck=1},prefs,hidden=false){
   this.enabled=!!(prefs.master&&prefs.music);this.hidden=hidden;this.volume=prefs.volume;this.duck=duck;this.level();
   const target=this.enabled&&!hidden?track:null;
-  if(target===this.wanted)return;
-  this.wanted=target;const revision=++this.revision;
-  if(!target){this.fadeCurrent();return;}
+  if(target===this.wanted){this.notify();return;}
+  this.wanted=target;this.lastError=null;const revision=++this.revision;this.notify();
+  if(!target){this.fadeCurrent();this.notify();return;}
   try{
    const buffer=await this.load(target);
    if(revision!==this.revision||this.wanted!==target)return;
-   if(this.current?.track===target)return;
+   if(this.current?.track===target){this.notify();return;}
    const now=this.ctx.currentTime,source=this.ctx.createBufferSource(),gain=this.ctx.createGain();
    source.buffer=buffer;source.loop=true;gain.gain.setValueAtTime(0,now);source.connect(gain).connect(this.out);source.start(now);
-   this.fadeCurrent();this.current={track:target,source,gain};gainTo(gain.gain,1,now,.25);
-  }catch{if(revision===this.revision)this.wanted=null;}
+   this.fadeCurrent();this.current={track:target,source,gain};gainTo(gain.gain,1,now,.25);this.notify();
+  }catch(error){if(revision===this.revision){this.wanted=null;this.lastError=error;this.notify();console.warn('BGM loading failed:',error?.message||error);}}
  }
  fadeCurrent(){
   const old=this.current;if(!old)return;this.current=null;

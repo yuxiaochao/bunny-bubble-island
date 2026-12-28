@@ -1,5 +1,5 @@
-import {normalizeVoyage,newVoyage,voyageAvailable,selectVoyageNode,voyageBoon,stageVoyage,settleVoyage,VOYAGE_NODES} from './bubble-voyage.mjs?v=32';
-import {STAGE,chapterCleared} from './bubble-chapters.mjs?v=32';
+import {normalizeVoyage,newVoyage,voyageAvailable,selectVoyageNode,voyageBoon,stageVoyage,settleVoyage,VOYAGE_NODES} from './bubble-voyage.mjs?v=33';
+import {STAGE,chapterCleared} from './bubble-chapters.mjs?v=33';
 /** Side adventure: three consecutive arena encounters on an already cleared island.
  * A loss ends the trip but never removes stars/rescues/discoveries. Between fights
  * choose one temporary boon. Campaign clears and mastery are unaffected. */

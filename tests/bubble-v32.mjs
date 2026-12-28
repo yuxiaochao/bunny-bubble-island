@@ -26,7 +26,7 @@ test('crossfade and duck retain source; mute and background stop playback',async
  const {nodes,director:d}=fake();
  await d.setScene(musicScene('home',{}),prefs);assert.equal(nodes.length,1);assert.equal(nodes[0].loop,true);
  await d.setScene(musicScene('play',{}),prefs);assert.equal(nodes.length,2);assert.equal(nodes[0].stopped,true);
- await d.setScene(musicScene('choice',{}),prefs);assert.equal(nodes.length,2);assert.ok(d.out.gain.value<.15);
+ await d.setScene(musicScene('choice',{}),prefs);assert.equal(nodes.length,2);assert.ok(d.out.gain.value<.30);
  await d.setScene(musicScene('play',{bossSpawned:true}),prefs);assert.equal(nodes.length,3);assert.equal(nodes[1].stopped,true);
  await d.setScene(musicScene('play',{bossSpawned:true}),prefs,true);assert.equal(d.out.gain.value,0);assert.equal(nodes[2].stopped,true);
  await d.setScene(musicScene('pause',{bossSpawned:true}),prefs);assert.equal(nodes.length,4);
@@ -42,4 +42,23 @@ test('slow previous track may not take over after scene switch or mute',async()=
 });
 test('all tracks are packaged as compact non-empty MP3 files',()=>{
  for(const filename of Object.values(MUSIC_TRACKS)){const bytes=readFileSync(new URL('../web/bubble-assets/music/'+filename,import.meta.url));assert.ok(bytes.length>100000&&bytes.length<350000);assert.ok(bytes[0]===0xff||bytes.subarray(0,3).toString()==='ID3');}
+});
+test('browser fetch receiver is preserved and music reports actual loading / playing',async()=>{
+ const {ctx}=fake();ctx.state='running';
+ const original=globalThis.fetch,states=[];
+ try{
+  globalThis.fetch=function(url){assert.equal(this,globalThis,'native fetch must run with its global receiver');return Promise.resolve({ok:true,arrayBuffer:async()=>String(url)});};
+  const d=new MusicDirector(ctx,{}, {onStatus:s=>states.push(s)});
+  await d.setScene(musicScene('home',{}),prefs);
+  assert.equal(d.status(),'playing');assert.ok(states.includes('loading'));
+  assert.ok(d.out.gain.value>.5,'music should be audible at default volume');
+ }finally{globalThis.fetch=original;}
+});
+test('failed score load reports error, next interaction retries and clears failure',async()=>{
+ const {ctx}=fake();ctx.state='running';let calls=0;
+ const d=new MusicDirector(ctx,{}, {fetcher:async()=>{if(++calls===1)throw new Error('offline');return {ok:true,arrayBuffer:async()=>new ArrayBuffer(2)};}});
+ const scene=musicScene('home',{});
+ await d.setScene(scene,prefs);assert.equal(d.status(),'error');assert.equal(d.wanted,null);
+ await d.setScene(scene,prefs);assert.equal(d.status(),'playing');assert.equal(calls,2);
+ await d.setScene(scene,{...prefs,music:false});assert.equal(d.status(),'off');
 });

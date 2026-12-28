@@ -1,11 +1,11 @@
-import {VOYAGE_NODES,voyageOptions,voyageAvailable} from './bubble-voyage.mjs?v=32';
-import {CARDS} from './bubble-model.mjs?v=32';
+import {VOYAGE_NODES,voyageOptions,voyageAvailable} from './bubble-voyage.mjs?v=33';
+import {CARDS} from './bubble-model.mjs?v=33';
 /** Visual navigation only. Existing unlock, route, reward and save logic stays authoritative. */
-import {ISLANDS,CHAPTERS,STAGE,stagesOf,nextStage,unlockedStage,chapterCleared,BESTIARY} from './bubble-chapters.mjs?v=32';
-import {PATHS,BOONS,expeditionAvailable,PROFESSIONS} from './bubble-expedition.mjs?v=32';
-import {highestTier} from './bubble-trials.mjs?v=32';
-import {WEAPONS} from './bubble-weapons.mjs?v=32';
-import {asset} from './bubble-assets-plan.mjs?v=32';
+import {ISLANDS,CHAPTERS,STAGE,stagesOf,nextStage,unlockedStage,chapterCleared,BESTIARY} from './bubble-chapters.mjs?v=33';
+import {PATHS,BOONS,expeditionAvailable,PROFESSIONS} from './bubble-expedition.mjs?v=33';
+import {highestTier} from './bubble-trials.mjs?v=33';
+import {WEAPONS} from './bubble-weapons.mjs?v=33';
+import {asset} from './bubble-assets-plan.mjs?v=33';
 const art=id=>`<img src="${asset(id)}" alt="" draggable="false">`;
 const bg=id=>`--terrain:url('${asset(id)}')`;
 const positions=[{x:25,y:18},{x:74,y:46},{x:29,y:73}];

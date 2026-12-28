@@ -1,6 +1,6 @@
 /** Pure view helpers: show concrete recipe inputs/result without changing combat state. */
-import {CARDS,RECIPES,recipeMatches} from './bubble-model.mjs?v=32';
-import {WEAPONS} from './bubble-weapons.mjs?v=32';
+import {CARDS,RECIPES,recipeMatches} from './bubble-model.mjs?v=33';
+import {WEAPONS} from './bubble-weapons.mjs?v=33';
 export const RARITY_MS={common:310,rare:420,epic:490,legendary:560};
 export const RARITY_ORDER=['common','rare','epic','legendary'];
 export function revealPlan(rarities,reduced=false){
