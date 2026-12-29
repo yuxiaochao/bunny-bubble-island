@@ -1,5 +1,5 @@
-import {SEED_PROJECTS} from './bubble-garden.mjs?v=51';
-import {FACILITIES, RESEARCH, researchState, canResearch, facilityLevel} from './bubble-research.mjs?v=51';
+import {SEED_PROJECTS} from './bubble-garden.mjs?v=52';
+import {FACILITIES, RESEARCH, researchState, canResearch, facilityLevel} from './bubble-research.mjs?v=52';
 
 const facilityOf=id=>RESEARCH[id]?.facility;
 const validFacility=id=>FACILITIES.some(f=>f.id===id);

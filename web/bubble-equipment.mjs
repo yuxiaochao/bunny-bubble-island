@@ -169,8 +169,10 @@ const kitProgress=(n)=>`<span class="gear-progress" aria-hidden="true">${Array.f
  * characters use exactly the same base and the same slot-specific attachments. */
 const WARDROBE_HEROES=['hero','bear','cat'];
 const WARDROBE_SLOTS=['cape','wings','armor','boots','helmet','focus'];
-const wardrobeKey=(item,hero)=>'wear-'+item.set+'-'+item.slot+(item.slot==='helmet'?'-'+hero:'');
-export const WARDROBE_ART=[...WARDROBE_HEROES.flatMap(h=>['wear-base-'+h,'wear-paw-'+h]),...Object.values(EQUIPMENT_ITEMS).flatMap(i=>i.slot==='helmet'?WARDROBE_HEROES.map(h=>wardrobeKey(i,h)):[wardrobeKey(i,'hero')])];
+const tailored=['armor','boots','cape'];
+const fittedByHero=['helmet','armor','boots'];
+const wardrobeKey=(item,hero)=>(tailored.includes(item.slot)?'wear-v52-':'wear-')+item.set+'-'+item.slot+(fittedByHero.includes(item.slot)?'-'+hero:'');
+export const WARDROBE_ART=[...WARDROBE_HEROES.flatMap(h=>['wear-base-'+h,'wear-paw-'+h]),...Object.values(EQUIPMENT_ITEMS).flatMap(i=>fittedByHero.includes(i.slot)?WARDROBE_HEROES.map(h=>wardrobeKey(i,h)):[wardrobeKey(i,'hero')])];
 export function wardrobeLayers(p){
  const hero=heroId(p),kit=equipmentEffects(p),items=Object.fromEntries(WARDROBE_SLOTS.map(slot=>[slot,EQUIPMENT_ITEMS[kit.slots[slot]]]));
  const part=slot=>items[slot]?{slot,key:wardrobeKey(items[slot],hero)}:null;

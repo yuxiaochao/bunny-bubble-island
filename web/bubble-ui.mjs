@@ -1,10 +1,10 @@
-import {activeHeroForm} from './bubble-hero-awakening.mjs?v=51';
-import {adventurerInfo,ADVENTURER_FEATURES,featureAllowed} from './bubble-adventurer.mjs?v=51';
+import {activeHeroForm} from './bubble-hero-awakening.mjs?v=52';
+import {adventurerInfo,ADVENTURER_FEATURES,featureAllowed} from './bubble-adventurer.mjs?v=52';
 /** V41: polished, visual-first game menus. Game rules remain in the model. */
-import {uiAsset as asset,homePortrait} from './bubble-assets-plan.mjs?v=51';
-import {STAGE,nextStage,CHAPTERS,ISLANDS} from './bubble-chapters.mjs?v=51';
-import {WEAPONS} from './bubble-weapons.mjs?v=51';
-import {SHOP} from './bubble-progress.mjs?v=51';
+import {uiAsset as asset,homePortrait} from './bubble-assets-plan.mjs?v=52';
+import {STAGE,nextStage,CHAPTERS,ISLANDS} from './bubble-chapters.mjs?v=52';
+import {WEAPONS} from './bubble-weapons.mjs?v=52';
+import {SHOP} from './bubble-progress.mjs?v=52';
 const img=(id,cls='')=>`<img${cls?' class="'+cls+'"':''} src="${asset(id)}" alt="" draggable="false">`;
 const nav=(id,icon,name)=>`<button class="home-destination" data-action="${id}">${img(icon)}<b>${name}</b></button>`;
 export function renderHome(p,ready,goal='',cloudBadge=''){
@@ -15,7 +15,7 @@ export function renderHome(p,ready,goal='',cloudBadge=''){
  <div class="home-adventure"><div class="adventure-level" aria-label="冒险家等级 ${adv.level}"><span class="adv-badge">Lv.${adv.level}</span><div class="adv-progress"><div class="adv-meter"><i style="width:${Math.round(adv.fraction*100)}%"></i></div><small>${adv.max?"冒险家":adv.nextUnlocks.length?`下级 · ${ADVENTURER_FEATURES[adv.nextUnlocks[0]].name}　${adv.into}/${adv.needed}`:`${adv.into}/${adv.needed} EXP`}</small></div></div><div class="home-start-row"><button class="home-start primary" data-action="map" ${ready?'':'disabled'} aria-label="${ready?'继续冒险，'+stage.name:'准备中'}" style="--next-map:url('${asset(stage.map)}')">${img(stage.bossArt)}<span><strong>${ready?(all?'继续挑战':p.stageClears.length?'继续冒险':'开始冒险'):'准备中…'}</strong><small>${all?'群岛主线已通关':stage.id+' · '+stage.name}</small></span>${img('ui-v40-play','home-play-icon')}</button>${ok('weapons')?`<button class="home-loadout" data-action="weapons" aria-label="切换泡泡武器：${w.name}">${img(w.art)}<b>${w.tag}</b></button>`:''}</div>
  <div class="home-progress" aria-label="通关 ${p.stageClears.length}/${CHAPTERS.length}">${ISLANDS.map((_,i)=>`<i class="home-progress-world">${[0,1,2].map(n=>`<span class="${p.stageClears.length>i*3+n?'complete':p.stageClears.length===i*3+n?'next':''}"></span>`).join('')}</i>`).join('')}<b>${p.stageClears.length}/${CHAPTERS.length}</b></div></div>
  <div class="home-dock"><nav class="home-destinations" aria-label="乐园活动">${ok('garden')?nav('garden','home-v39-garden','乐园小屋'):''}${ok('expedition')?nav('expedition','home-v39-voyage','群岛探险'):''}${ok('leaderboard')?nav('leaderboard','ui-v42-rank','排行榜'):''}<button class="home-destination" data-action="practice" ${ready?'':'disabled'}>${img('home-v39-practice')}<b>练习</b></button></nav>
- ${goal}</div><span class="home-version" aria-label="版本 V51">V51</span></div>`;
+ ${goal}</div><span class="home-version" aria-label="版本 V52">V52</span></div>`;
 }
 const demoTarget=(x,y,cls='')=>`<span class="demo-target ${cls}" style="--x:${x}%;--y:${y}%">${img('angry-mint')}</span>`;
 const projectile=(x,y,id,cls='',delay=0)=>`<span class="demo-projectile ${cls}" style="--x:${x}%;--y:${y}%;--delay:${delay}s">${img(WEAPONS[id].art)}</span>`;
