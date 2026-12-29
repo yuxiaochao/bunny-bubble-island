@@ -129,11 +129,11 @@ export function equipmentAppearance(p){
 }
 export const equipmentTextureIds=p=>equipmentAppearance(p).layers.map(o=>o.key);
 export function clearEquipment(scene){if(scene?.equipmentLayer)for(const i of scene.equipmentLayer.values())i.setVisible(false);scene?.equipmentAura?.clear();}
-export function drawEquipment(scene,g,{reduced=false}={}){
+export function drawEquipment(scene,g,{reduced=false,attachments=true}={}){
  if(!scene?.hero||!g?.equipmentBuild)return clearEquipment(scene);
  const look=equipmentAppearance(g.equipmentBuild),p=g.player,hero=scene.hero;if(!look.layers.length&&!look.job)return clearEquipment(scene);
  scene.equipmentLayer??=new Map();const seen=new Set(),face=p.face<0?-1:1,bob=hero.y-(p.y+13);
- for(const part of look.layers){if(!scene.textures.exists(part.key))continue;const prev=scene.equipmentLayer.get(part.slot),img=prev||scene.add.image(0,0,part.key);
+ for(const part of attachments?look.layers:[]){if(!scene.textures.exists(part.key))continue;const prev=scene.equipmentLayer.get(part.slot),img=prev||scene.add.image(0,0,part.key);
   if(!prev)scene.equipmentLayer.set(part.slot,img);else if(img.texture.key!==part.key)img.setTexture(part.key);seen.add(part.slot);
   const swing=reduced?0:p.moving?Math.sin(p.motion*11):Math.sin(g.t*2.8)*.3,drift=['wings','cape'].includes(part.slot)?swing*2:part.slot==='boots'?Math.abs(swing):0;
   scene.sized?.(img,part.w,part.h);img.setPosition(p.x+part.x*face,p.y+part.y+bob+drift).setVisible(true).setDepth(part.depth).setFlipX(face<0).setAlpha(part.slot==='cape'?.96:1).setRotation((['wings','cape'].includes(part.slot)?swing*.07:0)*face);
@@ -169,9 +169,8 @@ const kitProgress=(n)=>`<span class="gear-progress" aria-hidden="true">${Array.f
  * characters use exactly the same base and the same slot-specific attachments. */
 const WARDROBE_HEROES=['hero','bear','cat'];
 const WARDROBE_SLOTS=['cape','wings','armor','boots','helmet','focus'];
-const tailored=['armor','boots','cape'];
 const fittedByHero=['helmet','armor','boots'];
-const wardrobeKey=(item,hero)=>(tailored.includes(item.slot)?'wear-v52-':'wear-')+item.set+'-'+item.slot+(fittedByHero.includes(item.slot)?'-'+hero:'');
+const wardrobeKey=(item,hero)=>'wear-v53-'+item.set+'-'+item.slot+(fittedByHero.includes(item.slot)?'-'+hero:'');
 export const WARDROBE_ART=[...WARDROBE_HEROES.flatMap(h=>['wear-base-'+h,'wear-paw-'+h]),...Object.values(EQUIPMENT_ITEMS).flatMap(i=>fittedByHero.includes(i.slot)?WARDROBE_HEROES.map(h=>wardrobeKey(i,h)):[wardrobeKey(i,'hero')])];
 export function wardrobeLayers(p){
  const hero=heroId(p),kit=equipmentEffects(p),items=Object.fromEntries(WARDROBE_SLOTS.map(slot=>[slot,EQUIPMENT_ITEMS[kit.slots[slot]]]));

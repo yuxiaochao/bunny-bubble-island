@@ -1,10 +1,11 @@
-import {activeHeroForm} from './bubble-hero-awakening.mjs?v=52';
-import {equipmentEffects} from './bubble-equipment.mjs?v=52';
+import {rigTextureIds} from './bubble-character-rig.mjs?v=53';
+import {activeHeroForm} from './bubble-hero-awakening.mjs?v=53';
+import {equipmentEffects} from './bubble-equipment.mjs?v=53';
 /** Shared asset manifests: canvas textures and decoded UI art. */
-import {BESTIARY,STAGE,nextStage} from './bubble-chapters.mjs?v=52';
-import {CARDS,RECIPES} from './bubble-model.mjs?v=52';
-import {WEAPONS} from './bubble-weapons.mjs?v=52';
-import {GROUND_TEXTURES} from './bubble-ground-fx.mjs?v=52';
+import {BESTIARY,STAGE,nextStage} from './bubble-chapters.mjs?v=53';
+import {CARDS,RECIPES} from './bubble-model.mjs?v=53';
+import {WEAPONS} from './bubble-weapons.mjs?v=53';
+import {GROUND_TEXTURES} from './bubble-ground-fx.mjs?v=53';
 const legacy=new Set(['hero','bear','cat','mint','peach','charger','spitter','plum','elite','boss','boss-candy','boss-star','meadow','candy','festival','twin','bounce','split','rainbow','frost','magnet','quick','heart','wide','pierce','orbit','rainstorm','shield',...['hero','bear','cat'].flatMap(n=>['idle','run0','run1','run2','run3','cast','hurt','win'].map(k=>n+'-'+k))]);
 // Semantic art IDs stay stable for game rules and old save data; V40 replaces
 // just the corresponding illustration files across all existing UI consumers.
@@ -35,7 +36,7 @@ const props={1:[],2:['prop-pad','prop-fountain','prop-chest','prop-spore'],3:['p
 const combatArt=['bubble','star',...Object.values(WEAPONS).flatMap(w=>[w.art,w.evoArt]),...RECIPES.map(r=>r.art),...Object.values(CARDS).filter(c=>c.evo).map(c=>c.art)];
 export function battleTextures(stageId,hero='hero',map='meadow',practice=false){
  const stage=STAGE(stageId),chapter=practice?1:stage.chapter,character=['hero','bear','cat'].includes(hero)?hero:'hero';
- return [...new Set([practice?map:stage.map,stage.bossArt,...commonEnemies.concat(chapterEnemies[chapter]).map(id=>BESTIARY[id].art),...props[chapter],...combatArt,'guard-shell',...GROUND_TEXTURES,...['idle','run0','run1','run2','run3','cast','hurt','win'].map(k=>character+'-'+k)])];
+ return [...new Set([practice?map:stage.map,stage.bossArt,...commonEnemies.concat(chapterEnemies[chapter]).map(id=>BESTIARY[id].art),...props[chapter],...combatArt,'guard-shell',...GROUND_TEXTURES,...rigTextureIds(character)])];
 }
 /** Request missing textures only. Completion means all required textures exist, not merely loader finished. */
 export function loadBattleTextures(scene,names,onProgress=()=>{}){

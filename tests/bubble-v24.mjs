@@ -12,7 +12,7 @@ test('all stages and characters have complete unique on-disk texture manifests',
   const list=battleTextures(stage.id,hero);
   assert.equal(new Set(list).size,list.length);
   assert.ok(list.includes(stage.bossArt)&&list.includes(stage.map));
-  for(const action of ['idle','run0','run1','run2','run3','cast','hurt'])assert.ok(list.includes(hero+'-'+action));
+  assert.ok(list.includes('rig-v53-'+hero));for(const action of ['idle','run0','run1','run2','run3','cast','hurt'])assert.ok(!list.includes(hero+'-'+action));
   for(const kind of stage.enemies||[])assert.ok(list.includes(BESTIARY[kind].art));
   for(const prop of stage.props||[])assert.ok(list.includes('prop-'+prop));
   for(const r of RECIPES)assert.ok(list.includes(r.art));

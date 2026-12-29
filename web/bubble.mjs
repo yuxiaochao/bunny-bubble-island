@@ -1,40 +1,41 @@
-import {researchArtwork,researchWarmPlan,decorateMenuArtwork} from './bubble-menu-art.mjs?v=52';
-import {HERO_FORMS,HERO_AWAKEN_ART,renderHeroAwakening,claimHeroAwakening,toggleHeroAwakening,awakeningAssetIds,awakeningHUD,awakeningHUDState,drawHeroAwakening,clearHeroAwakening,drawHeroAwakeningEffect} from './bubble-hero-awakening.mjs?v=52';
-import {contractDef,contractAllowed,contractObjective} from './bubble-contracts.mjs?v=52';
-import {renderContractResult} from './bubble-contract-ui.mjs?v=52';
-import {openResearchDraft,selectResearchFacility,previewResearch,researchPreview,renderResearchUI} from './bubble-research-ui.mjs?v=52';
-import {captureMenuScroll,restoreMenuScroll} from './bubble-menu-stability.mjs?v=52';
-import {terrainTextureIds,terrainHeroPose,terrainPadPose,terrainOpenChests,terrainChestKey,isTerrainEffect,drawTerrainFeedback,TERRAIN_SFX} from './bubble-terrain-feedback.mjs?v=52';
-import {enemyMotionAssets,drawEnemyMotion,finishEnemyMotionFrame,resetEnemyMotion} from './bubble-enemy-motion.mjs?v=52';
-import {EnemyIntroQueue,enemyIntroArt,rememberEnemyIntro,renderEnemyIntro} from './bubble-enemy-intro.mjs?v=52';
-import {EQUIPMENT_ART,equipmentTextureIds,renderEquipment,renderEquipmentRewards,equipItem,unequipItem,selectEquipmentHunt,claimStarterEquipment,chooseSpecialization,drawEquipment,clearEquipment,drawEquipmentEffect,drawEquipmentProjectile} from './bubble-equipment.mjs?v=52';
-import {adventurerInfo,featureAllowed,ADVENTURER_FEATURES} from './bubble-adventurer.mjs?v=52';
-import {enemyBodyFrame,damageBadgePosition} from './bubble-enemy-art.mjs?v=52';
-import {CLOUD_CONFIG} from './bubble-cloud-config.mjs?v=52';
-import {GuestCloud,validName,validToken} from './bubble-cloud.mjs?v=52';
-import {iceStamp,dangerStyle,drawDangerOverlay,drawChargeLane,drawIceBurst,drawTerrainCue} from './bubble-ground-fx.mjs?v=52';
-import {loadAudio,saveAudio,musicScene,MusicDirector} from './bubble-music.mjs?v=52';
-import {GARDEN_ART,openGardenDraft,selectGardenNode,selectGardenCompanion,selectGardenOrnament,commitGardenUpgrade,commitGardenCompanion,renderGardenUI} from './bubble-garden-ui.mjs?v=52';
-import {VOYAGE_NODES,voyageTerms} from './bubble-voyage.mjs?v=52';
-import {openLoadout,previewLoadout,selectedLoadout,commitLoadout} from './bubble-loadout.mjs?v=52';
-import {guardPose,guardFragments} from './bubble-guard.mjs?v=52';
-import {Leaderboard,renderLeaderboard} from './bubble-leaderboard.mjs?v=52';
-import {RANK_CONFIG} from './bubble-rank-config.mjs?v=52';
-import {renderTrialHall,selectTrialStage} from './bubble-trial-hall.mjs?v=52';
-import {renderHome,weaponPreview,cardCue} from './bubble-ui.mjs?v=52';
-import {campaignMap,expeditionMap} from './bubble-route-map.mjs?v=52';
-import {asset,uiAsset,CARD_ART,homeAssets,battleTextures,battleUiAssets} from './bubble-assets-plan.mjs?v=52';
-import {makeImagePool,LOADING_BEAR_FRAMES,battleAssetsReady,prepareAssets,loadingView,paintLoading} from './bubble-loading.mjs?v=52';
-import {loadControls,saveControls,beginStick,updateStick,stickDisplay,renderScale,renderEffects,makeHudCache} from './bubble-controls.mjs?v=52';
-import {TRIAL_TIERS,trialTier,highestTier,tierAllowed,totalTiers,duelAllowed,duelCount,duelKey,duelKit} from './bubble-trials.mjs?v=52';
-import {W,H,DURATION,DT,CARDS,RECIPES,BRANCHES,RARITIES,rarityFor,describeCard,recipeMatches,createGame,advance,choose,xpRange,resizeField} from './bubble-model.mjs?v=52';
-import {SHOP,STORAGE,normalizeProfile,readProfile,saveProfile,equip,finishRun,selectStage,selectTechnique,selectCommission} from './bubble-progress.mjs?v=52';
-import {CHAPTERS,ISLANDS,BESTIARY,STAGE,CHALLENGES,stagesOf,chapterCleared,nextFrom,unlockedStage,nextStage} from './bubble-chapters.mjs?v=52';
-import {PATHS,BOONS,PROFESSIONS,beginExpedition,abandonExpedition,pickBoon,pickPath,pickEncounter,pickDecision,expeditionSnapshot,expeditionAvailable} from './bubble-expedition.mjs?v=52';
-import {FACILITIES,RESEARCH,researchState,facilityLevel,availableResearch,canResearch,COMMISSION_GROUPS,commissionFor,commissionProgress} from './bubble-research.mjs?v=52';
-import {GARDEN,journeyCount,nextGoal,journeyMagic} from './bubble-journey.mjs?v=52';
-import {WEAPONS,weaponDef,weaponRecipe,weaponCadence} from './bubble-weapons.mjs?v=52';
-import {cardRecipes,awakeningView,revealPlan,fusionSequence,RARITY_MS} from './bubble-presentation.mjs?v=52';
+import {drawCharacterRig,clearCharacterRig} from './bubble-character-rig.mjs?v=53';
+import {researchArtwork,researchWarmPlan,decorateMenuArtwork} from './bubble-menu-art.mjs?v=53';
+import {HERO_FORMS,HERO_AWAKEN_ART,renderHeroAwakening,claimHeroAwakening,toggleHeroAwakening,awakeningAssetIds,awakeningHUD,awakeningHUDState,drawHeroAwakening,clearHeroAwakening,drawHeroAwakeningEffect} from './bubble-hero-awakening.mjs?v=53';
+import {contractDef,contractAllowed,contractObjective} from './bubble-contracts.mjs?v=53';
+import {renderContractResult} from './bubble-contract-ui.mjs?v=53';
+import {openResearchDraft,selectResearchFacility,previewResearch,researchPreview,renderResearchUI} from './bubble-research-ui.mjs?v=53';
+import {captureMenuScroll,restoreMenuScroll} from './bubble-menu-stability.mjs?v=53';
+import {terrainTextureIds,terrainHeroPose,terrainPadPose,terrainOpenChests,terrainChestKey,isTerrainEffect,drawTerrainFeedback,TERRAIN_SFX} from './bubble-terrain-feedback.mjs?v=53';
+import {enemyMotionAssets,drawEnemyMotion,finishEnemyMotionFrame,resetEnemyMotion} from './bubble-enemy-motion.mjs?v=53';
+import {EnemyIntroQueue,enemyIntroArt,rememberEnemyIntro,renderEnemyIntro} from './bubble-enemy-intro.mjs?v=53';
+import {EQUIPMENT_ART,renderEquipment,renderEquipmentRewards,equipItem,unequipItem,selectEquipmentHunt,claimStarterEquipment,chooseSpecialization,drawEquipment,clearEquipment,drawEquipmentEffect,drawEquipmentProjectile} from './bubble-equipment.mjs?v=53';
+import {adventurerInfo,featureAllowed,ADVENTURER_FEATURES} from './bubble-adventurer.mjs?v=53';
+import {enemyBodyFrame,damageBadgePosition} from './bubble-enemy-art.mjs?v=53';
+import {CLOUD_CONFIG} from './bubble-cloud-config.mjs?v=53';
+import {GuestCloud,validName,validToken} from './bubble-cloud.mjs?v=53';
+import {iceStamp,dangerStyle,drawDangerOverlay,drawChargeLane,drawIceBurst,drawTerrainCue} from './bubble-ground-fx.mjs?v=53';
+import {loadAudio,saveAudio,musicScene,MusicDirector} from './bubble-music.mjs?v=53';
+import {GARDEN_ART,openGardenDraft,selectGardenNode,selectGardenCompanion,selectGardenOrnament,commitGardenUpgrade,commitGardenCompanion,renderGardenUI} from './bubble-garden-ui.mjs?v=53';
+import {VOYAGE_NODES,voyageTerms} from './bubble-voyage.mjs?v=53';
+import {openLoadout,previewLoadout,selectedLoadout,commitLoadout} from './bubble-loadout.mjs?v=53';
+import {guardPose,guardFragments} from './bubble-guard.mjs?v=53';
+import {Leaderboard,renderLeaderboard} from './bubble-leaderboard.mjs?v=53';
+import {RANK_CONFIG} from './bubble-rank-config.mjs?v=53';
+import {renderTrialHall,selectTrialStage} from './bubble-trial-hall.mjs?v=53';
+import {renderHome,weaponPreview,cardCue} from './bubble-ui.mjs?v=53';
+import {campaignMap,expeditionMap} from './bubble-route-map.mjs?v=53';
+import {asset,uiAsset,CARD_ART,homeAssets,battleTextures,battleUiAssets} from './bubble-assets-plan.mjs?v=53';
+import {makeImagePool,LOADING_BEAR_FRAMES,battleAssetsReady,prepareAssets,loadingView,paintLoading} from './bubble-loading.mjs?v=53';
+import {loadControls,saveControls,beginStick,updateStick,stickDisplay,renderScale,renderEffects,makeHudCache} from './bubble-controls.mjs?v=53';
+import {TRIAL_TIERS,trialTier,highestTier,tierAllowed,totalTiers,duelAllowed,duelCount,duelKey,duelKit} from './bubble-trials.mjs?v=53';
+import {W,H,DURATION,DT,CARDS,RECIPES,BRANCHES,RARITIES,rarityFor,describeCard,recipeMatches,createGame,advance,choose,xpRange,resizeField} from './bubble-model.mjs?v=53';
+import {SHOP,STORAGE,normalizeProfile,readProfile,saveProfile,equip,finishRun,selectStage,selectTechnique,selectCommission} from './bubble-progress.mjs?v=53';
+import {CHAPTERS,ISLANDS,BESTIARY,STAGE,CHALLENGES,stagesOf,chapterCleared,nextFrom,unlockedStage,nextStage} from './bubble-chapters.mjs?v=53';
+import {PATHS,BOONS,PROFESSIONS,beginExpedition,abandonExpedition,pickBoon,pickPath,pickEncounter,pickDecision,expeditionSnapshot,expeditionAvailable} from './bubble-expedition.mjs?v=53';
+import {FACILITIES,RESEARCH,researchState,facilityLevel,availableResearch,canResearch,COMMISSION_GROUPS,commissionFor,commissionProgress} from './bubble-research.mjs?v=53';
+import {GARDEN,journeyCount,nextGoal,journeyMagic} from './bubble-journey.mjs?v=53';
+import {WEAPONS,weaponDef,weaponRecipe,weaponCadence} from './bubble-weapons.mjs?v=53';
+import {cardRecipes,awakeningView,revealPlan,fusionSequence,RARITY_MS} from './bubble-presentation.mjs?v=53';
 const $=s=>document.querySelector(s),overlay=$('#overlay'),stage=$('#stage'),shell=$('#app');
 const art=id=>`<img src="${uiAsset(id)}" alt="" draggable="false" decoding="async">`,researchArt=id=>`<img src="${researchArtwork(uiAsset(id))}" alt="" draggable="false" decoding="async">`,keys=new Set();
 let controls=loadControls(null);try{controls=loadControls(localStorage);}catch{}const hudCache=makeHudCache();let settingsReturn='home',audioBus=null,music=null,audioPrefs=loadAudio(null);try{audioPrefs=loadAudio(localStorage);}catch{}
@@ -172,7 +173,7 @@ async function start(practice=false,stageId=profile.stage,mastery=false,route=fa
  profile=readProfile();const expedition=route?expeditionSnapshot(profile):null;
  if(route&&!expedition){setView('expedition');return;}if(expedition){stageId=expedition.stageId;mastery=false;}
  if(!practice&&!expedition&&!unlockedStage(profile.stageClears,stageId)||mastery&&!(contractDef(mastery)?contractAllowed(profile,stageId,mastery):tierAllowed(profile,stageId,trialTier(mastery)))||duel&&!duelAllowed(profile,stageId))return;
- awakenSound();const carried=expedition?.voyage?.carry,selected={...profile.selected,...(carried?{hero:carried.hero,bubble:carried.bubble,wand:carried.wand}:{})},kitProfile=carried?{equipment:carried.equipment}:profile,requested=[...new Set([...battleTextures(practice?'1-1':stageId,selected.hero,selected.map,practice),...equipmentTextureIds(kitProfile),...((!mastery||contractDef(mastery))&&!duel?awakeningAssetIds(profile,selected.hero,carried||null):[]),...enemyMotionAssets(practice?'1-1':stageId,practice),...terrainTextureIds(stageId,selected.hero,practice)])],uiAssets=[...new Set([...battleUiAssets(selected.hero),...enemyIntroArt(practice?'1-1':stageId,profile.enemyIntroSeen,practice),terrainChestKey(STAGE(stageId)),...(contractDef(mastery)?[contractDef(mastery).art]:[])])].map(id=>'ui:'+id);
+ awakenSound();const carried=expedition?.voyage?.carry,selected={...profile.selected,...(carried?{hero:carried.hero,bubble:carried.bubble,wand:carried.wand}:{})},requested=[...new Set([...battleTextures(practice?'1-1':stageId,selected.hero,selected.map,practice),...((!mastery||contractDef(mastery))&&!duel?awakeningAssetIds(profile,selected.hero,carried||null):[]),...enemyMotionAssets(practice?'1-1':stageId,practice),...terrainTextureIds(stageId,selected.hero,practice).filter(id=>!id.startsWith("terrain-v43-"+selected.hero+"-"))])],uiAssets=[...new Set([...battleUiAssets(selected.hero),...enemyIntroArt(practice?'1-1':stageId,profile.enemyIntroSeen,practice),terrainChestKey(STAGE(stageId)),...(contractDef(mastery)?[contractDef(mastery).art]:[])])].map(id=>'ui:'+id);
  if(!battleAssetsReady(scene.textures,requested,uiAssets,imagePool,loadAsset)){
   loadingRun=[practice,stageId,mastery,route,duel];loadingBusy=true;loadingProgress=0;loadingError=false;loadingVisibleAt=performance.now();setView('loading');
   const result=await prepareAssets(scene.textures,requested,uiAssets,imagePool,loadAsset,value=>{loadingProgress=value;paintLoading(overlay,value,{walkReady:walkReady(),winReady:imagePool.has(asset('bear-win'))});});
@@ -188,7 +189,7 @@ async function start(practice=false,stageId=profile.stage,mastery=false,route=fa
  runReward=0;runAdventure=null;runGear=null;runSettled=false;outcomeElapsed=0;runFirst=false;runChallenges=[];runGarden=[];runDiscoveries=[];runMastery=false;runCommission=null;runExpedition=null;runTrial=0;runDuel=null;runContract=null;runRecordRewards=[];
  if(!practice&&!expedition&&!duel&&!mastery){profile=saveProfile(selectStage(readProfile(),stageId));mapIsland=STAGE(stageId).chapter;}
  resizeArena();g=createGame(Date.now(),practice,{height:dims.height,...selected,stageId:practice?'1-1':stageId,unlockedMagic:journeyMagic(profile),mastery,technique:carried?carried.technique:profile.technique,commission:commissionFor(profile),expedition,duel,profile});introQueue.reset(g.runId);
- scene.clearDynamic();clearEquipment(scene);clearHeroAwakening(scene);scene.bg.setTexture(g.map);scene.hero.setTexture(g.hero+'-idle');scene.guardShell.setTexture('guard-shell');scene.refreshCamera();setView(document.hidden?'pause':'play');if(!document.hidden)announce(practice?'60 秒自由练习':`${duel?'首领擂台 · ':contractDef(mastery)?'✦ '+contractDef(mastery).name+' · ':mastery?'✦ '+TRIAL_TIERS[trialTier(mastery)].name+' · ':''}${STAGE(stageId).name} · ${weaponDef(g.weapon).name}`);
+ scene.clearDynamic();clearEquipment(scene);clearCharacterRig(scene);clearHeroAwakening(scene);scene.bg.setTexture(g.map);scene.hero.setTexture('__DEFAULT').setVisible(false);scene.guardShell.setTexture('guard-shell');scene.refreshCamera();setView(document.hidden?'pause':'play');if(!document.hidden)announce(practice?'60 秒自由练习':`${duel?'首领擂台 · ':contractDef(mastery)?'✦ '+contractDef(mastery).name+' · ':mastery?'✦ '+TRIAL_TIERS[trialTier(mastery)].name+' · ':''}${STAGE(stageId).name} · ${weaponDef(g.weapon).name}`);
 }
 function hurtFeedback(){if(!scene)return;clearTimeout(hitTimer);const a=stage.getBoundingClientRect(),b=shell.getBoundingClientRect(),p=g.player,mark=$('#hit-mark'),flash=$('#hit-flash');const badge=damageBadgePosition(p,a,b,W,g.height);mark.style.left=badge.x+'px';mark.style.top=badge.y+'px';mark.hidden=false;flash.hidden=false;mark.classList.remove('pop-in');flash.classList.remove('hit-in');void mark.offsetWidth;mark.classList.add('pop-in');flash.classList.add('hit-in');const reduce=prefersReduced()||controls.quality==='economy';haptic(24);if(!reduce)scene.cameras.main.shake(95,.0024);hitTimer=setTimeout(()=>{mark.hidden=true;flash.hidden=true;},820);}
 function announce(text){const n=$('#combo-toast');n.textContent=text;n.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,2400);}
@@ -267,7 +268,9 @@ class BubbleScene extends Phaser.Scene{
  imageFor(group,id,key){const frame=group==='enemy'?enemyBodyFrame(this.textures,key):undefined;let img=this.maps[group].get(id);if(!img){img=this.pools[group].pop()||this.add.image(0,0,key,frame);img.setTexture(key,frame).setVisible(true).setActive(true).setAlpha(1).setRotation(0).setFlip(false,false).clearTint();this.maps[group].set(id,img);}else if(img.texture.key!==key||frame&&img.frame?.name!==frame)img.setTexture(key,frame);return img;}
  prune(group,seen){for(const [id,img] of this.maps[group])if(!seen.has(id)){this.releaseImage(group,img);this.maps[group].delete(id);}}
  sized(img,w,h){const ar=img.width/img.height;if(w/h>ar)img.setDisplaySize(h*ar,h);else img.setDisplaySize(w,w/ar);return img;}
- draw(){if(!this.hero)return;if(menus.includes(view)){this.clearDynamic();clearEquipment(this);clearHeroAwakening(this);this.hero.setVisible(false);this.landing.clear();return;}const p=g.player,lowPose=prefersReduced()||controls.quality==='economy',tp=view==='outcome'?null:terrainHeroPose(g,{reduced:lowPose});const action=view==='outcome'?(g.status==='won'?'win':'hurt'):p.hurt>0?'hurt':p.moving||p.dash>0?'run'+(Math.floor(p.motion*11)%4):p.cast>0?'cast':'idle',baseKey=g.hero+'-'+action,key=tp?.key&&this.textures.exists(tp.key)?tp.key:baseKey;if(this.hero.texture.key!==key)this.hero.setTexture(key);this.hero.setVisible(true).setPosition(p.x,p.y+13-(p.moving?Math.abs(Math.sin(p.motion*18))*3:Math.sin(g.t*3.4)*1.5)+(tp?.dy||0)).setFlipX(p.face<0).setAlpha(1);this.sized(this.hero,73,78);if(p.cast>0&&!p.moving)this.hero.setScale(this.hero.scaleX*(1+p.cast*.18),this.hero.scaleY*(1-p.cast*.10));if(!p.moving&&p.cast<=0&&p.hurt<=0)this.hero.setScale(this.hero.scaleX*(1+Math.sin(g.t*3)*.012),this.hero.scaleY*(1-Math.sin(g.t*3)*.012));this.hero.setScale(this.hero.scaleX*(tp?.sx||1),this.hero.scaleY*(tp?.sy||1)).setRotation(tp?.rotation||0);if(p.hurt>0)this.hero.setTint(0xffb4bc);else this.hero.clearTint();if(view==='outcome'&&g.status==='won'&&!prefersReduced())this.hero.y-=Math.abs(Math.sin(outcomeElapsed/105))*13;drawEquipment(this,g,{reduced:prefersReduced()||controls.quality==='economy'});drawHeroAwakening(this,g,{reduced:lowPose});
+ draw(){if(!this.hero)return;if(menus.includes(view)){this.clearDynamic();clearEquipment(this);clearCharacterRig(this);clearHeroAwakening(this);this.hero.setVisible(false);this.landing.clear();return;}const p=g.player,lowPose=prefersReduced()||controls.quality==='economy',tp=view==='outcome'?null:terrainHeroPose(g,{reduced:lowPose});// The hidden anchor carries the original world position/pose; all visible
+ // character art and gear now come from the single registered rig atlas.
+ this.hero.setVisible(false).setPosition(p.x,p.y+13-(p.moving?Math.abs(Math.sin(p.motion*18))*3:Math.sin(g.t*3.4)*1.5)+(tp?.dy||0)).setFlipX(p.face<0).setAlpha(1).setDisplaySize(73,75.3);if(p.cast>0&&!p.moving)this.hero.setScale(this.hero.scaleX*(1+p.cast*.18),this.hero.scaleY*(1-p.cast*.10));if(!p.moving&&p.cast<=0&&p.hurt<=0)this.hero.setScale(this.hero.scaleX*(1+Math.sin(g.t*3)*.012),this.hero.scaleY*(1-Math.sin(g.t*3)*.012));this.hero.setScale(this.hero.scaleX*(tp?.sx||1),this.hero.scaleY*(tp?.sy||1)).setRotation(tp?.rotation||0);if(p.hurt>0)this.hero.setTint(0xffb4bc);else this.hero.clearTint();if(view==='outcome'&&g.status==='won'&&!prefersReduced())this.hero.y-=Math.abs(Math.sin(outcomeElapsed/105))*13;const rigVisible=drawCharacterRig(this,g,{terrain:tp,outcome:view==='outcome',reduced:lowPose});drawEquipment(this,g,{reduced:lowPose,attachments:false});drawHeroAwakening(this,g,{reduced:lowPose,rigged:rigVisible});
  const shadow=this.landing;shadow.clear();shadow.fillStyle(0x638653,.23).fillEllipse(p.x,p.y+15,38*(tp?.shadow||1),12);shadow.lineStyle(2,0xfff9d8,.9).strokeEllipse(p.x,p.y+12,43*(tp?.shadow||1),15);
  const enemy=new Set(),bubble=new Set(),star=new Set(),props=new Set();for(const e of g.enemies){enemy.add(e.id);drawEnemyMotion(this,g,e,shadow,{reduced:prefersReduced()||controls.quality==='economy'});}
  const warn=this.warning;warn.clear();for(const o of g.props||[]){props.add(o.id);const img=this.imageFor('prop',o.id,g.stage?.chapter===4&&o.kind==='chest'?'prop-coralchest':g.stage?.chapter===3&&o.kind==='chest'?'prop-frostchest':'prop-'+o.kind),cool=o.used||g.t<o.readyAt;img.setPosition(o.x,o.y).setDepth(0).setAlpha(cool?.48:o.kind==='chest'&&o.expires-g.t<5?.65+.35*Math.sin(g.t*8):1);const size=o.kind==='whirlpool'?106:o.kind==='tidepool'?96:o.kind==='pearlshrine'?71:o.kind==='rink'?114:o.kind==='campfire'?65:o.kind==='fountain'?62:o.kind==='pad'?55:54;this.sized(img,size,size);if(cool)img.setTint(0xc2c5b8);else img.clearTint();const pp=terrainPadPose(g,o,{reduced:lowPose});if(pp)img.setScale(img.scaleX*pp.sx,img.scaleY*pp.sy).setY(o.y+pp.dy).setAlpha(pp.alpha).clearTint();drawTerrainCue(warn,o,g.t,lowPose);}

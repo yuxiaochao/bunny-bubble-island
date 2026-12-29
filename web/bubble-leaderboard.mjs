@@ -1,5 +1,5 @@
-import {makeCloudRPC,validToken} from './bubble-cloud.mjs?v=52';
-import {uiAsset as asset} from './bubble-assets-plan.mjs?v=52';
+import {makeCloudRPC,validToken} from './bubble-cloud.mjs?v=53';
+import {uiAsset as asset} from './bubble-assets-plan.mjs?v=53';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const boards=['main','trial'];
 const num=(v,max)=>Number.isInteger(v)?Math.max(0,Math.min(max,v)):0;

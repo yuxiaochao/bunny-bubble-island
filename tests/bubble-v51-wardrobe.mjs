@@ -20,8 +20,8 @@ test('same base on empty, partial, mixed and full set; exactly equipped slots, c
   const mixed=profile(hero,{helmet:'frost-helmet',armor:'star-armor',boots:'guardian-boots',cape:'thunder-cape',wings:'frost-wings',focus:'star-focus'});
   const layers=wardrobeLayers(mixed);
   assert.deepEqual(ids(layers),['cape','wings','base','armor','boots','helmet','focus','paw']);
-  assert.equal(layers.find(i=>i.slot==='helmet').key,'wear-frost-helmet-'+hero);
-  assert.equal(layers.find(i=>i.slot==='armor').key,'wear-v52-star-armor-'+hero);
+  assert.equal(layers.find(i=>i.slot==='helmet').key,'wear-v53-frost-helmet-'+hero);
+  assert.equal(layers.find(i=>i.slot==='armor').key,'wear-v53-star-armor-'+hero);
   assert.equal(layers.find(i=>i.slot==='paw').key,'wear-paw-'+hero);
   assert.deepEqual(wardrobeLayers(selectEquipmentHunt(mixed,'guardian').profile),layers);
   const removed=unequipItem(mixed,'focus').profile;assert.deepEqual(ids(wardrobeLayers(removed)),['cape','wings','base','armor','boots','helmet']);
@@ -35,6 +35,6 @@ test('screenshot regression: bear frost crown, armour, wand, no phantom shield, 
  const p=profile('bear',{helmet:'frost-helmet',armor:'frost-armor',focus:'frost-focus'}),markup=renderEquipment(p);
  assert.deepEqual(ids(wardrobeLayers(p)),['base','armor','helmet','focus','paw']);
  const portrait=markup.match(/<div class="gear-paper-doll".*?<\/div>/)[0];
- for(const name of ['wear-base-bear','wear-v52-frost-armor-bear','wear-frost-helmet-bear','wear-frost-focus','wear-paw-bear'])assert.ok(portrait.includes(name),name);
- assert.doesNotMatch(portrait,/v16-bear|job-frost-bear|gear-frost|wear-frost-(wings|boots|cape)/);
+ for(const name of ['wear-base-bear','wear-v53-frost-armor-bear','wear-v53-frost-helmet-bear','wear-v53-frost-focus','wear-paw-bear'])assert.ok(portrait.includes(name),name);
+ assert.doesNotMatch(portrait,/v16-bear|job-frost-bear|gear-frost|wear-v53-frost-(wings|boots|cape)/);
 });
