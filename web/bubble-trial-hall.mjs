@@ -1,11 +1,11 @@
-import {renderContractPanel} from './bubble-contract-ui.mjs?v=50';
-import {contractAllowed,contractCount,CONTRACT_IDS} from './bubble-contracts.mjs?v=50';
+import {renderContractPanel} from './bubble-contract-ui.mjs?v=51';
+import {contractAllowed,contractCount,CONTRACT_IDS} from './bubble-contracts.mjs?v=51';
 /** V42 trial hall: keep the real progression and entry points, replace the
  * nine repetitive panels with one illustrated challenge and three waypoints. */
-import {ISLANDS,CHAPTERS,STAGE,stagesOf} from './bubble-chapters.mjs?v=50';
-import {TRIAL_TIERS,highestTier,tierAllowed,totalTiers,duelAllowed,duelCount} from './bubble-trials.mjs?v=50';
-import {WEAPONS} from './bubble-weapons.mjs?v=50';
-import {uiAsset as asset} from './bubble-assets-plan.mjs?v=50';
+import {ISLANDS,CHAPTERS,STAGE,stagesOf} from './bubble-chapters.mjs?v=51';
+import {TRIAL_TIERS,highestTier,tierAllowed,totalTiers,duelAllowed,duelCount} from './bubble-trials.mjs?v=51';
+import {WEAPONS} from './bubble-weapons.mjs?v=51';
+import {uiAsset as asset} from './bubble-assets-plan.mjs?v=51';
 
 const art=(id,cls='')=>`<img${cls?' class="'+cls+'"':''} src="${asset(id)}" alt="" draggable="false">`;
 const islandFor=id=>ISLANDS.find(x=>x.id===Number(id))||ISLANDS[0];

@@ -1,5 +1,5 @@
-import {CONTRACTS,CONTRACT_IDS,contractCount,contractAllowed,contractTotal,totalContractCount} from './bubble-contracts.mjs?v=50';
-import {uiAsset as asset} from './bubble-assets-plan.mjs?v=50';
+import {CONTRACTS,CONTRACT_IDS,contractCount,contractAllowed,contractTotal,totalContractCount} from './bubble-contracts.mjs?v=51';
+import {uiAsset as asset} from './bubble-assets-plan.mjs?v=51';
 const art=(id,cls='')=>`<img${cls?' class="'+cls+'"':''} src="${asset(id)}" alt="" draggable="false" decoding="async">`;
 /** Only island finale challenges get a contract panel. Standard trials are
  * unchanged, and a locked contract has a single compact progression cue. */

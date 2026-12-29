@@ -11,14 +11,11 @@
 .gear-doll{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 64%,#fff8db 10%,color-mix(in srgb,var(--gear-tint) 16%,#f7fbff) 65%,#f5e7ff 100%);border:1.5px solid #ecdbed;border-radius:20px;min-height:158px;padding:10px 12px 25px}
 .gear-doll::after{content:"";position:absolute;z-index:-1;width:67%;height:11%;bottom:26px;border-radius:50%;box-shadow:0 0 7px color-mix(in srgb,var(--gear-tint) 50%,transparent);background:color-mix(in srgb,var(--gear-tint) 35%,#f8f5ed);border:2px solid #fff8d7}
 .gear-doll-glow{position:absolute;z-index:-1;left:11%;right:11%;top:7%;bottom:24%;background:radial-gradient(circle,color-mix(in srgb,var(--gear-tint) 48%,transparent),transparent 68%);filter:blur(9px);opacity:.8}
-.gear-hero{width:93%;height:124px;object-fit:contain;z-index:2;filter:drop-shadow(0 4px 3px #735a7025)}
-.gear-layer{position:absolute;object-fit:contain;z-index:3;pointer-events:none;filter:drop-shadow(0 1px 1px #70526630)}
-.gear-layer-wings{z-index:1;width:89%;height:70%;left:6%;top:15%;animation:gearFlutter 3s ease-in-out infinite}
-.gear-layer-cape{z-index:1;width:72%;height:63%;left:9%;top:24%;opacity:.94}
-.gear-layer-helmet{width:27%;height:25%;left:25%;top:2%}.gear-doll-bear .gear-layer-helmet{left:29%;top:0%}.gear-doll-cat .gear-layer-helmet{left:30%;top:1%}
-.gear-layer-armor{width:23%;height:21%;left:37%;top:54%}.gear-doll-bear .gear-layer-armor{left:32%;top:54%}
-.gear-layer-boots{width:20%;height:16%;left:43%;top:69%}
-.gear-layer-focus{width:25%;height:32%;right:3%;top:36%;transform:rotate(8deg)}
+.gear-paper-doll{position:absolute;inset:0 0 20px;isolation:isolate;pointer-events:none}
+.gear-paper-doll .wear-part{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;max-width:none;max-height:none}
+.gear-paper-doll .wear-part-base{filter:drop-shadow(0 2px 2px #735a7025)}
+.gear-paper-doll .wear-part-wings{transform-origin:50% 62%;animation:gearFlutter 3s ease-in-out infinite}
+.gear-doll-bear .gear-paper-doll,.gear-doll-cat .gear-paper-doll{transform:scale(1.10);transform-origin:50% 100%}
 .gear-class-name{position:absolute;bottom:6px;left:3px;right:3px;font-size:11px;text-align:center;font-weight:900;color:#7e5d83;z-index:4;line-height:1.2}
 @keyframes gearFlutter{50%{transform:scale(.96,1.025) translateY(-2px)}}
 .gear-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,1fr);gap:5px}
@@ -57,7 +54,7 @@
 .job-card.selected{border-color:#a882cd;box-shadow:0 0 0 2px #c0a1e6,0 3px 0 #bca0d4}
 .job-art{position:relative;isolation:isolate;width:100%;height:139px;border-radius:13px;background:radial-gradient(ellipse,#e7ffff,#e6f0f5 65%,#d1e4f4);overflow:hidden;display:grid;place-items:center}
 .job-card.thunder .job-art{background:radial-gradient(ellipse,#fff8d5,#ece2f8 66%,#ebd9f3)}
-.job-art img:first-child{width:92%;height:92%;object-fit:contain;z-index:2}.gear-doll-full .gear-hero{width:96%;height:131px}
+.job-art img:first-child{width:92%;height:92%;object-fit:contain;z-index:2}
 .job-side-wings{position:absolute;width:100%;height:78%;object-fit:contain;z-index:1}
 .job-tag{position:absolute;left:6px;top:5px;color:#4ea2c7;font-size:19px}
 .job-card.thunder .job-tag{color:#d49c36}
@@ -70,9 +67,9 @@
 .gear-reward>b{font-size:11px;color:#875b9b}
 .gear-reward>span{display:grid;justify-items:center;max-width:76px;font-size:9px;text-align:center;color:#745b8c}
 .gear-reward img{width:40px;height:40px;object-fit:contain}
-@media(max-height:650px){.equipment-panel{gap:6px;padding:8px 10px}.gear-scroll{gap:6px}.gear-hero-panel{min-height:141px}.gear-doll{min-height:138px}.gear-hero,.gear-doll-full .gear-hero{height:111px}.gear-slot img{height:30px}.gear-slot{min-height:43px}.gear-item img{height:49px}.gear-item{min-height:87px}.job-art{height:121px}}
+@media(max-height:650px){.equipment-panel{gap:6px;padding:8px 10px}.gear-scroll{gap:6px}.gear-hero-panel{min-height:141px}.gear-doll{min-height:138px}.gear-slot img{height:30px}.gear-slot{min-height:43px}.gear-item img{height:49px}.gear-item{min-height:87px}.job-art{height:121px}}
 @media(max-width:340px){.gear-set-toggles button{grid-template-columns:27px minmax(0,1fr) 6px;gap:2px;padding:3px}.gear-set-toggles img{width:27px;height:32px}.gear-set-toggles b{font-size:12px}.gear-item strong,.job-card button{font-size:11px}.gear-bonus-row span{font-size:9px}.job-grid{gap:6px}}
-@media(prefers-reduced-motion:reduce){.gear-layer-wings{animation:none}}
+@media(prefers-reduced-motion:reduce){.gear-paper-doll .wear-part-wings{animation:none}}
 
 /* Four playstyles retain the compact 2 x 2 selector even on 320px phones. */
 .gear-slot.filled.star,.gear-item.star{background:linear-gradient(145deg,#ffedf9,#fff9fc);border-color:#dca6e4;box-shadow:0 2px 0 #e4c0e9}
@@ -98,6 +95,11 @@
 .job-card button:disabled.secondary{background:#e2f0e2;border-color:#b9d4b7;color:#648b76;opacity:1}
 @media(max-height:650px){.gear-starter-footer .gear-claim{padding:4px 5px;min-height:38px}.gear-starter-footer .gear-claim img{height:27px;width:28px}}
 @media(max-height:650px) and (max-width:340px){
- .gear-hero-panel{min-height:130px}.gear-doll{min-height:128px}.gear-hero,.gear-doll-full .gear-hero{height:101px}
+ .gear-hero-panel{min-height:130px}.gear-doll{min-height:128px}
  .gear-slot{min-height:39px}.gear-slot img{height:26px}.gear-scroll{gap:5px}
 }
+
+/* V51: the fitting room keeps one common registration canvas at every viewport. */
+.gear-hero-panel{min-height:184px}.gear-doll{min-height:184px}.gear-doll::after{bottom:20px}
+@media(max-height:650px){.gear-hero-panel,.gear-doll{min-height:154px}}
+@media(max-height:590px){.gear-hero-panel,.gear-doll{min-height:145px}}

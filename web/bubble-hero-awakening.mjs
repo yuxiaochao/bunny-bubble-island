@@ -1,6 +1,6 @@
 /** A character's personal magical mastery is independent of equipment/class.
  * Rewards remain owned even when the active appearance/ability is switched off. */
-import {adventurerInfo} from './bubble-adventurer.mjs?v=50';
+import {adventurerInfo} from './bubble-adventurer.mjs?v=51';
 
 export const HERO_AWAKENING_LEVEL=10;
 export const HERO_AWAKENING_TARGET=3;

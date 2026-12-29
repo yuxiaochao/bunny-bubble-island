@@ -52,10 +52,10 @@ test('V46 targeted gear drops are one unique item per successful run with unlock
  assert.equal(new Set(p.equipment.owned).size,p.equipment.owned.length);assert.equal(equipItem(p,'star-focus').ok,false);
  assert.equal(captureCarry(g).equipment.slots.helmet,'guardian-helmet');assert.equal(normalizeVoyageEquipment(g.equipmentSnapshot).hunt,'frost');
 });
-test('V46 four playstyle tabs, all six ghosted empty slot illustrations and complete full-set portraits',()=>{
+test('V46 four playstyle tabs, all six ghosted empty slot illustrations and complete modular full-set wardrobe',()=>{
  const p={selected:{hero:'cat'}};const empty=renderEquipment(p,{selectedSet:'star'});assert.equal((empty.match(/data-equipment-set=/g)||[]).length,4);assert.equal((empty.match(/gear-slot-empty-art/g)||[]).length,6);assert.match(empty,/gear-star-helmet.webp/);assert.match(empty,/连续命中 → 蓄能星爆/);
  for(const set of ['star','guardian'])for(const hero of ['hero','bear','cat']){
-  const p={selected:{hero},equipment:kit(set,slots,set)};const markup=renderEquipment(p,{tab:'jobs'});assert.match(markup,new RegExp('job-'+set+'-'+hero));assert.match(renderEquipment(p),new RegExp('job-'+set+'-'+hero));assert.equal(homePortrait(p),'job-'+set+'-'+hero);assert.doesNotMatch(markup,/觉醒/);
+  const p={selected:{hero},equipment:kit(set,slots,set)};const markup=renderEquipment(p,{tab:'jobs'});assert.match(markup,new RegExp('job-'+set+'-'+hero));assert.match(renderEquipment(p),new RegExp('wear-'+set+'-helmet-'+hero));assert.match(renderEquipment(p),new RegExp('wear-base-'+hero));assert.equal(homePortrait(p),'job-'+set+'-'+hero);assert.doesNotMatch(markup,/觉醒/);
  }
  const fx=new Proxy({},{get:()=>()=>fx});for(const type of ['gear-star','gear-guardian'])assert.equal(drawEquipmentEffect(fx,{type,x:40,y:40,ttl:.4,max:.8}),true);
 });

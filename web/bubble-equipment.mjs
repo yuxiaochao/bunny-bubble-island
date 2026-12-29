@@ -164,7 +164,22 @@ export function drawEquipmentProjectile(tracer,g,b,low=false){
 }
 const img=(id,cls='')=>`<img src="./bubble-assets/${id}.webp" class="${cls}" alt="" draggable="false">`,heroLabel={hero:'兔兔',bear:'熊熊',cat:'喵喵'},heroId=p=>Object.hasOwn(heroLabel,p?.selected?.hero)?p.selected.hero:'hero',jobArt=(job,hero)=>isSet(job)?'job-'+job+'-'+hero:'v16-'+hero,slotBadge={helmet:'♛',armor:'◇',boots:'✦',cape:'⌁',wings:'⋈',focus:'✧'};
 const kitProgress=(n)=>`<span class="gear-progress" aria-hidden="true">${Array.from({length:6},(_,i)=>`<i class="${i<n?'filled':''}"></i>`).join('')}</span>`;
-function renderDoll(p,kit,e){const hero=heroId(p),look=equipmentAppearance(kit),fullJob=Object.keys(SETS).find(id=>kit.sets[id]===6);return `<div class="gear-doll gear-doll-${hero}${fullJob?' gear-doll-full':''}" style="--gear-tint:${look.color||'#dec2ed'}"><div class="gear-doll-glow"></div>${img(fullJob?jobArt(fullJob,hero):'v16-'+hero,'gear-hero')}${fullJob?'':look.layers.map(i=>img(i.key,'gear-layer gear-layer-'+i.slot)).join('')}<span class="gear-class-name">${heroLabel[hero]}${e.job?' · '+SETS[e.job].job:''}</span></div>`;}
+/** Front-facing wardrobe rig, independent of inventory thumbnails and career illustrations.
+ * All artwork shares a 400x480 registration canvas; mixed sets and partially dressed
+ * characters use exactly the same base and the same slot-specific attachments. */
+const WARDROBE_HEROES=['hero','bear','cat'];
+const WARDROBE_SLOTS=['cape','wings','armor','boots','helmet','focus'];
+const wardrobeKey=(item,hero)=>'wear-'+item.set+'-'+item.slot+(item.slot==='helmet'?'-'+hero:'');
+export const WARDROBE_ART=[...WARDROBE_HEROES.flatMap(h=>['wear-base-'+h,'wear-paw-'+h]),...Object.values(EQUIPMENT_ITEMS).flatMap(i=>i.slot==='helmet'?WARDROBE_HEROES.map(h=>wardrobeKey(i,h)):[wardrobeKey(i,'hero')])];
+export function wardrobeLayers(p){
+ const hero=heroId(p),kit=equipmentEffects(p),items=Object.fromEntries(WARDROBE_SLOTS.map(slot=>[slot,EQUIPMENT_ITEMS[kit.slots[slot]]]));
+ const part=slot=>items[slot]?{slot,key:wardrobeKey(items[slot],hero)}:null;
+ return [part('cape'),part('wings'),{slot:'base',key:'wear-base-'+hero},part('armor'),part('boots'),part('helmet'),part('focus'),items.focus?{slot:'paw',key:'wear-paw-'+hero}:null].filter(Boolean);
+}
+function renderDoll(p,kit,e){
+ const hero=heroId(p),look=equipmentAppearance(kit);
+ return `<div class="gear-doll gear-doll-${hero}" style="--gear-tint:${look.color||'#dec2ed'}"><div class="gear-doll-glow"></div><div class="gear-paper-doll" role="img" aria-label="${heroLabel[hero]}的当前穿戴效果">${wardrobeLayers(p).map(({slot,key})=>`<img src="./bubble-assets/${key}.webp" class="wear-part wear-part-${slot}" data-wear-slot="${slot}" alt="" draggable="false">`).join('')}</div><span class="gear-class-name">${heroLabel[hero]}${e.job?' · '+SETS[e.job].job:''}</span></div>`;
+}
 export function renderEquipment(profile,{tab='gear',selectedSet}={}){
  const e=read(profile),kit=equipmentEffects(profile),hero=heroId(profile),set=isSet(selectedSet)?selectedSet:e.hunt;
  const tabButtons=`<div class="gear-tabs"><button data-equipment-tab="gear" class="${tab==='gear'?'selected':''}">装备</button><button data-equipment-tab="jobs" class="${tab==='jobs'?'selected':''}">职业转职</button></div>`;
