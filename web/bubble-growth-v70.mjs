@@ -21,6 +21,7 @@ export const ADVENTURE_MILESTONES=Object.freeze([
  {level:10,name:'伙伴觉醒',art:'hero-awaken-hero',action:'hero-awakening',cue:'伙伴专属形态'},
  {level:12,name:'构筑手札',art:'fusion-bloom',action:'training-presets',cue:'保存3套训练方案'},
  {level:15,name:'航路情报',art:'home-v39-voyage',action:'expedition',cue:'提前看下一战分支'},
+ {level:18,name:'流派挑战',art:'fusion-prism',action:'build-challenge',cue:'携带真实装备，验证专精'},
  {level:20,name:'冒险大师',art:'garden-crown',action:'training-presets',cue:'大师称号与5套方案'}
 ]);
 export function renderAdventureBook(p,selected,{art}){

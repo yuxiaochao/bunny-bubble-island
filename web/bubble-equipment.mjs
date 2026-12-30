@@ -73,7 +73,7 @@ export function initEquipment(g,p,{carried=false}={}){
  const allowed=!g.duel&&!g.mastery&&(g.campaign||g.practice),build=equipmentEffects(allowed?p:{});
  g.equipmentBuild=build;g.equipmentProc={frostAt:0,thunderAt:0,chargeTarget:null,chargeCount:0,starCharge:0,guardianAt:0,busy:false};
  if(allowed&&!carried&&build.startGuard)g.player.guard=Math.max(1,g.player.guard||0);
- g.stats.equipmentFrost=0;g.stats.equipmentThunder=0;g.stats.equipmentStar=0;g.stats.equipmentGuardian=0;return build;
+ g.stats.equipmentFrost=0;g.stats.equipmentThunder=0;g.stats.equipmentStar=0;g.stats.equipmentGuardian=0;g.stats.careerControl=0;g.stats.careerShatter=0;g.stats.careerChain=0;g.stats.careerCharge=0;return build;
 }
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const live=(e,g)=>e.hp>0&&!e.shield&&!(e.phaseGateUntil>g.t)&&!(e.protectedUntil>g.t);
@@ -122,18 +122,19 @@ export function onEquipmentHit(g,e,b,{emit,magicHit}={}){
    const cp=kit.job==='frost'?kit.path:'balanced',control=cp==='control',shatter=cp==='shatter';
    g.equipmentProc.frostAt=g.t+(shatter?1.8:control?2.6:kit.frost.shatter&&match?1.65:kit.job==='frost'?2.15:2.8);
    const targets=chill(g,e,kit.frost.radius+(match?14:0)+(synergy?8:0)+(control?26:shatter?-14:0),kit.frost.slow+(synergy?.4:0)+(control?.9+(kit.frost.shatter?.4:0):0),control?(kit.frost.shatter?.9:.65):kit.job==='frost'?.34:0,emit);
-   if(shatter&&frozen){if(!targets.length)g.stats.equipmentFrost++;g.events?.push('gear-shatter');emit?.(g,'gear-shatter',e.x,e.y,'ice',.52);}
+   if(control&&targets.length>=2)g.stats.careerControl++;
+   if(shatter&&frozen){g.stats.careerShatter++;if(!targets.length)g.stats.equipmentFrost++;g.events?.push('gear-shatter');emit?.(g,'gear-shatter',e.x,e.y,'ice',.52);}
    if(cp==='balanced'&&kit.frost.shatter&&frozen&&magicHit)for(const target of targets.filter(t=>t.id!==e.id).slice(0,match?4:3)){magicHit(g,target,e.x,e.y);if(match&&live(target,g))magicHit(g,target,e.x,e.y);}
   }
   if(kit.thunder.chain&&kit.job==='thunder'&&kit.path==='charge'){
    const p=g.equipmentProc;
    if(p.chargeTarget!==e.id){p.chargeTarget=e.id;p.chargeCount=0;}
-   if(g.t>=p.thunderAt){p.chargeCount++;if(p.chargeCount>=4){p.chargeCount=0;p.thunderAt=g.t+1.8;g.stats.equipmentThunder++;g.events?.push('gear-charge');emit?.(g,'gear-charge',e.x,e.y,'gold',.58);} }
+   if(g.t>=p.thunderAt){p.chargeCount++;if(p.chargeCount>=4){p.chargeCount=0;p.thunderAt=g.t+1.8;g.stats.equipmentThunder++;g.stats.careerCharge++;g.events?.push('gear-charge');emit?.(g,'gear-charge',e.x,e.y,'gold',.58);} }
   }else if(kit.thunder.chain&&g.t>=g.equipmentProc.thunderAt){
    const match=kit.thunder.match&&g.weapon==='crystal',synergy=g.cards?.includes('bounce')||g.cards?.includes('rainbow');
    const wide=kit.job==='thunder'&&kit.path==='chain';
    g.equipmentProc.thunderAt=g.t+kit.thunder.cooldown-(kit.job==='thunder'?.55:0)+(wide?.6:0);
-   chain(g,e,kit.thunder.radius+(match?16:0)+(wide?16:0),(kit.thunder.storm?3:1)+(match||synergy?1:0)+(wide?1:0),[e.id],emit,magicHit);
+   const connected=chain(g,e,kit.thunder.radius+(match?16:0)+(wide?16:0),(kit.thunder.storm?3:1)+(match||synergy?1:0)+(wide?1:0),[e.id],emit,magicHit);if(wide&&connected.length>=2)g.stats.careerChain++;
   }
  });
 }
@@ -141,7 +142,7 @@ export function onEquipmentDash(g,{emit,magicHit}={}){
  const kit=effects(g);if(!kit)return;g.player.dashCD*=kit.dashMultiplier;
  proc(g,()=>{if(kit.star?.charge&&(kit.star.dash||kit.job==='star')){g.equipmentProc.starCharge=Math.min(starTarget(g)-1,g.equipmentProc.starCharge+kit.star.dashCharge);emit?.(g,'gear-star-charge',g.player.x,g.player.y,'rainbow',.35);}
   if(kit.guardian?.ward&&!g.player.guard&&g.t>=g.equipmentProc.guardianAt){g.player.guard=1;g.equipmentProc.guardianAt=g.t+kit.guardian.cooldown-(kit.guardian.shock&&kit.guardian.match&&g.weapon==='giant'?1.5:0)-(kit.job==='guardian'?2:0);g.events?.push('guard-gain');emit?.(g,'guard-gain',g.player.x,g.player.y,'green',.55);}
-  if(kit.frost.dash||kit.job==='frost'){const wide=kit.job==='frost'&&kit.path==='control';chill(g,g.player,kit.frost.dashRadius+(wide?20:0),kit.frost.slow+(wide?.9:0),wide?(kit.frost.dash?.9:.65):kit.frost.dash?.65:.38,emit);}
+  if(kit.frost.dash||kit.job==='frost'){const wide=kit.job==='frost'&&kit.path==='control';const targets=chill(g,g.player,kit.frost.dashRadius+(wide?20:0),kit.frost.slow+(wide?.9:0),wide?(kit.frost.dash?.9:.65):kit.frost.dash?.65:.38,emit);if(wide&&targets.length>=2)g.stats.careerControl++;}
   if(kit.thunder.dash||kit.job==='thunder'){g.player.inv=Math.max(g.player.inv||0,.42);if(!(kit.job==='thunder'&&kit.path==='charge'))chain(g,g.player,kit.thunder.dashRadius,kit.thunder.storm?3:2,[],emit,magicHit);}
  });
 }

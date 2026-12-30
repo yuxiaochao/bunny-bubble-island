@@ -1,4 +1,4 @@
-import {renderContractPanel} from './bubble-contract-ui.mjs?v=542';
+import {renderContractPanel,renderBuildChallenge} from './bubble-contract-ui.mjs?v=542';
 import {contractAllowed,contractCount,CONTRACT_IDS} from './bubble-contracts.mjs?v=542';
 /** V42 trial hall: keep the real progression and entry points, replace the
  * nine repetitive panels with one illustrated challenge and three waypoints. */
@@ -50,5 +50,5 @@ function duelButton(profile,stage){
 }
 export function renderTrialHall(profile,{island=1,stageId=null,tabs}={}){
  const zone=islandFor(island),stage=STAGE(selectTrialStage(profile,zone.id,stageId));
- return `<section class="shop-panel trial-panel trial-hall-v42 trial-theme-${zone.id}"><header class="shop-head trial-hall-head"><button class="shop-back" data-action="map" aria-label="返回关卡">${art('ui-v41-back')}</button><h2>挑战大厅</h2><div class="wallet trial-hall-total" aria-label="星光试炼总进度 ${totalTiers(profile)}/${CHAPTERS.length*3}">${art('garden-crown')}<b>${totalTiers(profile)}/${CHAPTERS.length*3}</b></div></header>${tabs??fallbackTabs()}${trialIslandNav(zone)}<div class="trial-hall-body" tabindex="0" aria-label="星光试炼与首领擂台"><article class="trial-hall-feature" aria-label="当前挑战 ${stage.name}">${stagePoster(profile,stage)}${stageWaypoints(profile,zone,stage)}</article>${tierSelector(profile,stage)}${duelButton(profile,stage)}${renderContractPanel(profile,stage)}</div></section>`;
+ return `<section class="shop-panel trial-panel trial-hall-v42 trial-theme-${zone.id}"><header class="shop-head trial-hall-head"><button class="shop-back" data-action="map" aria-label="返回关卡">${art('ui-v41-back')}</button><h2>挑战大厅</h2><div class="wallet trial-hall-total" aria-label="星光试炼总进度 ${totalTiers(profile)}/${CHAPTERS.length*3}">${art('garden-crown')}<b>${totalTiers(profile)}/${CHAPTERS.length*3}</b></div></header>${tabs??fallbackTabs()}${trialIslandNav(zone)}<div class="trial-hall-body" tabindex="0" aria-label="星光试炼与首领擂台"><article class="trial-hall-feature" aria-label="当前挑战 ${stage.name}">${stagePoster(profile,stage)}${stageWaypoints(profile,zone,stage)}</article>${tierSelector(profile,stage)}${duelButton(profile,stage)}${renderBuildChallenge(profile,stage)}${renderContractPanel(profile,stage)}</div></section>`;
 }

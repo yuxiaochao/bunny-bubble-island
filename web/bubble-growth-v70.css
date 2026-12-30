@@ -25,3 +25,4 @@
 .preset-mini{height:76px}.preset-copy{align-items:center;text-align:center}.preset-skill-icons{justify-content:center}
 .preset-actions{display:flex;justify-content:center;gap:3px;flex-wrap:wrap;width:100%}.preset-actions button{flex:1;min-width:0;font-size:11px}.preset-actions .preset-remove{flex:0 0 24px;min-height:28px}
 @media(max-height:650px){.preset-card{padding:5px}.preset-card.empty{min-height:105px;grid-template-rows:42px auto auto}.preset-mini{height:57px}.preset-empty-art>img{width:41px;height:41px}}
+.adventure-book-route .adventure-node:last-child{grid-column:1/-1;min-height:45px;flex-direction:row;gap:7px}.adventure-book-route .adventure-node:last-child img{width:34px;height:34px}

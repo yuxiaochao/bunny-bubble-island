@@ -21,6 +21,7 @@ export const ADVENTURER_FEATURES=Object.freeze({
  'hero-awakening':{level:10,name:'伙伴觉醒',art:'hero-awaken-hero'},
  'training-presets':{level:12,name:'构筑手札',art:'fusion-bloom'},
  'route-scout':{level:15,name:'航路情报',art:'home-v39-voyage'},
+ 'build-challenge':{level:18,name:'流派挑战',art:'fusion-prism'},
  'master-journal':{level:20,name:'冒险大师手札',art:'garden-crown'}
 });
 const aliases={weapon:'weapons',partner:'shop',hero:'shop',wand:'shop',voyage:'expedition',mastery:'trials',duel:'trials',rank:'leaderboard',start:'map',commission:'commissions'};
