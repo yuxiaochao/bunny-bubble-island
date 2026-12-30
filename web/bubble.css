@@ -754,3 +754,17 @@ button,[role=button],a{-webkit-tap-highlight-color:transparent}button:focus-visi
 .home-partner .home-fitted{height:calc(100% - 23px);max-width:100%;width:auto;filter:drop-shadow(0 6px 4px #88705042)}
 .result-panel .fitted-portrait.result-art{width:76px;height:94px;margin:0 auto;display:block}
 @media(max-height:500px){.result-panel .fitted-portrait.result-art{width:40px;height:49px}}
+
+/* V68.2: route map content occupies separate grid rows. The original
+   percentage-positioned event row could cover the destination when an
+   encounter action panel compacted the map. The roads remain decorative. */
+.voyage-cart{display:grid;grid-template-rows:auto minmax(min-content,1fr) auto;justify-items:center;gap:5px;padding:5px;box-sizing:border-box}
+.voyage-cart .voyage-start{position:relative;inset:auto;transform:none;align-self:start}
+.voyage-cart .voyage-nodes{position:relative;inset:auto;align-self:center;width:100%;min-width:0}
+.voyage-cart.has-encounter .voyage-nodes{top:auto}
+.voyage-cart .voyage-end{position:relative;inset:auto;transform:none;align-self:end;max-width:100%;box-sizing:border-box}
+.voyage-cart.has-encounter{min-height:214px;max-height:none;flex-basis:214px}
+.voyage-cart.has-encounter .voyage-start{width:32px;height:32px}
+.voyage-cart.has-encounter .voyage-start img{width:27px;height:27px}
+.voyage-cart.has-encounter .voyage-end>img{width:31px;height:31px}
+@media(max-height:620px){.voyage-cart.has-encounter{min-height:184px;flex-basis:184px}.voyage-cart .voyage-start{width:32px;height:32px}.voyage-cart .voyage-start img{width:26px;height:26px}.voyage-cart .voyage-end>img{width:31px;height:31px}.voyage-cart{gap:3px;padding:4px}}

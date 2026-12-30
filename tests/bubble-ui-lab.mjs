@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import fs from 'node:fs';
+const require=createRequire(import.meta.url);
+test('local UI lab enumerates every production setView screen and remains excluded from production build',()=>{
+ const {F}=require('../tools/qa/ui-lab.cjs');
+ const source=fs.readFileSync(new URL('../web/bubble.mjs',import.meta.url),'utf8');
+ const section=source.slice(source.indexOf('function setView(v)'),source.indexOf('async function start('));
+ const screens=[...section.matchAll(/(?:else )?if\(v==='([^']+)'\)/g)].map(x=>x[1]);
+ const views=new Set(F.map(x=>x.view));
+ assert.ok(screens.length>=20);for(const screen of screens)assert.ok(views.has(screen),screen+' has a UI lab fixture');
+ assert.ok(views.has('play'));assert.equal(new Set(F.map(x=>x.name)).size,F.length);
+ assert.ok(F.some(x=>x.name==='choice-reported'&&x.choices.includes('split')));
+ assert.ok(F.some(x=>x.name==='gear-mixed'));
+ assert.ok(F.some(x=>x.name==='cloud-conflict'));
+ assert.ok(F.some(x=>x.name==='expedition-encounter'&&x.encounter));
+ assert.ok(F.some(x=>x.name==='rank-long'));
+ assert.ok(F.some(x=>x.name==='loading-retry'));
+ assert.ok(F.some(x=>x.name==='fusion-evolution'));
+ assert.ok(F.some(x=>x.name==='result-loss'));
+ const dist=fs.readFileSync(new URL('../dist/bubble.mjs',import.meta.url),'utf8');
+ assert.ok(!dist.includes('__uiLab'));assert.ok(!fs.existsSync(new URL('../dist/tools/qa/ui-lab.cjs',import.meta.url)));
+});

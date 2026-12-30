@@ -81,3 +81,7 @@
 .adventure-level{margin-bottom:5px}.adv-badge{background:linear-gradient(#a891ed,#8060c8);border:1px solid #fff;border-radius:12px;color:#fff;box-shadow:0 2px 2px #8262a340;padding:4px 8px;white-space:nowrap;font-size:13px}.adv-progress,.adventure-reward>div{flex:1;min-width:0}
 .adv-meter{height:8px;background:#ded1ec;border-radius:12px;overflow:hidden}.adv-meter i{display:block;height:100%;border-radius:12px;background:linear-gradient(90deg,#9c80e8,#f5cb83);transition:width .55s ease}
 .adv-progress small,.adventure-reward small{font-size:10px;display:block;margin-top:2px}.adventure-reward{margin:8px 0;text-align:left}.adv-level-up{box-shadow:0 0 0 2px #eacb74,0 4px 12px #edca7a66;animation:rank-in .4s ease-out}
+
+/* Fixed portrait viewport: a tall avatar must not set the grid row size. */
+.rank-avatar{position:relative;display:block;min-width:0;box-sizing:border-box}
+.rank-avatar>img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);box-sizing:border-box;padding:0;object-fit:contain;object-position:center}

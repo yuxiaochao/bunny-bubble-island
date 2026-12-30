@@ -31,3 +31,8 @@
 @media(prefers-reduced-motion:reduce){.enemy-intro,.enemy-intro *{animation:none!important;transition:none!important;}.overlay.enemy-intro-overlay{backdrop-filter:none;}}
 @media(max-width:350px){.enemy-intro{grid-template-columns:minmax(76px,37%) minmax(0,1fr);padding:11px 8px 5px;gap:3px 5px;}.enemy-intro h2{font-size:19px;}.enemy-intro p{font-size:12px;}.enemy-intro-tip{font-size:11px;padding:4px 5px;}}
 @media(max-height:620px){.enemy-intro{padding:10px 10px 5px;gap:3px 6px;border-radius:20px;}.enemy-intro-art{height:min(26vh,114px);}.enemy-intro--boss .enemy-intro-art{height:min(28vh,126px);}.enemy-intro-skip{min-height:36px;}}
+
+/* Keep enemy art within its explicitly allocated column, including unusually
+   tall or wide natural image aspect ratios. Reserve room for the reveal. */
+.enemy-intro-art{display:block;box-sizing:border-box;min-width:0;overflow:hidden}
+.enemy-intro-art>img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);max-height:none;max-width:none;box-sizing:border-box;object-fit:contain}

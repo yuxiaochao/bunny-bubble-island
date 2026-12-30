@@ -8,3 +8,5 @@ amplify.local.json
 
 __pycache__/
 *.pyc
+
+ui-lab-report/
