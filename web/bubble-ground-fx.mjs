@@ -1,6 +1,9 @@
 /** Render-only ground effects. The model's hazard radii and timing stay authoritative. */
 const TAU=Math.PI*2,clamp01=n=>Math.max(0,Math.min(1,n));
 export const GROUND_TEXTURES=['ice-track-a','ice-track-b','ice-track-c','ice-track-aurora','danger-amber','danger-violet','danger-frost'];
+export const HAZARD_MATERIALS=['danger-v68-amber','danger-v68-spore','danger-v68-frost','danger-v68-coral'];
+export function hazardMaterialAssets(stage,practice=false){const chapter=practice?1:Number(String(stage).split('-')[0]);return [HAZARD_MATERIALS[0],...({2:[HAZARD_MATERIALS[1]],3:[HAZARD_MATERIALS[2]],4:[HAZARD_MATERIALS[3]]}[chapter]||[])];}
+export async function warmHazardArt(textures,pool,asset,ids){return Promise.allSettled(ids.map(async key=>{if(!textures.exists(key)){const image=await pool.request(asset(key),-1);if(!textures.exists(key))textures.addImage(key,image);}}));}
 const stable=(a,b)=>Math.abs(Math.sin(a*12.9898+b*78.233)*43758.5453)%1;
 export function iceStamp(z,glacier=false){
  const n=stable(z.x,z.y),variant=['ice-track-a','ice-track-b','ice-track-c'][Math.floor(n*3)];
@@ -12,7 +15,7 @@ const PALETTES={
 };
 export function dangerStyle(h){
  const [key,edge,highlight]=PALETTES[h.kind]||PALETTES.splash,lead=h.kind==='hop'&&Math.abs(h.warn-.39)<.03?.72:0,progress=clamp01((h.age+lead)/Math.max(.01,h.warn+lead)),fade=h.used?clamp01((h.life-h.age)/Math.max(.01,h.life-h.warn)):1;
- return {key,edge,highlight,progress,fade,diameter:h.r*2,alpha:h.used?.44*fade:.52+.24*progress};
+ const material=h.kind==='freeze'?'frost':h.kind==='spore'?'spore':h.kind==='coral'?'coral':'amber';return {key,material:'danger-v68-'+material,edge,highlight,progress,fade,diameter:h.r*2,alpha:h.used?.44*fade:.52+.24*progress,materialAlpha:h.used?.88*fade:.56+.39*progress};
 }
 function arc(g,x,y,r,a,b){g.beginPath();g.arc(x,y,r,a,b,false);g.strokePath();}
 export function drawDangerOverlay(g,h,style=dangerStyle(h),low=false){
@@ -26,10 +29,10 @@ export function drawDangerOverlay(g,h,style=dangerStyle(h),low=false){
  }
  // Exact danger boundary stays continuous, with a subtle contrasting keyline.
  // Open sectors inside it provide the charge motion instead of a thick dark ring.
- g.lineStyle(2.2,0x53405b,.48).strokeCircle(x,y,r-.8);
- g.lineStyle(1.4,edge,.9).strokeCircle(x,y,r-1.0);
+ g.lineStyle(1.8,0x53405b,.42).strokeCircle(x,y,r-.8);
+ g.lineStyle(1.3,edge,.93).strokeCircle(x,y,r-1.0);
  const inset=Math.max(2,r-4),count=low?3:6;
- if(progress>.01){g.lineStyle(2.6,highlight,.97);arc(g,x,y,inset,-Math.PI/2,-Math.PI/2+TAU*Math.min(.999,progress));}
+ if(progress>.01){g.lineStyle(2.3,highlight,.98);arc(g,x,y,inset,-Math.PI/2,-Math.PI/2+TAU*Math.min(.999,progress));}
  // Frost shards, tide fins and amber warning chevrons are shape-coded, not just recolors.
  for(let i=0;i<count;i++){
   const a=i*TAU/count,co=Math.cos(a),si=Math.sin(a),outer=r-3,inner=Math.max(0,r-(h.kind==='freeze'?10:8)),k=low?2.2:3;
@@ -46,9 +49,9 @@ export function drawDangerOverlay(g,h,style=dangerStyle(h),low=false){
 export function drawChargeLane(g,x,y,tx,ty,width,progress,frost=false){
  const a=Math.atan2(ty-y,tx-x),len=Math.hypot(tx-x,ty-y);if(len<1)return;
  const co=Math.cos(a),si=Math.sin(a),edge=frost?0x8657a3:0xc76a48,shine=frost?0xffd7ed:0xffe3a8,p=clamp01(progress),w=width/2;
- g.fillStyle(edge,.17+.12*p).fillPoints([{x:x-si*w,y:y+co*w},{x:tx-si*w,y:ty+co*w},{x:tx+si*w,y:ty-co*w},{x:x+si*w,y:y-co*w}],true);
- g.lineStyle(1.8,edge,.86).lineBetween(x-si*w,y+co*w,tx-si*w,ty+co*w);g.lineStyle(1.8,edge,.86).lineBetween(x+si*w,y-co*w,tx+si*w,ty-co*w);
- const n=Math.max(2,Math.floor(len/25));for(let i=1;i<=n;i++){const q=len*i/(n+1),cx=x+co*q,cy=y+si*q,s=5.5;g.lineStyle(2.5,shine,i/n<=p?.98:.45).lineBetween(cx-co*s-si*s,cy-si*s+co*s,cx,cy).lineBetween(cx,cy,cx-co*s+si*s,cy-si*s-co*s);}
+ g.fillStyle(edge,.08+.12*p).fillPoints([{x:x-si*w,y:y+co*w},{x:tx-si*w,y:ty+co*w},{x:tx+si*w,y:ty-co*w},{x:x+si*w,y:y-co*w}],true);
+ g.lineStyle(1.5,edge,.86).lineBetween(x-si*w,y+co*w,tx-si*w,ty+co*w);g.lineStyle(1.5,edge,.86).lineBetween(x+si*w,y-co*w,tx+si*w,ty-co*w);
+ g.lineStyle(3,shine,.45+.45*p).lineBetween(x,y,x+co*len*p,y+si*len*p);const n=Math.max(2,Math.floor(len/25));for(let i=1;i<=n;i++){const q=len*i/(n+1),cx=x+co*q,cy=y+si*q,s=5.5;g.lineStyle(2.5,shine,i/n<=p?.98:.45).lineBetween(cx-co*s-si*s,cy-si*s+co*s,cx,cy).lineBetween(cx,cy,cx-co*s+si*s,cy-si*s-co*s);}
 }
 export function drawIceBurst(g,x,y,r,alpha,low=false,kind='ice'){
  const n=low?5:9,ice=kind==='ice'||kind==='crystal',base=ice?0x55b9e4:0xe8948e,hi=ice?0xf1ffff:0xffddba;

@@ -3,6 +3,19 @@
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const TAU=Math.PI*2;
 const PALETTES={star:[0xffca58,0xfff3bf],crystal:[0x66c8e8,0xe8fbff],giant:[0xf6ab68,0xffe6aa],ice:[0x67c7ed,0xe4faff],rainbow:[0xd5a1ed,0xffd8e8],pink:[0xec91bd,0xffe9d9],normal:[0x88cfeb,0xeaffff]};
+export const WEAPON_CONTACT=Object.freeze({
+ star:{hold:.027,squash:.13,recoil:4,flash:0xffe6b0},
+ crystal:{hold:.042,squash:.19,recoil:6,flash:0xe4fbff},
+ giant:{hold:.067,squash:.30,recoil:9,flash:0xffdfab},
+ ice:{hold:.041,squash:.17,recoil:4,flash:0xcdf7ff},
+ rainbow:{hold:.029,squash:.14,recoil:5,flash:0xffd9f1}
+});
+export function contactPose(e,t,reduced=false){
+ const spec=WEAPON_CONTACT[e.impactWeapon]||{hold:0,squash:.17,recoil:5,flash:0xffe4bf},age=Math.max(0,t-(Number.isFinite(e.impactAt)?e.impactAt:t-.15+(e.impact||0))),hold=reduced?0:spec.hold;
+ const strength=clamp(1-Math.max(0,age-hold)/Math.max(.001,.15-hold),0,1);
+ if(!(e.impact>0))return {...spec,hold,strength:0};
+ return {...spec,hold,strength:strength*(reduced?.6:1)};
+}
 export function impactPose(e,reduced=false){
  const life=clamp(e.ttl/Math.max(.001,e.max),0,1),age=1-life;
  const amount=Number(e.damage)||0,heavy=amount>=2,blocked=e.blocked===true;
@@ -25,9 +38,9 @@ export function drawImpact(fx,e,reduced=false){
  for(let i=0;i<count;i++){
   const q=a+(blocked?Math.PI:0)+(i-(count-1)/2)*.61;
   const x=e.x+Math.cos(q)*r,y=e.y+Math.sin(q)*r;
-  diamond(fx,x,y,q,1+life*(heavy?2.8:1.7),(heavy?6:4)*life+1,i%2?color:light,alpha);
+  const tint=e.kind==='rainbow'?[0xffc5d9,0xffde83,0x9de4ac,0x9cdcf5,0xd3a5ff][i%5]:i%2?color:light;diamond(fx,x,y,q,1+life*(heavy?2.8:1.7),(e.kind==='crystal'?9:heavy?6:4)*life+1,tint,alpha);
  }
- if(heavy&&!blocked)fx.lineStyle(1.6,color,alpha*.45).strokeCircle(e.x,e.y,7+age*14);
+ if(heavy&&!blocked){if(e.kind==='giant'){fx.lineStyle(2.6,color,alpha*.66).strokeEllipse(e.x,e.y+2,14+age*38,10+age*26);fx.lineStyle(1.2,light,alpha*.8).strokeEllipse(e.x,e.y+2,11+age*32,7+age*21);}else if(e.kind==='ice'){for(let i=0;i<(reduced?3:5);i++){const q=i*TAU/(reduced?3:5);diamond(fx,e.x+Math.cos(q)*r*.68,e.y+Math.sin(q)*r*.68,q,2,3+life*5,light,alpha*.7);}}else fx.lineStyle(1.6,color,alpha*.45).strokeCircle(e.x,e.y,7+age*14);}
  return true;
 }
 export function drawCast(fx,e,reduced=false){

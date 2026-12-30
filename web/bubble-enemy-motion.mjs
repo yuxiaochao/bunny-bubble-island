@@ -1,3 +1,4 @@
+import {contactPose} from './bubble-v61-combat-fx.mjs?v=542';
 import {authoredEnemyPose,enemyAuthoredFrame} from './bubble-v62-enemy-sprites.mjs?v=542';
 /** Render-only, state-driven enemy animation. No gameplay coordinates or hitboxes are modified.
  * Model states are authoritative: phase form switches only when bossPhase advances; guard
@@ -107,7 +108,7 @@ export function enemyMotionPose(e,g,record={},reduced=false){
    sx=1.17;sy=.89;angle=Math.sign(dirX)*.15;trail=1;key=eliteMotion[e.kind]||(e.kind==='ice-skater'?motionArt['ice-skater'][1]:key);
   }else{const pulse=Math.sin(clamp(age/.52,0,1)*Math.PI);sx=1+.11*pulse;sy=1+.16*pulse;lift=3*pulse;angle=wave*.035;trail=.25*pulse;if(e.kind==='spitter'||e.kind==='sporeling'||e.kind==='ice-wisp'){const f=clamp(age/.5,0,1);sx=1+.18*Math.sin(f*Math.PI);sy=1-.13*Math.sin(f*Math.PI);lift=5*pulse;trail=.1*pulse;}}
  }else if(state==='recover'){const f=1-clamp(age/.35,0,1);sx=1+.14*f;sy=1-.13*f;lift=-e.r*.06*f;}
- else if(state==='hit'){const hit=clamp(Math.max(finite(e.impact)/.15,finite(e.flash)/.18),0,1);sx=1+.17*hit;sy=1-.16*hit;angle=dirX*.10*hit;flash=true;}
+ else if(state==='hit'){const contact=contactPose(e,t,reduced),hit=contact.strength;sx=1+contact.squash*hit;sy=1-contact.squash*.9*hit;angle=dirX*.10*hit;flash=true;}
  else if(state==='guard'){sx=1.04;sy=1.035;lift=0;}
  else if(state==='transform'){
   transform=clamp((e.phaseGateUntil-t)/1.45,0,1);
@@ -121,12 +122,12 @@ export function enemyMotionPose(e,g,record={},reduced=false){
   else{angle*=.4;lift*=.4;sx=1+(sx-1)*.6;sy=1+(sy-1)*.6;}trail*=.5;
  }
  const authored=authoredEnemyPose(e,g,record,state,reduced);
- const hit=clamp(finite(e.impact)/.15,0,1)*(state==='hit'?1:state==='transform'||state==='frozen'?0:.24),d=Math.hypot(finite(e.impactX),finite(e.impactY))||1;
+ const contact=contactPose(e,t,reduced),hit=contact.strength*(state==='hit'?1:state==='transform'||state==='frozen'?0:.24),d=Math.hypot(finite(e.impactX),finite(e.impactY))||1;
  const faceFlip=(type==='ice'&&(e.kind==='ice-skater'||e.kind==='ice-elite'))?dirX>.09:(!boss&&['peach','hopper','mush-elite','elite'].includes(e.kind)?facing:false);
  const phaseScale=boss&&phase>1?1+(phase-1)*.055:1;
  const color=type==='coral'?0x9bf1dd:type==='ice'?0xb4edff:type==='mush'?0xffd788:0xffd58e;
  return {key,authored,state,type,sx:clamp(sx,.72,1.35),sy:clamp(sy,.72,1.35),lift,angle,flip:faceFlip,flash,trail,transform,color,phase,
-  x:e.x+hit*finite(e.impactX)/d*5,y:e.y-lift-finite(e.air)+hit*finite(e.impactY)/d*5,size:e.r*2.45*phaseScale};
+  x:e.x+hit*finite(e.impactX)/d*contact.recoil,y:e.y-lift-finite(e.air)+hit*finite(e.impactY)/d*contact.recoil,size:e.r*2.45*phaseScale};
 }
 const memories=new WeakMap();
 function memory(scene,g){
@@ -163,13 +164,13 @@ export function drawEnemyMotion(scene,g,e,shadow,{reduced=false}={}){
  const img=scene.imageFor('enemy',e.id,key,frame||undefined);
  // Real pose drawings replace exaggerated whole-sprite distortions. Preserve
  // model position, body depth, hit impulse and stage-specific phase art.
- if(frame){pose.sx=1+(pose.sx-1)*.16;pose.sy=1+(pose.sy-1)*.16;pose.angle*=.20;pose.size*=authored.scale;}
+ if(frame){const weight=pose.state==='hit'?.72:.16;pose.sx=1+(pose.sx-1)*weight;pose.sy=1+(pose.sy-1)*weight;pose.angle*=pose.state==='hit'?.65:.20;pose.size*=authored.scale;}
  // Reset each frame because the pool reuses scaled, tinted sprites.
  scene.sized(img,pose.size,pose.size);
  img.setDisplaySize(img.displayWidth*pose.sx,img.displayHeight*pose.sy)
   .setPosition(pose.x,pose.y).setDepth(e.kind==='boss'?9:Math.min(9,Math.round(e.y/82)))
   .setRotation(pose.angle).setFlipX(pose.flip).setAlpha(1);
- if(e.frozen>0)img.setTint(0xa3e6ff);else if(e.impact>.105||e.flash>.135)img.setTint(0xffe4bf);else if(e.slow>0)img.setTint(0xc3eefd);else img.clearTint();
+ if(e.frozen>0)img.setTint(0xa3e6ff);else if(e.impact>.105||e.flash>.135)img.setTint(contactPose(e,g.t,reduced).flash);else if(e.slow>0)img.setTint(0xc3eefd);else img.clearTint();
  if(shadow){
   const airborne=(finite(e.air)+Math.max(0,pose.lift))/Math.max(1,e.r*2);
   // Keep ice/coral silhouettes distinct on their very light painted floors.

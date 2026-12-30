@@ -22,7 +22,8 @@ export function spineBearPose(g,{terrain=null,outcome=false,reduced=false}={}){
  else if(terrain?.type==='ice'){action='ice';f=t%1}
  else if(terrain?.type==='heal'||terrain?.type==='tide'){action='happy';f=clamp(terrain.progress||0,0,.999)}
  else if(p.moving||p.dash>0){action=p.cast>0?'run-cast':'run';f=((p.motion||0)*1.8)%1}
- else if(p.cast>0){action='cast';f=clamp(1-p.cast/(g.weapon==='giant'?.32:.18),.10,.94)}
+ else if(p.cast>0){action='cast';f=clamp(.45+.55*(1-p.cast/(g.weapon==='giant'?.32:.18)),.45,.98)}
+ else if(g.weapon==='giant'&&p.charge>0){action='cast';f=.04+.20*clamp(p.charge,0,1)}
  if(reduced&&action==='idle')f=0;
  return {action,f};
 }
@@ -80,6 +81,7 @@ export function drawSpineBear(scene,g,opts={}){
   setKit(r,kit);
   if(r.action!==pose.action){r.track=root.animationState.setAnimation(0,pose.action,false);r.track.mixDuration=0;r.action=pose.action}
   r.track.trackTime=pose.f*r.track.animation.duration;root.animationState.apply(s);
+  const arm=s.findIkConstraint('R-arm-ik');if(arm)arm.bendDirection=pose.action==='cast'||pose.action==='run-cast'?1:-1;
   s.color.set(1,p.hurt>0?.77:1,p.hurt>0?.80:1,1);
   s.updateWorldTransform(globalThis.spine.Physics.update);
   const size=RIGS[g.hero].size,sx=size*clamp((base.displayWidth||73)/73,.72,1.36)*(p.face<0?-1:1),sy=size*clamp((base.displayHeight||75.3)/75.3,.72,1.36),rot=base.rotation||0;

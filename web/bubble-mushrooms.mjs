@@ -23,7 +23,7 @@ export function updateProps(g,dt,emit){
   if(o.used||g.t>=o.expires)continue;
   const d=dist(o,p);
   if(o.kind==='pad'&&d<o.r+10&&p.moving&&p.dash<=0&&g.t>=o.readyAt){o.readyAt=g.t+9;p.dash=.25;p.dashX=p.dx;p.dashY=p.dy;p.inv=Math.max(p.inv,.36);g.stats.pads++;emit(g,'terrain-pad',o.x,o.y,'gold',.55);g.events.push('pad-used');}
-  else if(o.kind==='fountain'){if(d<o.r+7&&p.hp<p.maxHP){o.progress+=dt;if(o.progress>=.55){o.progress=1;o.used=true;p.hp=Math.min(p.maxHP,p.hp+1);g.stats.fountains++;g.stats.heals++;g.events.push('fountain-used');emit(g,'terrain-fountain',o.x,o.y,'ice',.8);}}else o.progress=Math.max(0,o.progress-dt*1.8);}
+  else if(o.kind==='fountain'){if(d<o.r+7&&p.hp<p.maxHP){o.progress+=dt;if(o.progress>=.55){o.progress=1;o.used=true;p.hp=Math.min(p.maxHP,p.hp+1);g.stats.fountains++;g.stats.heals++;g.events.push('fountain-used');emit(g,'terrain-fountain',o.x,o.y,'ice',.8,{healed:true});}}else o.progress=Math.max(0,o.progress-dt*1.8);}
   else if(o.kind==='chest'&&d<o.r+9){o.used=true;g.stats.treasures++;g.treasurePending++;g.events.push('chest-used');emit(g,'terrain-chest',o.x,o.y,'gold',.8);}
  }
  g.props=g.props.filter(o=>o.kind!=='chest'||!o.used&&g.t<o.expires);
