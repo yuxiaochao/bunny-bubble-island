@@ -22,10 +22,10 @@ test('home, workshop, happy and hurt use the same compact paw and boot fit, new 
  for(const hero of Object.keys(FITTED_DATA))for(const boots of [undefined,'frost','thunder','star','guardian']){
   const k={armor:'frost-armor',...(boots?{boots:boots+'-boots'}:{})};
   for(const action of ['idle','happy','hurt']){
-   const html=fittedPortrait(hero,k,action);assert.equal((html.match(/scaleY\(/g)||[]).length,0);assert.ok(html.includes('-v542.webp'));
-   assert.ok(fittedPortraitUrls(hero,k,[action]).some(x=>x.endsWith('common-v542.webp')));
+   const html=fittedPortrait(hero,k,action);assert.equal((html.match(/scaleY\(/g)||[]).length,0);assert.ok(html.includes('-v542.webp')||hero==='bear'&&html.includes('spine-bear-v55/portrait-'));
+   assert.ok(fittedPortraitUrls(hero,k,[action]).some(x=>x.endsWith('common-v542.webp')||hero==='bear'&&x.includes('spine-bear-v55/portrait-')));
   }
-  assert.match(fittedWardrobe(hero,k),/-v542\.webp/);
+  assert.match(fittedWardrobe(hero,k),/-v542\.webp|spine-bear-v55\/portrait-/);
  }
  for(const key of ['fitted-motion-0','fitted-cat-motion-0','fitted-rabbit-motion-0'])assert.ok(asset(key).endsWith('-v542.webp'));
 });

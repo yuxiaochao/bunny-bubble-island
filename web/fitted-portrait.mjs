@@ -1,3 +1,4 @@
+import {spinePortraitLayers} from './bubble-spine-portrait.mjs?v=550';
 import {fittedSupported,fittedPlan} from './fitted-bear.mjs?v=542';
 import {PORTRAITS} from './fitted-portraits.mjs?v=542';
 import {PORTRAITS as RABBIT} from './fitted-portraits-rabbit.mjs?v=542';
@@ -5,6 +6,7 @@ import {PORTRAITS as CAT} from './fitted-portraits-cat.mjs?v=542';
 const dataByHero={bear:PORTRAITS,hero:RABBIT,cat:CAT},names={hero:'兔兔',bear:'熊熊',cat:'喵喵'};
 const ORDER=['wings','cape','tail','leg-l','leg-r','body','arm-l','head','helmet','focus','arm-r'];
 function layers(hero,kit,action){
+ const live=spinePortraitLayers(hero,kit,action);if(live.length)return live;
  const portraits=dataByHero[hero];if(!fittedSupported(hero,kit)||!portraits?.[action])return [];
  const data=portraits[action],plan=fittedPlan(kit,action,action==='idle'?0:4,hero);
  return ORDER.filter(k=>plan[k]&&data[plan[k]]).map(k=>({slot:k,name:plan[k],frame:data[plan[k]]}));

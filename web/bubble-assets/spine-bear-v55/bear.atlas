@@ -1,0 +1,66 @@
+bear.png
+size: 2048, 2048
+filter: Linear, Linear
+pma: false
+frost/whole-body
+bounds: 4, 4, 397, 268
+frost/whole-body-grip
+bounds: 405, 4, 397, 268
+thunder/whole-body
+bounds: 806, 4, 396, 236
+thunder/whole-body-grip
+bounds: 1206, 4, 396, 236
+base/whole-body
+bounds: 1606, 4, 371, 231
+base/whole-body-grip
+bounds: 4, 276, 361, 231
+frost/cape
+bounds: 369, 276, 152, 146
+thunder/cape
+bounds: 525, 276, 152, 146
+frost/wings
+bounds: 681, 276, 119, 143
+thunder/wings
+bounds: 804, 276, 119, 143
+face/idle
+bounds: 927, 276, 162, 134
+face/blink
+bounds: 1093, 276, 162, 134
+face/cast
+bounds: 1259, 276, 162, 134
+face/hurt
+bounds: 1425, 276, 162, 134
+face/spring
+bounds: 1591, 276, 162, 134
+face/ice
+bounds: 1757, 276, 162, 134
+face/happy
+bounds: 4, 511, 162, 134
+frost/wand
+bounds: 170, 511, 89, 116
+thunder/wand
+bounds: 263, 511, 90, 115
+base/leg-R
+bounds: 357, 511, 97, 110
+base/leg-L
+bounds: 458, 511, 103, 108
+frost/helmet
+bounds: 565, 511, 99, 66
+thunder/helmet
+bounds: 668, 511, 100, 57
+frost/boot-L
+bounds: 772, 511, 53, 56
+thunder/boot-L
+bounds: 829, 511, 53, 56
+frost/boot-R
+bounds: 886, 511, 51, 56
+thunder/boot-R
+bounds: 941, 511, 51, 56
+frost/grip-back
+bounds: 996, 511, 37, 36
+frost/grip-front
+bounds: 1037, 511, 37, 36
+thunder/grip-back
+bounds: 1078, 511, 37, 36
+thunder/grip-front
+bounds: 1119, 511, 37, 36
