@@ -1,8 +1,15 @@
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-export const CONTROL_DEFAULTS=Object.freeze({dashSide:'right',quality:'auto',haptics:false});
-export const CONTROL_STORAGE='bubble-island.controls.v1';
-export function normalizeControls(raw){return {dashSide:raw?.dashSide==='left'?'left':'right',quality:raw?.quality==='economy'?'economy':'auto',haptics:raw?.haptics===true};}
-export function loadControls(storage){try{return normalizeControls(JSON.parse(storage?.getItem(CONTROL_STORAGE)||'null'));}catch{return normalizeControls(null);}}
+export const CONTROL_DEFAULTS=Object.freeze({dashSide:'left',quality:'auto',haptics:false});
+export const CONTROL_STORAGE='bubble-island.controls.v2';
+const LEGACY_CONTROL_STORAGE='bubble-island.controls.v1';
+export function normalizeControls(raw){return {dashSide:raw?.dashSide==='right'?'right':'left',quality:raw?.quality==='economy'?'economy':'auto',haptics:raw?.haptics===true};}
+// v1 was bottom-corner layout. Migrate existing players to the requested
+// upper-left position once, preserving graphics and vibration preferences.
+export function loadControls(storage){try{
+ const current=storage?.getItem(CONTROL_STORAGE);if(current)return normalizeControls(JSON.parse(current));
+ const old=normalizeControls(JSON.parse(storage?.getItem(LEGACY_CONTROL_STORAGE)||'null'));
+ const migrated={...old,dashSide:'left'};try{storage?.setItem(CONTROL_STORAGE,JSON.stringify(migrated));}catch{}return migrated;
+ }catch{return normalizeControls(null);}}
 export function saveControls(c,storage){const normalized=normalizeControls(c);try{storage?.setItem(CONTROL_STORAGE,JSON.stringify(normalized));}catch{}return normalized;}
 /** A floating stick follows an overextended finger instead of forcing a long
  * backtrack to the original touch point. Values remain bounded, even if a
