@@ -1,8 +1,8 @@
 /** V55: official Spine 4.2 runtime, independently authored continuous skin, real
  * head-following crown mesh and per-slot equipment. Gameplay stays in model. */
 import {fittedSafePlacement} from './fitted-bear.mjs?v=542';
-const DATA='bear-organic-v55',ATLAS='bear-organic-atlas-v55',URL='./bubble-assets/spine-bear-v55/';
-const FAMILIES=['frost','thunder'],SLOTS=['helmet','armor','boots','cape','wings','focus'];
+const DATA='bear-organic-v56',ATLAS='bear-organic-atlas-v56',URL='./bubble-assets/spine-bear-v56/';
+const FAMILIES=['frost','thunder','star','guardian'],SLOTS=['helmet','armor','boots','cape','wings','focus'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function spineBearSupported(hero,slots={}){
  return hero==='bear'&&Object.entries(slots||{}).every(([slot,id])=>!id||(SLOTS.includes(slot)&&FAMILIES.some(s=>id===s+'-'+slot)));
@@ -35,7 +35,7 @@ export async function prepareSpineBear(scene){
   const error=()=>{bad=true};
   const finish=()=>{
    loader.off('loaderror',error);
-   try{if(!bad){const data=scene.spine.getSkeletonData(DATA,ATLAS);scene.spineBearReady=!!data?.findSkin('frost-helmet')&&!!data?.findSkin('thunder-helmet')}}catch(e){console.warn('Spine bear assets unavailable',e.message);scene.spineBearReady=false}
+   try{if(!bad){const data=scene.spine.getSkeletonData(DATA,ATLAS);scene.spineBearReady=FAMILIES.every(f=>!!data?.findSkin(f+'-helmet'))}}catch(e){console.warn('Spine bear assets unavailable',e.message);scene.spineBearReady=false}
    resolve(!!scene.spineBearReady);
   };
   loader.on('loaderror',error);loader.once('complete',finish);
@@ -81,8 +81,19 @@ export function drawSpineBear(scene,g,opts={}){
   if(!opts.reduced&&p.moving&&kit.boots==='frost-boots')for(let i=0;i<3;i++){const a=(g.t*2+i/3)%1,v=point(i%2?'L-foot':'R-foot'),x=v.x-a*9*(p.face<0?-1:1),y=v.y+a*3,z=1.2*(1-a)+.3;fx.fillStyle(0xbcefff,(1-a)*.66);fx.fillTriangle(x-z,y,x,y-z*1.8,x+z,y);fx.fillTriangle(x-z,y,x,y+z*1.2,x+z,y)}
   if(!opts.reduced&&p.cast>0&&kit.focus){const bone=s.findBone('grip'),tip=s.getAttachmentByName('cast-point','tip');if(tip){const v=tip.computeWorldPosition(bone,new globalThis.spine.Vector2());root.skeletonToPhaserWorldCoordinates(v);const a=clamp(p.cast*4,0,1);
    if(kit.focus==='frost-focus'){fx.fillStyle(0xc6f8ff,a*.8);for(let i=0;i<4;i++){const q=i*Math.PI/2+g.t*8;fx.fillCircle(v.x+Math.cos(q)*5,v.y+Math.sin(q)*5,1.3)}}
-   else{const c=point('chest');fx.lineStyle(1.4,0xffcf64,a*.9);fx.beginPath();fx.moveTo(c.x,c.y);for(let i=1;i<5;i++){const k=i/5;fx.lineTo(c.x+(v.x-c.x)*k+Math.sin(i*9+g.t*50)*2,c.y+(v.y-c.y)*k+Math.cos(i*7)*2)}fx.lineTo(v.x,v.y);fx.strokePath()}
+   else if(kit.focus==='thunder-focus'){const c=point('chest');fx.lineStyle(1.4,0xffcf64,a*.9);fx.beginPath();fx.moveTo(c.x,c.y);for(let i=1;i<5;i++){const k=i/5;fx.lineTo(c.x+(v.x-c.x)*k+Math.sin(i*9+g.t*50)*2,c.y+(v.y-c.y)*k+Math.cos(i*7)*2)}fx.lineTo(v.x,v.y);fx.strokePath()}
+   else if(kit.focus==='star-focus'){fx.fillStyle(0xffe8ae,a*.82);for(let i=0;i<3;i++){const q=i*2.094+g.t*7,x=v.x+Math.cos(q)*6,y=v.y+Math.sin(q)*6,k=1.3+a;fx.fillTriangle(x-k,y,x,y-k*1.7,x+k,y);fx.fillTriangle(x-k,y,x,y+k*1.7,x+k,y)}}
+   else if(kit.focus==='guardian-focus'){fx.fillStyle(0xc1efa0,a*.78);for(let i=0;i<3;i++){const q=i*2.094+g.t*6,x=v.x+Math.cos(q)*5,y=v.y+Math.sin(q)*5;fx.fillEllipse(x,y,3.6,1.8)}}
   }}
+  if(!opts.reduced&&g.equipmentBuild?.star?.charge&&(kit.armor==='star-armor'||kit.focus==='star-focus')){
+   const c=point('chest'),n=g.equipmentProc?.starCharge||0,burst=(g.effects||[]).filter(e=>e.type==='gear-star').reduce((a,e)=>Math.max(a,Math.min(1,e.ttl/.78)),0);
+   for(let i=0;i<Math.min(n,3);i++){const q=g.t*2+i*2.094,x=c.x+Math.cos(q)*7,y=c.y+Math.sin(q)*4;fx.fillStyle(0xffedb2,.55);fx.fillCircle(x,y,1.25)}
+   if(burst>0){fx.lineStyle(1.4,0xffdf8e,burst*.85);fx.strokeCircle(c.x,c.y,4+3*burst);fx.fillStyle(0xfff2c1,burst*.85);fx.fillCircle(c.x,c.y,2+burst)}
+  }
+  if(!opts.reduced&&g.equipmentBuild?.guardian?.ward&&(kit.armor==='guardian-armor'||kit.focus==='guardian-focus')){
+   const c=point('chest'),burst=(g.effects||[]).filter(e=>e.type==='gear-guardian').reduce((a,e)=>Math.max(a,Math.min(1,e.ttl/.75)),0);
+   if(burst>0){fx.lineStyle(1.4,0xe2f7c7,burst*.84);fx.strokeEllipse(c.x,c.y,12+burst*4,16);fx.fillStyle(0x99d69c,burst*.8);fx.fillTriangle(c.x-2,c.y,c.x,c.y-4,c.x+2,c.y);fx.fillTriangle(c.x-2,c.y,c.x,c.y+4,c.x+2,c.y)}
+  }
   base.setVisible(false);return true;
  }catch(e){console.warn('Spine bear rendering fallback',e.message);scene.spineBearReady=false;clearSpineBear(scene);return false}
 }

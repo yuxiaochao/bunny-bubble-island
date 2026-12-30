@@ -36,5 +36,5 @@ test('screenshot regression: bear frost crown, armour, wand, no phantom shield, 
  assert.deepEqual(ids(wardrobeLayers(p)),['base','armor','helmet','focus','paw']);
  const portrait=markup.match(/<div class="fitted-preview".*?<\/div>/)[0];
  for(const name of ['head-idle','frost-armor-body','frost-helmet','frost-focus','leg-pair','palm','fingers'])assert.ok(portrait.includes(name),name);
- assert.doesNotMatch(portrait,/v16-bear|job-frost-bear|gear-frost|frost-(wings|boots|cape)|frost-armor-[lr]/);assert.match(portrait,/spine-bear-v55\/portrait-idle/);
+ assert.doesNotMatch(portrait,/v16-bear|job-frost-bear|gear-frost|frost-(wings|boots|cape)|frost-armor-[lr]/);assert.match(portrait,/spine-bear-v56\/portrait-idle/);
 });

@@ -1,0 +1,106 @@
+bear.png
+size: 2048, 2048
+filter: Linear, Linear
+pma: false
+star/whole-body
+bounds: 4, 4, 412, 276
+star/whole-body-grip
+bounds: 420, 4, 412, 276
+guardian/whole-body
+bounds: 836, 4, 415, 273
+guardian/whole-body-grip
+bounds: 1255, 4, 415, 273
+frost/whole-body
+bounds: 4, 284, 397, 268
+frost/whole-body-grip
+bounds: 405, 284, 397, 268
+thunder/whole-body
+bounds: 806, 284, 396, 236
+thunder/whole-body-grip
+bounds: 1206, 284, 396, 236
+base/whole-body
+bounds: 1606, 284, 371, 231
+base/whole-body-grip
+bounds: 4, 556, 361, 231
+frost/cape
+bounds: 369, 556, 152, 146
+thunder/cape
+bounds: 525, 556, 152, 146
+star/cape
+bounds: 681, 556, 152, 146
+guardian/cape
+bounds: 837, 556, 152, 146
+frost/wings
+bounds: 993, 556, 119, 143
+thunder/wings
+bounds: 1116, 556, 119, 143
+star/wings
+bounds: 1239, 556, 119, 143
+guardian/wings
+bounds: 1362, 556, 119, 143
+face/idle
+bounds: 1485, 556, 162, 134
+face/blink
+bounds: 1651, 556, 162, 134
+face/cast
+bounds: 1817, 556, 162, 134
+face/hurt
+bounds: 4, 791, 162, 134
+face/spring
+bounds: 170, 791, 162, 134
+face/ice
+bounds: 336, 791, 162, 134
+face/happy
+bounds: 502, 791, 162, 134
+frost/wand
+bounds: 668, 791, 89, 116
+thunder/wand
+bounds: 761, 791, 90, 115
+base/leg-R
+bounds: 855, 791, 97, 110
+base/leg-L
+bounds: 956, 791, 103, 108
+star/wand
+bounds: 1063, 791, 73, 108
+guardian/wand
+bounds: 1140, 791, 84, 107
+frost/helmet
+bounds: 1228, 791, 99, 66
+guardian/helmet
+bounds: 1331, 791, 105, 63
+star/helmet
+bounds: 1440, 791, 104, 60
+thunder/helmet
+bounds: 1548, 791, 100, 57
+frost/boot-L
+bounds: 1652, 791, 53, 56
+thunder/boot-L
+bounds: 1709, 791, 53, 56
+star/boot-L
+bounds: 1766, 791, 53, 56
+guardian/boot-L
+bounds: 1823, 791, 53, 56
+frost/boot-R
+bounds: 1880, 791, 51, 56
+thunder/boot-R
+bounds: 1935, 791, 51, 56
+star/boot-R
+bounds: 1990, 791, 51, 56
+guardian/boot-R
+bounds: 4, 929, 51, 56
+frost/grip-back
+bounds: 59, 929, 37, 36
+frost/grip-front
+bounds: 100, 929, 37, 36
+thunder/grip-back
+bounds: 141, 929, 37, 36
+thunder/grip-front
+bounds: 182, 929, 37, 36
+star/grip-back
+bounds: 223, 929, 37, 36
+star/grip-front
+bounds: 264, 929, 37, 36
+guardian/grip-back
+bounds: 305, 929, 37, 36
+guardian/grip-front
+bounds: 346, 929, 37, 36
