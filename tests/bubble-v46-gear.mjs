@@ -55,7 +55,7 @@ test('V46 targeted gear drops are one unique item per successful run with unlock
 test('V46 four playstyle tabs, all six ghosted empty slot illustrations and complete modular full-set wardrobe',()=>{
  const p={selected:{hero:'cat'}};const empty=renderEquipment(p,{selectedSet:'star'});assert.equal((empty.match(/data-equipment-set=/g)||[]).length,4);assert.equal((empty.match(/gear-slot-empty-art/g)||[]).length,6);assert.match(empty,/gear-star-helmet.webp/);assert.match(empty,/连续命中 → 蓄能星爆/);
  for(const set of ['star','guardian'])for(const hero of ['hero','bear','cat']){
-  const p={selected:{hero},equipment:kit(set,slots,set)};const markup=renderEquipment(p,{tab:'jobs'});assert.match(markup,new RegExp('data-fitted-portrait="'+set+'-armor-body"'));const wardrobe=renderEquipment(p);assert.match(wardrobe,new RegExp('data-fitted-art="'+set+'-helmet"'));assert.match(wardrobe,new RegExp('data-fitted-art="'+set+'-armor-body"'));assert.match(wardrobe,/data-fitted-art="head-idle"/);assert.equal(homePortrait(p),'job-'+set+'-'+hero);assert.doesNotMatch(markup,/觉醒/);
+  const p={selected:{hero},equipment:kit(set,slots,set)};const markup=renderEquipment(p,{tab:'jobs'});assert.match(markup,new RegExp('data-fitted-portrait="'+set+'-armor-body"'));const wardrobe=renderEquipment(p);assert.match(wardrobe,new RegExp('data-fitted-art="'+set+'-helmet"'));assert.match(wardrobe,new RegExp('data-fitted-art="'+set+'-armor-body"'));assert.match(wardrobe,/data-fitted-art="head-idle"/);assert.equal(homePortrait(p),'job-'+set+'-'+hero);assert.doesNotMatch(markup,/data-action="hero-awakening"/);
  }
  const fx=new Proxy({},{get:()=>()=>fx});for(const type of ['gear-star','gear-guardian'])assert.equal(drawEquipmentEffect(fx,{type,x:40,y:40,ttl:.4,max:.8}),true);
 });

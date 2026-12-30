@@ -1,7 +1,7 @@
 import {CORAL_ENEMY,coralKind,makeCoralProps,coralMotion,coralProps,coralMove,coralBoss} from './bubble-coral.mjs?v=542';
 import {contractDef,contractStage,contractHazards,contractFailed,contractGoalMet} from './bubble-contracts.mjs?v=542';
 import {initHeroAwakening,onAwakeningDash,onAwakeningGuard,onAwakeningStar,tickHeroAwakening} from './bubble-hero-awakening.mjs?v=542';
-import {EQUIPMENT_ITEMS,normalizeEquipment,initEquipment,equipmentHitBonus,onEquipmentHit,onEquipmentDash,onEquipmentGuard} from './bubble-equipment.mjs?v=542';
+import {EQUIPMENT_ITEMS,normalizeEquipment,previewEquipmentDrops,initEquipment,equipmentHitBonus,onEquipmentHit,onEquipmentDash,onEquipmentGuard} from './bubble-equipment.mjs?v=542';
 import {VOYAGE_XP,normalizeCarry,normalizeVoyageEquipment,voyageTerms} from './bubble-voyage.mjs?v=542';
 import {enqueueEffect} from './bubble-controls.mjs?v=542';
 import {trialTier,trialStage,duelStage,duelKit} from './bubble-trials.mjs?v=542';
@@ -45,10 +45,10 @@ export const BRANCHES={
 for(const [id,b] of Object.entries(BRANCHES))CARDS[id]={...b,art:id,type:'分支专精',branch:true,rare:true};
 CARDS['evo-prism']={name:'万花筒泡泡风暴',art:'awaken-prism',desc:'反弹时再撒出彩色分身，每颗飞向不同果冻',type:'传说进化',rare:true,evo:'prism'};
 CARDS['evo-glacier']={name:'极光冰河',art:'awaken-glacier',desc:'冰花路径扩大，冰晶不断救援附近果冻',type:'传说进化',rare:true,evo:'glacier'};
-for(const [id,w] of Object.entries(WEAPONS))CARDS['evo-'+weaponRecipe(id)]={name:w.evoName,art:w.evoArt,desc:w.evoDesc,type:'武器觉醒',rare:true,evo:weaponRecipe(id)};
+for(const [id,w] of Object.entries(WEAPONS))CARDS['evo-'+weaponRecipe(id)]={name:w.evoName,art:w.evoArt,desc:w.evoDesc,type:'武器进化',rare:true,evo:weaponRecipe(id)};
 export const RARITIES={common:{name:'普通',mark:'◆',color:'#789d82'},rare:{name:'稀有',mark:'◆◆',color:'#378dc7'},epic:{name:'史诗',mark:'✦✦✦',color:'#9954bc'},legendary:{name:'传说',mark:'♛',color:'#cb861b'}};
 export function rarityFor(g,id){const c=CARDS[id];if(!c)return 'common';if(c.evo)return 'legendary';if(id==='chestTempo'||id==='chestGear')return 'epic';if(c.branch)return 'epic';if(c.rare)return 'epic';if(c.transient&&(id==='surgeGift'||id==='windGift'))return g?.choiceKind==='rare'?'epic':'rare';if(c.transient&&g?.choiceKind==='rare')return 'rare';if(g?.cardLevels?.[id]&&g.cardLevels[id]<3)return 'common';if(c.active||['bounce','split','rainbow','frost','starluck','dashburst'].includes(id))return 'rare';return 'common'}
-export function describeCard(g,id){const c=CARDS[id],n=g?.cardLevels?.[id]||0;if(!n||c.branch||c.evo)return c.desc;const k=n+1,up={twin:`每次多吹 1 颗泡泡（共 ${g.wand==='fan'?2+k:1+k} 颗）`,bounce:`每颗泡泡再多弹 1 次（共 ${1+k} 次）`,split:'小泡泡飞得更远，为分支进化做准备',rainbow:k===3?'彩虹回响多一颗泡泡':'彩虹回响飞得更远',frost:'减速圈扩大，减速持续更久',magnet:'星星吸收距离再扩大',quick:'吹泡泡间隔缩短',heart:'恢复 2 颗爱心，并增加 1 颗上限',wide:'泡泡更大，更容易命中',orbit:'星环更大、泡泡更多、触发更快',rainstorm:'星雨更大、触发更快',trail:'冰花更大、持续更久',comet:'流星数量增加，触发更快',starluck:'拾取更少星星即可恢复爱心',dashburst:'闪避时释放更多星光泡泡'};return up[id]||c.desc;}
+export function describeCard(g,id){if(id==='chestGear'&&g?.rewardGearPreview&&EQUIPMENT_ITEMS[g.rewardGearPreview])return '结算额外获得 '+EQUIPMENT_ITEMS[g.rewardGearPreview].name;const c=CARDS[id],n=g?.cardLevels?.[id]||0;if(!n||c.branch||c.evo)return c.desc;const k=n+1,up={twin:`每次多吹 1 颗泡泡（共 ${g.wand==='fan'?2+k:1+k} 颗）`,bounce:`每颗泡泡再多弹 1 次（共 ${1+k} 次）`,split:'小泡泡飞得更远，为分支进化做准备',rainbow:k===3?'彩虹回响多一颗泡泡':'彩虹回响飞得更远',frost:'减速圈扩大，减速持续更久',magnet:'星星吸收距离再扩大',quick:'吹泡泡间隔缩短',heart:'恢复 2 颗爱心，并增加 1 颗上限',wide:'泡泡更大，更容易命中',orbit:'星环更大、泡泡更多、触发更快',rainstorm:'星雨更大、触发更快',trail:'冰花更大、持续更久',comet:'流星数量增加，触发更快',starluck:'拾取更少星星即可恢复爱心',dashburst:'闪避时释放更多星光泡泡'};return up[id]||c.desc;}
 export const RECIPES=[{id:'pinball',need:['twin','bounce'],name:'泡泡弹珠雨',art:'fusion-pinball',desc:'两路泡泡弹来弹去'},{id:'bloom',need:['split','rainbow'],name:'彩虹花火',art:'fusion-bloom',desc:'分身与彩虹互相接力'},{id:'snow',need:['bounce','frost'],name:'冰雪弹弹乐',art:'fusion-snow',desc:'反弹时扩大冰凉光圈'},{id:'party',need:['twin','split'],name:'泡泡大派对',art:'fusion-party',desc:'两颗泡泡都可以分身'},{id:'prism',need:['bounce','split'],name:'万花筒风暴',art:'fusion-prism',desc:'反弹 × 分身：弹射生出彩色泡泡'},{id:'glacier',need:['trail','frost'],name:'极光冰河',art:'fusion-glacier',desc:'冰花足迹 × 冰冰泡泡：冰花更广'}];
 for(const [id,w] of Object.entries(WEAPONS))RECIPES.push({id:weaponRecipe(id),weapon:id,need:w.recipe,name:w.evoName,art:w.evoArt,desc:w.evoDesc});
 export const recipeMatches=(g,r)=>!r.weapon||g.campaign&&g.weapon===r.weapon;
@@ -90,7 +90,7 @@ export function createGame(seed=Date.now(),practice=false,opts={}){const base=op
  // Freeze only the fitted gear and active job. No new loadout mid-voyage.
  const source=carried?carried.equipment:(opts.profile?.equipment??opts.equipment),equipped=normalizeVoyageEquipment(!game.duel&&!game.mastery?source:null);
  game.equipmentSnapshot=equipped;
- initEquipment(game,{equipment:equipped},{carried:!!carried});game.rewardGearAvailable=!game.practice&&!game.duel&&!game.mastery&&!game.contractId&&normalizeEquipment({equipment:opts.profile?.equipment??opts.equipment}).equipment.owned.length<Object.keys(EQUIPMENT_ITEMS).length-1;game.chestTempo=0;game.chestGearClaimed=false;
+ initEquipment(game,{equipment:equipped},{carried:!!carried});game.rewardGearAvailable=!game.practice&&!game.duel&&!game.mastery&&!game.contractId&&normalizeEquipment({equipment:opts.profile?.equipment??opts.equipment}).equipment.owned.length<Object.keys(EQUIPMENT_ITEMS).length-1;game.chestTempo=0;game.chestGearClaimed=false;game.rewardGearPreview=previewEquipmentDrops({equipment:opts.profile?.equipment??opts.equipment},2)[1]||null;
  initHeroAwakening(game,opts.profile,carried||null);
  return game;}
 const weaponEvolved=g=>g.evolutions?.includes(weaponRecipe(g.weapon));

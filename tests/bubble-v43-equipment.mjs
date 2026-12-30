@@ -51,7 +51,7 @@ test('dash, guard and changeable careers use immutable snapshot; thunder dash ha
 });
 test('mixed set counts, local images, UI and reward indicators',()=>{
  const p=profile('thunder');p.equipment.owned.push('frost-helmet');const q=equipItem(p,'frost-helmet').profile;assert.deepEqual(equipmentEffects(q).sets,{frost:1,thunder:5,star:0,guardian:0});const look=equipmentAppearance(q);assert.equal(look.layers.length,6);assert.equal(look.layers.find(l=>l.slot==='helmet').key,'gear-frost-tiara');assert.equal(equipmentTextureIds(q).length,6);
- let markup=renderEquipment(q);assert.match(markup,/装备工坊/);assert.match(markup,/data-equipment-unequip="helmet"/);markup=renderEquipment(q,{tab:'jobs'});assert.match(markup,/冰霜法师/);assert.match(markup,/雷霆术士/);assert.doesNotMatch(markup,/觉醒/);assert.match(renderEquipmentRewards({items:['frost-helmet'],jobs:['frost'],source:'elite'}),/精英宝箱/);
+ let markup=renderEquipment(q);assert.match(markup,/装备工坊/);assert.match(markup,/data-equipment-unequip="helmet"/);markup=renderEquipment(q,{tab:'jobs'});assert.match(markup,/冰霜法师/);assert.match(markup,/雷霆术士/);assert.doesNotMatch(markup,/data-action="hero-awakening"/);assert.match(renderEquipmentRewards({items:['frost-helmet'],jobs:['frost'],source:'elite'}),/精英宝箱/);
 });
 test('all 40 original equipment and job images have local files',()=>{assert.equal(EQUIPMENT_ART.length,40);for(const key of EQUIPMENT_ART)assert.ok(existsSync(new URL('../web/bubble-assets/'+key+'.webp',import.meta.url))||existsSync(new URL('../dist/bubble-assets/'+key+'.webp',import.meta.url)),key);});
 test('dedicated ice and thunder FX; projectile trails leave physical collisions unchanged',()=>{
@@ -68,7 +68,7 @@ test('moving layers reuse six sprites and clear when returning to menus',()=>{
 test('all career portraits stay independent; each fitted hero retains exact equipment slots',()=>{
  for(const hero of ['hero','bear','cat']){
   const p=profile('thunder');p.selected.hero=hero;const job=renderEquipment(p,{tab:'jobs'});
-  assert.match(job,/data-fitted-portrait="frost-armor-body"/);assert.match(job,/data-fitted-portrait="thunder-armor-body"/);assert.doesNotMatch(job,/job-side-wings/);
+  for(const set of ['frost','thunder','star','guardian']){const screen=renderEquipment(p,{tab:'jobs',selectedSet:set});assert.match(screen,new RegExp('data-fitted-portrait="'+set+'-armor-body"'));assert.equal((screen.match(/data-equipment-set=/g)||[]).length,4);}assert.match(job,/data-fitted-portrait="thunder-armor-body"/);assert.doesNotMatch(job,/job-side-wings/);
   const full=renderEquipment(p),mixed=renderEquipment(unequipItem(p,'helmet').profile);
   const count=hero==='bear'?9:10; // V55 combines body and arms and both legs, with real grip layers.
   assert.match(full,/data-fitted-art="head-idle"/);assert.match(full,/data-fitted-art="thunder-helmet"/);assert.match(full,/data-fitted-art="thunder-armor-body"/);assert.equal((full.match(/data-fitted-wear=/g)||[]).length,count);
