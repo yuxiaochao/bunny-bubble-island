@@ -75,3 +75,33 @@
 .deck-v67 .card-impact{font-size:10px;line-height:1.25;display:block;color:#946121;background:#fff2c7;border-radius:8px;border:1px solid #d9bd75;padding:3px 5px}
 
 .terrain-gain{position:absolute;z-index:18;pointer-events:none;display:flex;align-items:center;gap:2px;padding:3px 5px;border-radius:12px;background:#fff9ebeb;border:1px solid #abe1ce;box-shadow:0 2px 5px #36675c44;transform:translate(-50%,-50%);animation:terrain-gain .8s ease-out both;white-space:nowrap}.terrain-gain img{width:25px;height:25px;object-fit:contain}.terrain-gain b{font-size:12px;color:#367557}@keyframes terrain-gain{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}20%{opacity:1;transform:translate(-50%,-65%) scale(1.08)}72%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--gain-x)),calc(-50% + var(--gain-y))) scale(.6)}}@media(prefers-reduced-motion:reduce){.terrain-gain{animation:none}}
+
+/* V68.1: reserve a real image rectangle on every card. Percentage-sized
+   children in auto grid tracks previously resolved against intrinsic art size. */
+.deck-v67 .card-art {
+  box-sizing:border-box; flex:0 0 auto; min-width:0; overflow:hidden;
+  display:block;
+}
+.deck-v67 .card-art>img {
+  position:absolute; inset:4px 5px 17px;
+  width:calc(100% - 10px); height:calc(100% - 21px);
+  min-width:0; min-height:0; max-width:none; max-height:none;
+  box-sizing:border-box; padding:0; object-fit:contain; object-position:center;
+}
+.deck-v67 .card-art>.rarity-gem {bottom:2px;z-index:1;line-height:1.1;}
+.deck-v67 .card-details {flex:0 0 auto;}
+.deck-v67 .card-formula-row {--formula-size:clamp(17px,5.5vw,25px);gap:3px;flex:0 0 auto;}
+.deck-v67 .card-formula-row .fusion-formula {max-width:100%;flex:0 1 auto;gap:2px;min-width:0;}
+.deck-v67 .card-formula-row .formula-inputs {min-width:0;gap:2px;flex:0 1 auto;}
+.deck-v67 .card-formula-row :is(.formula-icon,.formula-output) {
+  position:relative; display:block; box-sizing:border-box;
+  width:var(--formula-size);height:var(--formula-size);min-width:0;
+  overflow:hidden; flex:0 1 var(--formula-size);
+}
+.deck-v67 .card-formula-row .formula-output {width:calc(var(--formula-size) + 3px);height:calc(var(--formula-size) + 3px);flex-basis:calc(var(--formula-size) + 3px);}
+.deck-v67 .card-formula-row :is(.formula-icon,.formula-output)>img {
+  position:absolute;inset:1px;width:calc(100% - 2px)!important;height:calc(100% - 2px)!important;
+  max-width:none;max-height:none;object-fit:contain;box-sizing:border-box;
+}
+.deck-v67 .card-formula-row :is(.formula-op,.formula-equal,.formula-more) {flex:0 0 auto;line-height:1;white-space:nowrap;}
+@media(max-height:650px){.deck-v67 .card-formula-row{--formula-size:clamp(16px,5.2vw,21px)}}
