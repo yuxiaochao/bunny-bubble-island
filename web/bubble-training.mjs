@@ -1,7 +1,7 @@
 import {featureAllowed} from './bubble-adventurer.mjs?v=542';
 import {CARDS,RECIPES,createGame,addEnemy,advance} from './bubble-model.mjs?v=542';
 import {WEAPONS,weaponRecipe} from './bubble-weapons.mjs?v=542';
-import {EQUIPMENT_ITEMS,EQUIPMENT_SETS,EQUIPMENT_SLOTS,normalizeEquipment} from './bubble-equipment.mjs?v=542';
+import {EQUIPMENT_ITEMS,EQUIPMENT_SETS,EQUIPMENT_SLOTS,normalizeEquipment,normalizeCareerPaths,CAREER_PATHS} from './bubble-equipment.mjs?v=542';
 import {fittedPortrait} from './fitted-portrait.mjs?v=542';
 import {SHOP} from './bubble-progress.mjs?v=542';
 export const TRAINING_MODES={target:{name:'单体靶',art:'angry-mint',cue:'稳定测输出'},wave:{name:'怪群演练',art:'fusion-prism',cue:'固定八只果冻'},boss:{name:'领主演练',art:'boss',cue:'真实首领机制'}};
@@ -15,11 +15,12 @@ export function normalizeTraining(raw={}){
  const levels=Object.fromEntries(selected.map(x=>[x,Math.max(1,Math.min(3,Math.trunc(raw.levels?.[x]||1)))]));
  const branches=Object.fromEntries(Object.entries(raw.branches||{}).filter(([id,b])=>selected.includes(id)&&CARDS[b]?.parent===id&&levels[id]>=2));
  const recipes=RECIPES.filter(r=>(!r.weapon||r.weapon===weapon)&&r.need.every(id=>selected.includes(id))).map(r=>r.id);
- return {mode,hero,weapon,slots,job:valid(raw.job,SETS)?raw.job:null,active,aux,rare,levels,branches,evolutions:[...new Set((Array.isArray(raw.evolutions)?raw.evolutions:[]).filter(id=>recipes.includes(id)))],tab:valid(raw.tab,['main','gear','magic'])?raw.tab:'main',slot:valid(raw.slot,SLOTS)?raw.slot:'helmet'};
+ return {mode,hero,weapon,slots,job:valid(raw.job,SETS)?raw.job:null,paths:normalizeCareerPaths(raw.paths),active,aux,rare,levels,branches,evolutions:[...new Set((Array.isArray(raw.evolutions)?raw.evolutions:[]).filter(id=>recipes.includes(id)))],tab:valid(raw.tab,['main','gear','magic'])?raw.tab:'main',slot:valid(raw.slot,SLOTS)?raw.slot:'helmet'};
 }
-export function openTraining(p){const e=normalizeEquipment(p).equipment;return normalizeTraining({hero:p.selected?.hero,weapon:p.selected?.bubble,slots:e.slots,job:e.job});}
+export function openTraining(p){const e=normalizeEquipment(p).equipment;return normalizeTraining({hero:p.selected?.hero,weapon:p.selected?.bubble,slots:e.slots,job:e.job,paths:e.paths});}
 export function changeTraining(d,field,value){const n=structuredClone(d);
  if(field==='mode'||field==='hero'||field==='weapon'||field==='tab'||field==='slot'||field==='job')n[field]=value;
+ if(field==='career-path'&&CAREER_PATHS[n.job]?.[value])n.paths={...n.paths,[n.job]:value};
  if(field==='set'){n.slots=Object.fromEntries(SLOTS.map(s=>[s,valid(value,SETS)?value+'-'+s:null]));}
  if(field==='piece')n.slots[n.slot]=valid(value,SETS)?value+'-'+n.slot:null;
  if(field==='active')n.active=n.active===value?null:value;
@@ -31,7 +32,7 @@ export function changeTraining(d,field,value){const n=structuredClone(d);
  return normalizeTraining(n);
 }
 /** A separate synthetic profile used only to build the battle. Never save it. */
-export function trainingProfile(p,draft){const d=normalizeTraining(draft);return {...structuredClone(p),selected:{...p.selected,hero:d.hero,bubble:d.weapon,wand:'normal',map:'meadow'},equipment:{owned:Object.values(d.slots).filter(Boolean),slots:{...d.slots},jobs:d.job?[d.job]:[],job:d.job,hunt:'frost',starter:true}};}
+export function trainingProfile(p,draft){const d=normalizeTraining(draft);return {...structuredClone(p),selected:{...p.selected,hero:d.hero,bubble:d.weapon,wand:'normal',map:'meadow'},equipment:{owned:Object.values(d.slots).filter(Boolean),slots:{...d.slots},jobs:d.job?[d.job]:[],job:d.job,paths:d.paths,hunt:'frost',starter:true}};}
 function spawnTargets(g){const d=g.training,mid=g.height*.3;if(d.mode==='target'){const e=addEnemy(g,200,mid,'mint');e.hp=e.max=100000;e.speed=0;e.trainingDummy=true;}
  else if(d.mode==='wave'){for(let i=0;i<8;i++){const a=i*Math.PI/4;addEnemy(g,200+Math.cos(a)*125,g.height*.43+Math.sin(a)*105,['mint','peach','plum','mint'][i%4]);}}
  else{const e=addEnemy(g,200,Math.max(85,g.height*.25),'boss');g.bossId=e.id;g.bossSpawned=true;}}
@@ -50,13 +51,14 @@ export function renderTraining(p,draft,{art}){const d=normalizeTraining(draft),w
  const slots=EQUIPMENT_SLOTS.map(s=>button('slot',s.id,d.slots[s.id]?art(EQUIPMENT_ITEMS[d.slots[s.id]].art):'<span>+</span>',s.name,d.slot===s.id)).join('');
  const pieces=['none',...SETS].map(id=>{const item=EQUIPMENT_ITEMS[id+'-'+d.slot];return button('piece',id,item?art(item.art):'<span>−</span>',item?item.name:'卸下',d.slots[d.slot]===(item?.id||null),item&&!held.includes(item.id)?'<i>试</i>':'')}).join('');
  const jobs=['none',...SETS].map(id=>button('job',id,id==='none'?art(d.hero):art('gear-'+id+'-focus'),id==='none'?'无职业':EQUIPMENT_SETS[id].job,d.job===(id==='none'?null:id))).join('');
+ const careerPaths=CAREER_PATHS[d.job]?'<h3>职业专精</h3><div class="train-grid three">'+Object.entries(CAREER_PATHS[d.job]).map(([id,o])=>button('career-path',id,art(o.art),o.name,(d.paths[d.job]||'balanced')===id)).join('')+'</div>':'';
  const skill=(id,type,on)=>button(type,id,art(CARDS[id].art),CARDS[id].name,on,on?`<small>Lv.${d.levels[id]||1}</small>`:'');
  const selected=[...(d.active?[d.active]:[]),...d.aux,...d.rare];
  const upgrades=selected.map(id=>`<button class="train-level" data-training-field="level" data-training-value="${id}">${art(CARDS[id].art)}<b>Lv.${d.levels[id]}</b><i>↻</i></button>`).join('');
  const branch=Object.entries(CARDS).filter(([id,c])=>selected.includes(c.parent)&&d.levels[c.parent]>=2).map(([id,c])=>button('branch',id,art(c.art),c.name,d.branches[c.parent]===id)).join('');
  const recipes=RECIPES.filter(r=>(!r.weapon||r.weapon===d.weapon)&&r.need.every(k=>selected.includes(k))).map(r=>button('evo',r.id,art(CARDS['evo-'+r.id]?.art||r.art),CARDS['evo-'+r.id]?.name||r.name,d.evolutions.includes(r.id))).join('');
  const content=d.tab==='main'?`<div class="train-hero-scene"><div class="train-preview">${portrait}</div><div class="train-hero-picks">${hero}</div><div class="train-mode">${Object.entries(TRAINING_MODES).map(([id,m])=>button('mode',id,art(m.art),m.name,d.mode===id)).join('')}</div></div><div class="train-section"><h3>泡泡武器 <small>${weapon.name}</small></h3><div class="train-grid five">${weapons}</div></div><div class="train-summary"><button data-training-field="tab" data-training-value="gear">${art(d.slots.helmet?EQUIPMENT_ITEMS[d.slots.helmet].art:'gear-frost-helmet')}<b>装备 ${Object.values(d.slots).filter(Boolean).length}/6</b><span>›</span></button><button data-training-field="tab" data-training-value="magic">${art(d.active?CARDS[d.active].art:'fusion-bloom')}<b>魔法 ${d.aux.length+(d.active?1:0)}/4${d.rare.length?' +'+d.rare.length:''}</b><span>›</span></button></div>`
- :d.tab==='gear'?`<h3>快速套装</h3><div class="train-grid five">${setButtons}</div><div class="train-gear-preview">${portrait}</div><div class="train-grid six">${slots}</div><h3>${EQUIPMENT_SLOTS.find(s=>s.id===d.slot).name}</h3><div class="train-grid five">${pieces}</div><h3>职业</h3><div class="train-grid five">${jobs}</div>`
+ :d.tab==='gear'?`<h3>快速套装</h3><div class="train-grid five">${setButtons}</div><div class="train-gear-preview">${portrait}</div><div class="train-grid six">${slots}</div><h3>${EQUIPMENT_SLOTS.find(s=>s.id===d.slot).name}</h3><div class="train-grid five">${pieces}</div><h3>职业</h3><div class="train-grid five">${jobs}</div>${careerPaths}`
  :`<h3>主动魔法 <small>最多 1</small></h3><div class="train-grid four">${ACTIVE.map(x=>skill(x,'active',d.active===x)).join('')}</div><h3>辅助魔法 <small>${d.aux.length}/3</small></h3><div class="train-grid four">${AUX.map(x=>skill(x,'aux',d.aux.includes(x))).join('')}</div><h3>精英魔法</h3><div class="train-grid four">${RARE.map(x=>skill(x,'rare',d.rare.includes(x))).join('')}</div>${selected.length?`<h3>等级 <small>点击切换 1–3</small></h3><div class="train-levels">${upgrades}</div>`:''}${branch?`<h3>技能分支</h3><div class="train-grid three">${branch}</div>`:''}${recipes?`<h3>进化配方</h3><div class="train-grid three">${recipes}</div>`:''}`;
  return `<section class="shop-panel training-panel"><header class="shop-head"><button class="shop-back" data-action="home" aria-label="返回">${art('ui-v41-back')}</button><h2>泡泡训练场</h2><span class="train-badge">仅试用</span></header><nav class="train-tabs">${tab('main','训练')}${tab('gear','装备')}${tab('magic','魔法')}${featureAllowed(p,'training-presets')?'<button data-action="training-presets">手札</button>':''}</nav><div class="train-scroll" tabindex="0">${content}</div><button class="primary" data-action="training-launch">${art('ui-v40-play')}<b>开始${TRAINING_MODES[d.mode].name}</b></button></section>`;
 }

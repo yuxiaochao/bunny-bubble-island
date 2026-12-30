@@ -67,7 +67,7 @@ export const voyageAvailable=(p,island)=>[1,2,3,4].includes(island)&&(island===1
  * Old in-progress trips normalize to an empty kit and cannot acquire gear mid-voyage. */
 export function normalizeVoyageEquipment(raw){
  const e=normalizeEquipment({equipment:raw}).equipment;
- return normalizeEquipment({equipment:{owned:Object.values(e.slots).filter(Boolean),slots:e.slots,jobs:e.job?[e.job]:[],job:e.job}}).equipment;
+ return normalizeEquipment({equipment:{owned:Object.values(e.slots).filter(Boolean),slots:e.slots,jobs:e.job?[e.job]:[],job:e.job,paths:e.paths}}).equipment;
 }
 export function normalizeCarry(c){if(!c||typeof c!=='object')return null;return {hero:pick(c.hero,['hero','bear','cat'],'hero'),bubble:pick(c.bubble,['star','crystal','giant','ice','rainbow'],'star'),wand:pick(c.wand,['normal','spring','fan'],'normal'),technique:typeof c.technique==='string'&&/^[\w-]{1,40}$/.test(c.technique)?c.technique:null,hp:clamp(c.hp,1,9),maxHP:clamp(c.maxHP,4,9),guard:c.guard?1:0,cardLevels:safeLevels(c.cardLevels),branches:Object.fromEntries(Object.entries(c.branches&&typeof c.branches==='object'?c.branches:{}).filter(([k,v])=>/^[\w-]{1,40}$/.test(k)&&typeof v==='string'&&/^[\w-]{1,40}$/.test(v)).slice(0,12)),cards:ids(c.cards),xp:clamp(c.xp,0,3000),tier:clamp(c.tier,0,128),level:clamp(c.level,0,256),equipment:normalizeVoyageEquipment(c.equipment),heroAwakening:c.heroAwakening===true};}
 const oldOptions=leg=>leg===0?['rest','market','chest']:leg===1?['rest','market','mystery']:['rest','market','chest','mystery'];
