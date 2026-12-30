@@ -1,6 +1,6 @@
 /** Game score playback; separate from short battle cues. */
 export const MUSIC_TRACKS=Object.freeze({
- harbor:'harbor.mp3',adventure:'adventure.mp3',boss:'boss.mp3'
+ harbor:'harbor.mp3',adventure:'adventure.mp3',mushroom:'mushroom.mp3',snow:'snow.mp3',coral:'coral.mp3',boss:'boss.mp3'
 });
 const KEY='bubble-island.audio.v2';
 export function normalizeAudio(raw,legacy=true){
@@ -11,9 +11,10 @@ export function loadAudio(storage){
  try{return normalizeAudio(JSON.parse(storage?.getItem(KEY)??'null'),storage?.getItem('bubble-island.sound.v1')!=='0');}catch{return normalizeAudio(null);}
 }
 export function saveAudio(next,storage){const p=normalizeAudio(next);try{storage?.setItem(KEY,JSON.stringify(p));storage?.setItem('bubble-island.sound.v1',p.master?'1':'0');}catch{}return p;}
+export const islandTrack=chapter=>({2:'mushroom',3:'snow',4:'coral'}[chapter]||'adventure');
 export function musicScene(view,game,settingsReturn='home'){
  const combat=['play','choice','pause','quit-confirm','enemy-intro','outcome'].includes(view)||view==='settings'&&settingsReturn==='pause';
- return combat?{track:game?.bossSpawned&&!game?.bossCleared?'boss':'adventure',duck:view==='play'?1:view==='choice'?.42:.27}:{track:'harbor',duck:view==='over'?.63:1};
+ return combat?{track:game?.bossSpawned&&!game?.bossCleared?'boss':islandTrack(game?.practice?1:game?.stage?.chapter),duck:view==='play'?1:view==='choice'?.42:.27}:{track:'harbor',duck:view==='over'?.63:1};
 }
 const gainTo=(param,value,t,seconds)=>{param.cancelScheduledValues(t);param.setTargetAtTime(value,t,seconds);};
 export class MusicDirector{
@@ -41,12 +42,12 @@ export class MusicDirector{
   this.wanted=target;this.lastError=null;const revision=++this.revision;this.notify();
   if(!target){this.fadeCurrent();this.notify();return;}
   try{
-   const buffer=await this.load(target);
+   let sourceTrack=target,buffer;try{buffer=await this.load(target);}catch(error){if(!['mushroom','snow','coral'].includes(target))throw error;if(revision!==this.revision||this.wanted!==target)return;sourceTrack='adventure';buffer=await this.load(sourceTrack);}
    if(revision!==this.revision||this.wanted!==target)return;
    if(this.current?.track===target){this.notify();return;}
    const now=this.ctx.currentTime,source=this.ctx.createBufferSource(),gain=this.ctx.createGain();
    source.buffer=buffer;source.loop=true;gain.gain.setValueAtTime(0,now);source.connect(gain).connect(this.out);source.start(now);
-   this.fadeCurrent();this.current={track:target,source,gain};gainTo(gain.gain,1,now,.25);this.notify();
+   this.fadeCurrent();this.current={track:target,sourceTrack,source,gain};gainTo(gain.gain,1,now,.25);this.notify();
   }catch(error){if(revision===this.revision){this.wanted=null;this.lastError=error;this.notify();console.warn('BGM loading failed:',error?.message||error);}}
  }
  fadeCurrent(){
