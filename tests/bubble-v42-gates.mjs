@@ -6,7 +6,7 @@ test('V42: fresh home exposes play/practice and next unlock, not advanced destin
  for(const id of ['map','practice','settings'])assert.ok(has(h,id),id);
  for(const id of ['shop','weapons','garden','expedition','leaderboard'])assert.ok(!has(h,id),id);
  for(const id of ['weapons','expedition','book','trials'])assert.ok(!has(m,id),id);
- assert.match(h,/Lv\.1/);assert.match(h,/下级 · 泡泡武器/);
+ assert.match(h,/Lv\.1/);assert.match(h,/Lv\.2 · 泡泡武器/);
 });
 test('V42: levels actually progressively expose entries, old active profiles keep all',()=>{
  let p=normalizeProfile({stageClears:['1-1']});

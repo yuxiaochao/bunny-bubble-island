@@ -4,7 +4,7 @@ export const ADVENTURER_LEVEL_XP=Object.freeze([0,10,28,52,85,120,180,255,345,45
 export const ADVENTURER_MAX_LEVEL=ADVENTURER_LEVEL_XP.length;
 export const ADVENTURER_FEATURES=Object.freeze({
  map:{level:1,name:'主线关卡',art:'home-v39-voyage'},
- practice:{level:1,name:'自由练习',art:'home-v39-practice'},
+ practice:{level:1,name:'泡泡训练场',art:'home-v39-practice'},
  weapons:{level:2,name:'泡泡武器',art:'weapon-star'},
  shop:{level:2,name:'伙伴装备',art:'bear'},
  garden:{level:3,name:'乐园小屋',art:'home-v39-garden'},
@@ -18,7 +18,10 @@ export const ADVENTURER_FEATURES=Object.freeze({
  equipment:{level:5,name:'装备工坊',art:'gear-frost-focus'},
  research:{level:6,name:'魔法研究所',art:'ui-v40-tower'},
  commissions:{level:6,name:'委托',art:'ui-v40-commission'},
- 'hero-awakening':{level:10,name:'伙伴觉醒',art:'hero-awaken-hero'}
+ 'hero-awakening':{level:10,name:'伙伴觉醒',art:'hero-awaken-hero'},
+ 'training-presets':{level:12,name:'构筑手札',art:'fusion-bloom'},
+ 'route-scout':{level:15,name:'航路情报',art:'home-v39-voyage'},
+ 'master-journal':{level:20,name:'冒险大师手札',art:'garden-crown'}
 });
 const aliases={weapon:'weapons',partner:'shop',hero:'shop',wand:'shop',voyage:'expedition',mastery:'trials',duel:'trials',rank:'leaderboard',start:'map',commission:'commissions'};
 const maxXP=ADVENTURER_LEVEL_XP.at(-1),legacyXP=ADVENTURER_LEVEL_XP[5],ledgerLimit=256;
