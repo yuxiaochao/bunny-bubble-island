@@ -70,7 +70,7 @@ test('all career portraits stay independent; each fitted hero retains exact equi
   const p=profile('thunder');p.selected.hero=hero;const job=renderEquipment(p,{tab:'jobs'});
   assert.match(job,/data-fitted-portrait="frost-armor-body"/);assert.match(job,/data-fitted-portrait="thunder-armor-body"/);assert.doesNotMatch(job,/job-side-wings/);
   const full=renderEquipment(p),mixed=renderEquipment(unequipItem(p,'helmet').profile);
-  const count=hero==='bear'?9:11; // V55 combines body and arms and both legs, with real grip layers.
+  const count=hero==='bear'?9:hero==='hero'?10:11; // V55 combines body and arms and both legs, with real grip layers.
   assert.match(full,/data-fitted-art="head-idle"/);assert.match(full,/data-fitted-art="thunder-helmet"/);assert.match(full,/data-fitted-art="thunder-armor-body"/);assert.equal((full.match(/data-fitted-wear=/g)||[]).length,count);
   assert.match(mixed,/data-fitted-art="head-idle"/);assert.doesNotMatch(mixed,/data-fitted-wear="helmet"/);assert.equal((mixed.match(/data-fitted-wear=/g)||[]).length,count-1);
   if(hero!=='bear')assert.match(full,/data-fitted-wear="tail"/);

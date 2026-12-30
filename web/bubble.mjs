@@ -1,4 +1,4 @@
-import {spineBearSupported,canLoadSpineBear,prepareSpineBear,visibleSpineBear} from './bubble-spine-bear.mjs?v=550';
+import {spineCharacterSupported,spineReady,canLoadSpineBear,prepareSpineBear,visibleSpineBear} from './bubble-spine-bear.mjs?v=550';
 import {fittedPortrait,fittedPortraitUrls} from './fitted-portrait.mjs?v=542';
 import {drawCharacterRig,clearCharacterRig} from './bubble-character-rig.mjs?v=542';
 import {researchArtwork,researchWarmPlan,decorateMenuArtwork} from './bubble-menu-art.mjs?v=542';
@@ -177,12 +177,12 @@ async function start(practice=false,stageId=profile.stage,mastery=false,route=fa
  if(!practice&&!expedition&&!unlockedStage(profile.stageClears,stageId)||mastery&&!(contractDef(mastery)?contractAllowed(profile,stageId,mastery):tierAllowed(profile,stageId,trialTier(mastery)))||duel&&!duelAllowed(profile,stageId))return;
  awakenSound();const carried=expedition?.voyage?.carry,selected={...profile.selected,...(carried?{hero:carried.hero,bubble:carried.bubble,wand:carried.wand}:{})},requested=[...new Set([...battleTextures(practice?'1-1':stageId,selected.hero,selected.map,practice,normalizeVoyageEquipment(!duel&&(!mastery||contractDef(mastery))?(carried?carried.equipment:profile.equipment):null).slots),...((!mastery||contractDef(mastery))&&!duel?awakeningAssetIds(profile,selected.hero,carried||null):[]),...enemyMotionAssets(practice?'1-1':stageId,practice),...terrainTextureIds(stageId,selected.hero,practice).filter(id=>!id.startsWith("terrain-v43-"+selected.hero+"-"))])],uiAssets=[...new Set([...battleUiAssets(selected.hero),...enemyIntroArt(practice?'1-1':stageId,profile.enemyIntroSeen,practice),terrainChestKey(STAGE(stageId)),...(contractDef(mastery)?[contractDef(mastery).art]:[])])].map(id=>'ui:'+id);
  const selectedKit=normalizeVoyageEquipment(!duel&&(!mastery||contractDef(mastery))?(carried?carried.equipment:profile.equipment):null).slots;
- const needsSpine=spineBearSupported(selected.hero,selectedKit)&&canLoadSpineBear(scene)&&!scene.spineBearReady;
+ const needsSpine=spineCharacterSupported(selected.hero,selectedKit)&&canLoadSpineBear(scene)&&!spineReady(scene,selected.hero);
  if(needsSpine||!battleAssetsReady(scene.textures,requested,uiAssets,imagePool,loadAsset)){
   loadingRun=[practice,stageId,mastery,route,duel];loadingBusy=true;loadingProgress=0;loadingError=false;loadingVisibleAt=performance.now();setView('loading');
-  const spineReady=needsSpine?prepareSpineBear(scene):Promise.resolve(false);
+  const rigLoad=needsSpine?prepareSpineBear(scene,selected.hero):Promise.resolve(false);
   const result=await prepareAssets(scene.textures,requested,uiAssets,imagePool,loadAsset,value=>{loadingProgress=needsSpine?value*.85:value;paintLoading(overlay,loadingProgress,{walkReady:walkReady(),winReady:imagePool.has(asset('bear-win'))});});
-  await spineReady;
+  await rigLoad;
   if(result.failed.length){loadingBusy=false;loadingProgress=result.progress;loadingError=true;setView('loading');return;}
   // No mandatory timer: cached starts enter immediately. If the road was
   // actually visible on a cold load, let the final 230ms victory hop play.

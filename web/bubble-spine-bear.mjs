@@ -1,11 +1,14 @@
 /** V55: official Spine 4.2 runtime, independently authored continuous skin, real
  * head-following crown mesh and per-slot equipment. Gameplay stays in model. */
 import {fittedSafePlacement} from './fitted-bear.mjs?v=542';
-const DATA='bear-organic-v56',ATLAS='bear-organic-atlas-v56',URL='./bubble-assets/spine-bear-v56/';
+const RIGS={bear:{data:'bear-organic-v56',atlas:'bear-organic-atlas-v56',dir:'spine-bear-v56',file:'bear',size:.235},hero:{data:'rabbit-organic-v57',atlas:'rabbit-organic-atlas-v57',dir:'spine-rabbit-v57',file:'rabbit',size:.215}};
 const FAMILIES=['frost','thunder','star','guardian'],SLOTS=['helmet','armor','boots','cape','wings','focus'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function spineBearSupported(hero,slots={}){
- return hero==='bear'&&Object.entries(slots||{}).every(([slot,id])=>!id||(SLOTS.includes(slot)&&FAMILIES.some(s=>id===s+'-'+slot)));
+ return hero==='bear'&&spineCharacterSupported(hero,slots);
+}
+export function spineCharacterSupported(hero,slots={}){
+ return Object.hasOwn(RIGS,hero)&&Object.entries(slots||{}).every(([slot,id])=>!id||(SLOTS.includes(slot)&&FAMILIES.some(s=>id===s+'-'+slot)));
 }
 export function spineBearSkinNames(slots={}){
  const set=k=>slots[k]?.split('-')[0];
@@ -26,30 +29,33 @@ export function spineBearPose(g,{terrain=null,outcome=false,reduced=false}={}){
 export function canLoadSpineBear(scene){
  return !!(scene?.spine&&scene.game?.renderer?.type===globalThis.Phaser?.WEBGL&&typeof scene.load?.spineJson==='function'&&typeof scene.add?.spine==='function');
 }
-export async function prepareSpineBear(scene){
- if(!canLoadSpineBear(scene))return false;
- if(scene.spineBearReady)return true;
- if(scene.spineBearLoading)return scene.spineBearLoading;
- scene.spineBearLoading=new Promise(resolve=>{
+export const spineReady=(scene,hero)=>!!scene?.spineRigReady?.[hero];
+export async function prepareSpineBear(scene,hero='bear'){
+ const cfg=RIGS[hero];if(!cfg||!canLoadSpineBear(scene))return false;
+ if(spineReady(scene,hero))return true;
+ const ready=scene.spineRigReady??={},pending=scene.spineRigLoading??={};
+ if(pending[hero])return pending[hero];
+ const url='./bubble-assets/'+cfg.dir+'/';
+ pending[hero]=new Promise(resolve=>{
   const loader=scene.load;let bad=false;
   const error=()=>{bad=true};
   const finish=()=>{
    loader.off('loaderror',error);
-   try{if(!bad){const data=scene.spine.getSkeletonData(DATA,ATLAS);scene.spineBearReady=FAMILIES.every(f=>!!data?.findSkin(f+'-helmet'))}}catch(e){console.warn('Spine bear assets unavailable',e.message);scene.spineBearReady=false}
-   resolve(!!scene.spineBearReady);
+   try{if(!bad){const data=scene.spine.getSkeletonData(cfg.data,cfg.atlas);ready[hero]=FAMILIES.every(f=>!!data?.findSkin(f+'-helmet'))}}catch(e){console.warn('Spine character assets unavailable',e.message);ready[hero]=false}
+   resolve(!!ready[hero]);
   };
   loader.on('loaderror',error);loader.once('complete',finish);
-  try{loader.spineJson(DATA,URL+'bear.json',{timeout:20000});loader.spineAtlas(ATLAS,URL+'bear.atlas',false,{timeout:20000});loader.start()}
+  try{loader.spineJson(cfg.data,url+cfg.file+'.json',{timeout:20000});loader.spineAtlas(cfg.atlas,url+cfg.file+'.atlas',false,{timeout:20000});loader.start()}
   catch(e){bad=true;loader.off('complete',finish);finish();}
- }).finally(()=>{scene.spineBearLoading=null});
- return scene.spineBearLoading;
+ }).finally(()=>{delete pending[hero]});
+ return pending[hero];
 }
 export function clearSpineBear(scene){if(scene?.spineBear){scene.spineBear.root.setVisible(false);scene.spineBear.fx.clear();}}
 export const visibleSpineBear=scene=>scene?.spineBear?.root?.visible?scene.spineBear.root:null;
-function createSpineBear(scene){
- const root=scene.add.spine(0,0,DATA,ATLAS).setDepth(10).setVisible(false).setName('spine-bear');
+function createSpineBear(scene,hero){
+ const cfg=RIGS[hero];const root=scene.add.spine(0,0,cfg.data,cfg.atlas).setDepth(10).setVisible(false).setName('spine-'+cfg.file);
  root.animationState.timeScale=0;root.animationStateData.defaultMix=0;
- const fx=scene.add.graphics().setDepth(10.1);return scene.spineBear={root,fx,kitKey:null,action:null,track:null,placement:null};
+ const fx=scene.add.graphics().setDepth(10.1);return scene.spineBear={root,fx,hero,kitKey:null,action:null,track:null,placement:null};
 }
 function setKit(r,kit){
  const key=JSON.stringify(SLOTS.map(k=>kit[k]||null));if(r.kitKey===key)return;
@@ -62,16 +68,17 @@ function setKit(r,kit){
 // not wall time. Pausing/choosing cards freezes the skeleton and its FX.
 export function drawSpineBear(scene,g,opts={}){
  const kit=g.equipmentBuild?.slots||{};
- if(!scene.spineBearReady||!canLoadSpineBear(scene)||!spineBearSupported(g.hero,kit)){clearSpineBear(scene);return false}
+ if(!spineReady(scene,g.hero)||!canLoadSpineBear(scene)||!spineCharacterSupported(g.hero,kit)){clearSpineBear(scene);return false}
  let r=scene.spineBear;
  try{
-  r??=createSpineBear(scene);const {root,fx}=r,p=g.player,base=scene.hero,s=root.skeleton,pose=spineBearPose(g,opts);
+  if(r&&r.hero!==g.hero){r.root.destroy();r.fx.destroy();r=scene.spineBear=null;}
+  r??=createSpineBear(scene,g.hero);const {root,fx}=r,p=g.player,base=scene.hero,s=root.skeleton,pose=spineBearPose(g,opts);
   setKit(r,kit);
   if(r.action!==pose.action){r.track=root.animationState.setAnimation(0,pose.action,false);r.track.mixDuration=0;r.action=pose.action}
   r.track.trackTime=pose.f*r.track.animation.duration;root.animationState.apply(s);
   s.color.set(1,p.hurt>0?.77:1,p.hurt>0?.80:1,1);
   s.updateWorldTransform(globalThis.spine.Physics.update);
-  const size=.235,sx=size*clamp((base.displayWidth||73)/73,.72,1.36)*(p.face<0?-1:1),sy=size*clamp((base.displayHeight||75.3)/75.3,.72,1.36),rot=base.rotation||0;
+  const size=RIGS[g.hero].size,sx=size*clamp((base.displayWidth||73)/73,.72,1.36)*(p.face<0?-1:1),sy=size*clamp((base.displayHeight||75.3)/75.3,.72,1.36),rot=base.rotation||0;
   const b=s.getBoundsRect(),bounds={left:b.x,right:b.x+b.width,top:-b.y-b.height,bottom:-b.y};
   const safe=fittedSafePlacement(base.x,base.y+4,400,g.height||680,sx,sy,rot,bounds);
   root.setPosition(safe.x,safe.y).setScale(sx,sy).setRotation(rot).setVisible(true);
@@ -95,5 +102,5 @@ export function drawSpineBear(scene,g,opts={}){
    if(burst>0){fx.lineStyle(1.4,0xe2f7c7,burst*.84);fx.strokeEllipse(c.x,c.y,12+burst*4,16);fx.fillStyle(0x99d69c,burst*.8);fx.fillTriangle(c.x-2,c.y,c.x,c.y-4,c.x+2,c.y);fx.fillTriangle(c.x-2,c.y,c.x,c.y+4,c.x+2,c.y)}
   }
   base.setVisible(false);return true;
- }catch(e){console.warn('Spine bear rendering fallback',e.message);scene.spineBearReady=false;clearSpineBear(scene);return false}
+ }catch(e){console.warn('Spine bear rendering fallback',e.message);scene.spineRigReady[g.hero]=false;clearSpineBear(scene);return false}
 }
