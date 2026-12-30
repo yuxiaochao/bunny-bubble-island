@@ -133,3 +133,9 @@
 #bossbar[data-phases="3"] .boss-track::after{background:linear-gradient(90deg,transparent 32.5%,#fff6ed 32.5%,#fff6ed 34%,transparent 34%,transparent 65%,#fff6ed 65%,#fff6ed 66.5%,transparent 66.5%)}
 #bossbar[data-shield="true"] #boss-state{color:#514c82;background:#e7e3f9;border-radius:6px;padding:2px 4px}
 #bossbar #boss-name::before{content:"";display:inline-block;width:14px;height:14px;margin-right:3px;vertical-align:-3px;background:url("./bubble-assets/ui-v40-crown.webp") center/contain no-repeat}
+
+/* V63: keep explicit back affordance, but unify the route footer's icons with
+   the rest of the illustrated interface rather than operating-system emoji. */
+.cart-panel .chapter-bottom .cart-bottom-icon{display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+.cart-panel .chapter-bottom .cart-bottom-icon img{width:19px;height:19px;object-fit:contain;flex:none}
+@media(max-width:330px){.cart-panel .chapter-bottom .cart-bottom-icon img{width:17px;height:17px}.cart-panel .chapter-bottom .cart-bottom-icon{gap:2px}}

@@ -12,25 +12,36 @@ const PALETTES={
 };
 export function dangerStyle(h){
  const [key,edge,highlight]=PALETTES[h.kind]||PALETTES.splash,lead=h.kind==='hop'&&Math.abs(h.warn-.39)<.03?.72:0,progress=clamp01((h.age+lead)/Math.max(.01,h.warn+lead)),fade=h.used?clamp01((h.life-h.age)/Math.max(.01,h.life-h.warn)):1;
- return {key,edge,highlight,progress,fade,diameter:h.r*2,alpha:h.used?.8*fade:.80+.20*progress};
+ return {key,edge,highlight,progress,fade,diameter:h.r*2,alpha:h.used?.44*fade:.52+.24*progress};
 }
 function arc(g,x,y,r,a,b){g.beginPath();g.arc(x,y,r,a,b,false);g.strokePath();}
 export function drawDangerOverlay(g,h,style=dangerStyle(h),low=false){
- const {x,y,r}=h,{progress,edge,highlight,fade}=style;if(fade<=0)return;
+ const {x,y,r}=h,{progress,edge,highlight,fade}=style;if(fade<=0||r<3)return;
  if(h.used){
-  const p=1-fade;
-  g.lineStyle(2.4,highlight,fade*.9).strokeCircle(x,y,r*(.82+.26*p));
-  const count=low?4:7;for(let i=0;i<count;i++){const a=i*TAU/count+.25,rr=r*(.38+.57*p),cx=x+Math.cos(a)*rr,cy=y+Math.sin(a)*rr;g.fillStyle(highlight,fade*.75).fillTriangle(cx,cy,cx-Math.sin(a)*3-Math.cos(a)*5,cy+Math.cos(a)*3-Math.sin(a)*5,cx+Math.sin(a)*3-Math.cos(a)*5,cy-Math.cos(a)*3-Math.sin(a)*5);}
+  // Dissolve inward-to-outward, never outside the actual hazard radius.
+  const p=1-fade,count=low?3:6;
+  g.lineStyle(2,highlight,fade*.82).strokeCircle(x,y,r*(.62+.36*p));
+  for(let i=0;i<count;i++){const a=i*TAU/count+.25,rr=r*(.26+.58*p),cx=x+Math.cos(a)*rr,cy=y+Math.sin(a)*rr,k=1.6+fade*2;g.fillStyle(highlight,fade*.75).fillTriangle(cx,cy,cx-Math.sin(a)*k-Math.cos(a)*k*1.4,cy+Math.cos(a)*k-Math.sin(a)*k*1.4,cx+Math.sin(a)*k-Math.cos(a)*k*1.4,cy-Math.cos(a)*k-Math.sin(a)*k*1.4);}
   return;
  }
- // The continuous outer outline is the actual danger boundary; an inset
- // bright arc fills clockwise with the countdown, never expanding the hit area.
- g.lineStyle(3.1,0x663b53,.55).strokeCircle(x,y,r-1.4);
- g.lineStyle(1.8,edge,.98).strokeCircle(x,y,r-1.1);
- g.lineStyle(2.4,0xfff0cd,.32+.20*progress).strokeCircle(x,y,r-4.5);
- if(progress>.01){g.lineStyle(3.5,highlight,.97);arc(g,x,y,Math.max(3,r-4.5),-Math.PI/2,-Math.PI/2+TAU*Math.min(.999,progress));}
- const count=low?4:Math.max(4,Math.min(8,Math.round(r/9)));
- for(let i=0;i<count;i++){const a=i*TAU/count,co=Math.cos(a),si=Math.sin(a),l=r-5,tip=r-10;g.fillStyle(edge,.65+.32*progress).fillTriangle(x+co*tip,y+si*tip,x+co*l-si*3.3,y+si*l+co*3.3,x+co*l+si*3.3,y+si*l-co*3.3);}
+ // Exact danger boundary stays continuous, with a subtle contrasting keyline.
+ // Open sectors inside it provide the charge motion instead of a thick dark ring.
+ g.lineStyle(2.2,0x53405b,.48).strokeCircle(x,y,r-.8);
+ g.lineStyle(1.4,edge,.9).strokeCircle(x,y,r-1.0);
+ const inset=Math.max(2,r-4),count=low?3:6;
+ if(progress>.01){g.lineStyle(2.6,highlight,.97);arc(g,x,y,inset,-Math.PI/2,-Math.PI/2+TAU*Math.min(.999,progress));}
+ // Frost shards, tide fins and amber warning chevrons are shape-coded, not just recolors.
+ for(let i=0;i<count;i++){
+  const a=i*TAU/count,co=Math.cos(a),si=Math.sin(a),outer=r-3,inner=Math.max(0,r-(h.kind==='freeze'?10:8)),k=low?2.2:3;
+  const al=.40+.5*progress,color=i%2?edge:highlight;
+  if(h.kind==='coral'){
+   g.fillStyle(color,al).fillTriangle(x+co*inner,y+si*inner,x+co*outer-si*k,y+si*outer+co*k,x+co*(outer-2)+si*k,y+si*(outer-2)-co*k);
+  }else if(h.kind==='freeze'){
+   g.fillStyle(color,al).fillTriangle(x+co*inner,y+si*inner,x+co*outer-si*k,y+si*outer+co*k,x+co*outer+si*k,y+si*outer-co*k);
+  }else{
+   g.fillStyle(edge,al).fillTriangle(x+co*inner,y+si*inner,x+co*outer-si*k,y+si*outer+co*k,x+co*outer+si*k,y+si*outer-co*k);
+  }
+ }
 }
 export function drawChargeLane(g,x,y,tx,ty,width,progress,frost=false){
  const a=Math.atan2(ty-y,tx-x),len=Math.hypot(tx-x,ty-y);if(len<1)return;
@@ -53,17 +64,27 @@ export function terrainCue(o,t=0,reduced=false){
  const duration=['campfire','pearlshrine'].includes(o.kind)?.65:o.kind==='fountain'?.55:0;
  return {radius,cool,color,progress:duration?clamp01((Number(o.progress)||0)/duration):0,pulse:reduced?1:.88+.12*Math.sin(t*2.8)};
 }
-export function drawTerrainCue(g,o,t=0,reduced=false){
+export function drawTerrainCue(g,o,t=0,reduced=false,player=null){
  const {radius:r,cool,color,progress,pulse}=terrainCue(o,t,reduced),x=o.x,y=o.y;
  // Small segments and diamonds sit around the real usable area. No flashy
  // warning color and no oversized circle obscuring the painted terrain object.
- const n=reduced?4:6;
- g.lineStyle(cool?1.4:1.8,color,cool?.25:.58*pulse);
- for(let i=0;i<n;i++){const theta=i*TAU/n-.4;arc(g,x,y,r,theta,theta+TAU/n*.53);}
- if(cool)return;
- for(let i=0;i<(reduced?2:4);i++){
-  const a=i*TAU/(reduced?2:4)+Math.PI/4,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;
-  g.fillStyle(0xfffbe5,.92).fillCircle(px,py,2.35);g.fillStyle(color,.82).fillCircle(px,py,1.25);
+ const distance=player?Math.hypot(player.x-x,player.y-y):0,near=distance<r+30,always=['whirlpool','rink'].includes(o.kind);
+ const n=reduced?3:4,soft=near?1:.50;
+ // Quiet open arcs around scenery acknowledge availability; they never
+ // resemble a hostile solid boundary. Actual recharge rotates inside the same area.
+ if(!cool&&(near||always||o.kind==='chest')){
+  g.lineStyle(near?1.9:1.25,color,.48*pulse*soft);
+  for(let i=0;i<n;i++){const theta=i*TAU/n-.4+(always&&!reduced?t*.32:0);arc(g,x,y,r,theta,theta+TAU/n*.35);}
+ }
+ if(cool){
+  const duration=o.kind==='pad'?9:o.kind==='tidepool'?11:0;
+  if(!o.used&&duration&&near){const q=clamp01(1-(o.readyAt-t)/duration);g.lineStyle(2,0x778295,.47);arc(g,x,y,r,-Math.PI/2,-Math.PI/2+TAU*Math.max(.001,Math.min(.999,q)));}
+  return;
+ }
+ if(near||o.kind==='chest')for(let i=0;i<(reduced?2:3);i++){
+  const a=i*TAU/(reduced?2:3)+Math.PI/4,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;
+  g.fillStyle(0xfffbe5,.86*soft).fillCircle(px,py,2.35);g.fillStyle(color,.82*soft).fillCircle(px,py,1.25);
  }
  if(progress>0){g.lineStyle(4,0xfffce5,.86);arc(g,x,y,r+4,-Math.PI/2,-Math.PI/2+TAU*Math.min(.999,progress));g.lineStyle(2.1,color,1);arc(g,x,y,r+4,-Math.PI/2,-Math.PI/2+TAU*Math.min(.999,progress));}
+
 }

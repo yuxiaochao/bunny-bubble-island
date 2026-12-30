@@ -32,8 +32,11 @@ export function researchPreview(p,draft){
  const state=id==='none'?'owned':researchState(p,id);
  const affordable=state==='available'&&canResearch(p,id);
  const action=current?'current':state==='owned'?'equip':affordable?'research':state==='available'?'unaffordable':'locked';
- const missing=id==='none'?null: item.building&&!p.buildings?.includes(item.building)?'建造'+SEED_PROJECTS[item.building].name:item.goal.split(' · ').at(-1);
- return {id,item,state,action,current,affordable,missing};
+ const missingBuilding=id!=='none'&&item.building&&!p.buildings?.includes(item.building);
+ const discoveryMissing=id!=='none'&&researchState({...p,buildings:[...new Set([...(p.buildings||[]),...(item.building?[item.building]:[])])]},id)==='locked';
+ const missing=id==='none'?null:missingBuilding?'建造'+SEED_PROJECTS[item.building].name:item.goal.split(' · ').at(-1);
+ const requirements=action==='locked'?[...(missingBuilding?['建造'+SEED_PROJECTS[item.building].name]:[]),...(discoveryMissing?['冒险中'+item.goal.split(' · ').at(-1)]:[])]:[];
+ return {id,item,state,action,current,affordable,missing,missingBuilding,requirements};
 }
 export function renderResearchUI(p,draft,{art}){
  draft=draft||openResearchDraft(p);
@@ -42,7 +45,7 @@ export function renderResearchUI(p,draft,{art}){
  const fee=item=>item.seeds?art('voyage-seed')+'<b>'+item.seeds+'</b>':art('star')+'<b>'+item.price+'</b>';
  const action=detail.action;
  const footer=action==='current'?'<div class="lab-status confirmed"><span aria-hidden="true">✓</span> 当前已装备</div>':
- action==='locked'?'<div class="lab-status locked"><span class="lab-lock" aria-hidden="true"></span>'+detail.missing+'</div>':
+ action==='locked'?(detail.missingBuilding?'<button class="secondary lab-next" data-research-garden="'+facility+'">'+art(FACILITIES.find(f=>f.id===facility).art)+'<b>前往设施</b>'+art('ui-v40-play')+'</button>':'<button class="secondary lab-next" data-action="map">'+art('home-v39-voyage')+'<b>去冒险发现魔法</b>'+art('ui-v40-play')+'</button>'):
  action==='unaffordable'?'<div class="lab-status locked">还差 '+fee({...detail.item,price:Math.max(0,detail.item.price-p.stars),seeds:Math.max(0,(detail.item.seeds||0)-(p.seeds||0))})+'</div>':
  '<button class="primary lab-commit" data-research-confirm="'+detail.id+'">'+(action==='research'?'研究并装备':'确认装备')+(action==='research'?'<span>'+fee(detail.item)+'</span>':'')+'</button>';
  return `<section class="shop-panel lab-panel">
@@ -51,7 +54,7 @@ export function renderResearchUI(p,draft,{art}){
  <div class="lab-body">
  <nav class="lab-facilities" aria-label="研究设施">${FACILITIES.map(f=>`<button class="lab-facility ${f.id===facility?'active':''}" data-research-facility="${f.id}" aria-pressed="${f.id===facility}">${art(f.art)}<span>${f.name}</span><small>${facilityLevel(p,f.id)}/${idsOf(f.id).length}</small></button>`).join('')}</nav>
  <div class="lab-grid" aria-label="手册选择">${[...idsOf(facility),'none'].map(id=>{const item=id==='none'?free:RESEARCH[id],state=id==='none'?'owned':researchState(p,id);return `<button class="lab-tile ${state} ${detail.id===id?'selected':''}" data-research-preview="${id}" aria-pressed="${detail.id===id}" aria-label="${item.name}${current===id?'，当前装备':state==='locked'?'，未解锁':state==='owned'?'，已掌握':'，可研究'}"><span class="lab-tile-art">${art(item.art)}${current===id?'<i class="lab-mark equipped" aria-hidden="true">✓</i>':state==='locked'?'<i class="lab-mark"><span class="lab-lock" aria-hidden="true"></span></i>':state==='available'?'<i class="lab-mark available" aria-hidden="true">+</i>':''}</span><b>${item.name}</b></button>`}).join('')}</div>
- <article class="lab-preview ${detail.state}" aria-live="polite"><div class="lab-preview-art">${art(detail.item.art)}${detail.state==='locked'?'<span class="lab-lock" aria-hidden="true"></span>':''}</div><div><h3>${detail.item.name}</h3><p>${EFFECTS[detail.id]?'开局：'+EFFECTS[detail.id]:detail.item.desc}</p>${detail.state==='available'?'<small class="lab-cost">'+fee(detail.item)+'</small>':''}</div></article></div>
+ <article class="lab-preview ${detail.state}" aria-live="polite"><div class="lab-preview-art">${art(detail.item.art)}</div><div><h3>${detail.item.name}</h3><p>${EFFECTS[detail.id]?'开局：'+EFFECTS[detail.id]:detail.item.desc}</p>${detail.state==='available'?'<small class="lab-cost">'+fee(detail.item)+'</small>':''}${detail.requirements.length?'<div class="lab-requirements">'+detail.requirements.map(x=>'<span><i class="lab-lock" aria-hidden="true"></i>'+x+'</span>').join('')+'</div>':''}</div></article></div>
  <footer class="lab-footer">${footer}</footer>
  </section>`;
 }

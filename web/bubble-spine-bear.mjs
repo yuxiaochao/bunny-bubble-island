@@ -20,7 +20,7 @@ export function spineBearPose(g,{terrain=null,outcome=false,reduced=false}={}){
  else if(p.hurt>0){action='hurt';f=clamp(1-p.hurt*.9,.12,.8)}
  else if(terrain?.type==='spring'){action='spring';f=clamp(terrain.progress||0,0,.999)}
  else if(terrain?.type==='ice'){action='ice';f=t%1}
- else if(terrain?.type==='heal'){action='happy';f=clamp(terrain.progress||0,0,.999)}
+ else if(terrain?.type==='heal'||terrain?.type==='tide'){action='happy';f=clamp(terrain.progress||0,0,.999)}
  else if(p.moving||p.dash>0){action=p.cast>0?'run-cast':'run';f=((p.motion||0)*1.8)%1}
  else if(p.cast>0){action='cast';f=clamp(1-p.cast/(g.weapon==='giant'?.32:.18),.10,.94)}
  if(reduced&&action==='idle')f=0;

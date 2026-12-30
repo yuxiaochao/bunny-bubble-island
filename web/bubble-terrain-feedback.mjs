@@ -1,7 +1,7 @@
 /** V43: visual-only terrain feedback, driven by existing model effects.
  * No gameplay state, collision, HP, reward or world coordinates are mutated.
  * Host renders the optional texture/transform and draws additional Phaser Graphics. */
-export const TERRAIN_EFFECT_TYPES=Object.freeze(['terrain-pad','terrain-fountain','terrain-chest','coral-tide','coral-pearl']);
+export const TERRAIN_EFFECT_TYPES=Object.freeze(['terrain-pad','terrain-fountain','terrain-chest','coral-tide','coral-pearl','coral-threat']);
 const EFFECT_SET=new Set(TERRAIN_EFFECT_TYPES),HEROES=['hero','bear','cat'];
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),finite=(x,d=0)=>Number.isFinite(x)?x:d;
 const elapsed=e=>clamp(1-finite(e?.ttl)/Math.max(.001,finite(e?.max,1)));
@@ -35,6 +35,8 @@ export function terrainHeroPose(g,{reduced=false}={}){
   const u=elapsed(heal),bounce=wave(u);
   return {type:'heal',key:p.hurt>0?null:terrainPoseTexture(name,'heal'),dy:-bounce*(reduced?2:6),sx:1,sy:1,rotation:0,shadow:1,progress:u};
  }
+ const tide=newest(g,'coral-tide');
+ if(tide&&p.windTime>0&&!p.inCurrent){const u=elapsed(tide);return {type:'tide',key:p.hurt>0?null:terrainPoseTexture(name,'heal'),dy:-wave(u)*(reduced?1:4),sx:1,sy:1,rotation:0,shadow:1,progress:u};}
  if(p.onRink||p.inCurrent){
   const vx=finite(p.iceVX),vy=finite(p.iceVY),speed=Math.min(1.5,Math.hypot(vx,vy));
   return {type:'ice',key:p.hurt>0?null:terrainPoseTexture(name,'ice'),dy:0,sx:1,sy:1,
@@ -113,6 +115,11 @@ function drawHeal(fx,g,e,low){
   fx.fillStyle(c,a*.78).fillCircle(x,y,2.5+(1-q)*1.5);
   fx.fillStyle(0xffffff,a*.75).fillCircle(x-.6,y-.9,1);
  }
+ if(e.healed===false){
+  // Full-health shrine/campfire activation grants protection/warming, not imaginary healing.
+  for(let i=0;i<(low?2:4);i++){const q=i*Math.PI*2/(low?2:4)+u*.4;diamond(fx,p.x+Math.cos(q)*(16+u*7),p.y-15+Math.sin(q)*18,2+3*a,a,0xffe6a6);}
+  return;
+ }
  for(let i=0;i<(low?2:4);i++){
   const q=clamp(u*1.33-i*.12),x=p.x+(i%2===0?-1:1)*(9+i*4),y=p.y-20-q*37;
   heart(fx,x,y,12+Math.sin(Math.PI*q)*4,(1-u)*.9,warm?0xffc06d:0xf48cae);
@@ -140,15 +147,35 @@ function drawIce(fx,g,low){
   diamond(fx,x,y,1.5+(1-q)*3,a,i%2?0xf2ffff:0x74c8ef);
  }
 }
+function drawTide(fx,g,e,low,hostile=false){
+ const u=elapsed(e),fade=1-u,body=hostile?0xc56c9d:0x55bed3,hi=hostile?0xffd5ca:0xe7ffff;
+ // Actual friendly tide stars travel from the pool, hostile spells eject
+ // violet spray from the attacker. These are not additional charge warnings.
+ const n=low?3:6;
+ for(let i=0;i<n;i++){const q=i*Math.PI*2/n+u*.8,r=6+u*(hostile?26:34),x=e.x+Math.cos(q)*r,y=e.y+Math.sin(q)*r*.65-10*Math.sin(u*Math.PI);fx.fillStyle(body,fade*.55).fillCircle(x,y,3.2+2*fade);fx.fillStyle(hi,fade*.90).fillCircle(x-1,y-1,1.4+fade);}
+ if(!hostile){const p=g.player||e;for(let i=0;i<(low?2:4);i++){const q=clamp(u*1.25-i*.1),x=e.x+(p.x-e.x)*q,y=e.y+(p.y-e.y)*q-24*Math.sin(q*Math.PI);diamond(fx,x,y,2.5+fade*2,fade,hi);}}
+}
+function drawCurrent(fx,g,low){
+ const p=g.player;if(!p?.inCurrent)return;
+ const o=(g.props||[]).find(o=>o.kind==='whirlpool'&&Math.hypot(p.x-o.x,p.y-o.y)<o.r+10);
+ if(!o)return;
+ const a=Math.atan2(p.y-o.y,p.x-o.x),n=low?2:5;
+ for(let i=0;i<n;i++){const q=(g.t*2+i/n)%1,ang=a-q*.56,x=o.x+Math.cos(ang)*Math.hypot(p.x-o.x,p.y-o.y),y=o.y+Math.sin(ang)*Math.hypot(p.x-o.x,p.y-o.y)+8;
+  fx.fillStyle(0x55bed3,(1-q)*.55).fillCircle(x,y,1.4+(1-q)*2);fx.fillStyle(0xeaffff,(1-q)*.8).fillCircle(x-.4,y-.6,.9);}
+}
 /** Draw to a dedicated Phaser.Graphics layer (e.g. depth 14). Does not clear it
  * and uses only stable Graphics primitives already used by the game. */
 export function drawTerrainFeedback(fx,g,{reduced=false}={}){
  if(!fx||!g?.player)return 0;let drawn=0;
- for(const e of (g.effects||[]).filter(x=>x?.ttl>0&&x.max>0&&isTerrainEffect(x)).slice(-6)){
+ const visible=(g.effects||[]).filter(x=>x?.ttl>0&&x.max>0&&isTerrainEffect(x));
+ // Enemy spam must never drown the player's real terrain interaction cue.
+ const friendly=visible.filter(e=>e.type!=='coral-threat').slice(-(reduced?3:5)),hostile=visible.filter(e=>e.type==='coral-threat').slice(-(reduced?2:3));
+ for(const e of [...hostile,...friendly]){
   if(e.type==='terrain-pad')drawSpring(fx,g,e,reduced);
-  else if(e.type==='coral-tide')drawSpring(fx,g,e,reduced);
+  else if(e.type==='coral-tide')drawTide(fx,g,e,reduced);
+  else if(e.type==='coral-threat')drawTide(fx,g,e,reduced,true);
   else if(e.type==='terrain-fountain'||e.type==='coral-pearl')drawHeal(fx,g,e,reduced);
   else drawChest(fx,e,reduced);drawn++;
  }
- drawIce(fx,g,reduced);return drawn;
+ drawIce(fx,g,reduced);drawCurrent(fx,g,reduced);return drawn;
 }

@@ -36,7 +36,7 @@ export function fittedPose(g,{terrain=null,outcome=false}={}){
  else if(p.hurt>0){action='hurt';f=Math.max(.1,Math.min(.9,.5+(1-p.hurt)*.25))}
  else if(terrain?.type==='spring'){action='spring';f=Math.min(.99,Math.max(0,terrain.progress||0))}
  else if(terrain?.type==='ice'){action='ice';f=g.t*1.2%1}
- else if(terrain?.type==='heal'){action='happy';f=Math.min(.99,Math.max(0,terrain.progress||0))}
+ else if(terrain?.type==='heal'||terrain?.type==='tide'){action='happy';f=Math.min(.99,Math.max(0,terrain.progress||0))}
  else if(p.moving||p.dash>0){action=p.cast>0?'run-cast':'run';f=((p.motion||0)*(g.hero==='cat'?2.25:g.hero==='hero'?1.95:1.8))%1}
  else if(p.cast>0){action='cast';f=Math.max(.12,Math.min(.9,1-p.cast/(g.weapon==='giant'?.32:.18)))}
  return {action,frame:Math.min(BAKED.count-1,Math.floor(f*BAKED.count))};

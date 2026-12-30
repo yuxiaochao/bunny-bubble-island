@@ -38,12 +38,12 @@ export function rigPose(g,{terrain=null,outcome=false,reduced=false}={}){
  stride=moving?Math.sin(phase):0,lift=moving?Math.cos(phase):0,
  amount=reduced?.6:1,cast=Math.min(1,Math.max(0,(p.cast||0)*3)),hurt=(p.hurt||0)>0,
  type=terrain?.type,win=outcome&&g.status==='won',lost=outcome&&g.status!=='won';
- let expression=hurt||lost?'hurt':win?'happy':type==='spring'?'spring':type==='heal'?'happy':type==='ice'?'ice':cast>0?'cast':'idle';
+ let expression=hurt||lost?'hurt':win?'happy':type==='spring'?'spring':(type==='heal'||type==='tide')?'happy':type==='ice'?'ice':cast>0?'cast':'idle';
  let la=amount*(stride*.29),ra=amount*(-stride*.30-cast*.32),ll=amount*(stride*.28),rl=amount*(-stride*.28);
  let lx=0,rx=0,ly=-Math.max(0,lift)*10*amount,ry=-Math.max(0,-lift)*10*amount,lean=amount*stride*.055,head=amount*stride*.035;
  if(type==='spring'&&!hurt){la=.64*amount;ra=-.64*amount;ll=.35*amount;rl=-.35*amount;ly=ry=-10*amount;head=-.07*amount;}
  if(type==='ice'&&!hurt){la=.24*amount;ra=-.28*amount;ll=-.12*amount;rl=.12*amount;ly=ry=0;head=clamp((p.iceVX||0)*.04,-.10,.10)*amount;}
- if(type==='heal'&&!hurt){la=.13*amount;ra=-.13*amount;head=.025*amount;}
+ if((type==='heal'||type==='tide')&&!hurt){la=.13*amount;ra=-.13*amount;head=.025*amount;}
  if(hurt||lost){la=.35*amount;ra=-.31*amount;ll=rl=0;ly=ry=0;head=-.11*amount;lean=-.11*amount;}
  if(win){la=.70*amount;ra=-.70*amount;ll=.19*amount;rl=-.19*amount;head=Math.sin(t*3)*.055*amount;}
  if(p.dash>0){lean=.16*amount;ll=.31*amount;rl=-.31*amount;ly=-6*amount;ry=-6*amount;}
