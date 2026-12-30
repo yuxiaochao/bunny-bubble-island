@@ -1,3 +1,4 @@
+import {authoredEnemyPose,enemyAuthoredFrame} from './bubble-v62-enemy-sprites.mjs?v=542';
 /** Render-only, state-driven enemy animation. No gameplay coordinates or hitboxes are modified.
  * Model states are authoritative: phase form switches only when bossPhase advances; guard
  * is separately represented (first chapter has no HP-threshold phase state).
@@ -119,11 +120,12 @@ export function enemyMotionPose(e,g,record={},reduced=false){
   if(state==='idle'||state==='move'){sx=1;sy=1;angle=0;lift=0;key=bossPhaseForm(e,g)||baseKey(e,g);}
   else{angle*=.4;lift*=.4;sx=1+(sx-1)*.6;sy=1+(sy-1)*.6;}trail*=.5;
  }
+ const authored=authoredEnemyPose(e,g,record,state,reduced);
  const hit=clamp(finite(e.impact)/.15,0,1)*(state==='hit'?1:state==='transform'||state==='frozen'?0:.24),d=Math.hypot(finite(e.impactX),finite(e.impactY))||1;
  const faceFlip=(type==='ice'&&(e.kind==='ice-skater'||e.kind==='ice-elite'))?dirX>.09:(!boss&&['peach','hopper','mush-elite','elite'].includes(e.kind)?facing:false);
  const phaseScale=boss&&phase>1?1+(phase-1)*.055:1;
  const color=type==='coral'?0x9bf1dd:type==='ice'?0xb4edff:type==='mush'?0xffd788:0xffd58e;
- return {key,state,type,sx:clamp(sx,.72,1.35),sy:clamp(sy,.72,1.35),lift,angle,flip:faceFlip,flash,trail,transform,color,phase,
+ return {key,authored,state,type,sx:clamp(sx,.72,1.35),sy:clamp(sy,.72,1.35),lift,angle,flip:faceFlip,flash,trail,transform,color,phase,
   x:e.x+hit*finite(e.impactX)/d*5,y:e.y-lift-finite(e.air)+hit*finite(e.impactY)/d*5,size:e.r*2.45*phaseScale};
 }
 const memories=new WeakMap();
@@ -156,8 +158,12 @@ export function drawEnemyMotion(scene,g,e,shadow,{reduced=false}={}){
   attackAt:prior&&prior.attack===e.attack?prior.attackAt:g.t};
  record.stateAge=clamp(g.t-record.stateSince,0,10);record.attackAge=record.attack?g.t-record.attackAt:10;
  const pose=enemyMotionPose(e,g,record,reduced);
- const key=scene.textures.exists(pose.key)?pose.key:baseKey(e,g);
- const img=scene.imageFor('enemy',e.id,key);
+ const authored=pose.authored,frame=authored&&enemyAuthoredFrame(scene.textures,authored.key,authored.frame);
+ const key=frame?authored.key:scene.textures.exists(pose.key)?pose.key:baseKey(e,g);
+ const img=scene.imageFor('enemy',e.id,key,frame||undefined);
+ // Real pose drawings replace exaggerated whole-sprite distortions. Preserve
+ // model position, body depth, hit impulse and stage-specific phase art.
+ if(frame){pose.sx=1+(pose.sx-1)*.16;pose.sy=1+(pose.sy-1)*.16;pose.angle*=.20;pose.size*=authored.scale;}
  // Reset each frame because the pool reuses scaled, tinted sprites.
  scene.sized(img,pose.size,pose.size);
  img.setDisplaySize(img.displayWidth*pose.sx,img.displayHeight*pose.sy)
@@ -166,14 +172,18 @@ export function drawEnemyMotion(scene,g,e,shadow,{reduced=false}={}){
  if(e.frozen>0)img.setTint(0xa3e6ff);else if(e.impact>.105||e.flash>.135)img.setTint(0xffe4bf);else if(e.slow>0)img.setTint(0xc3eefd);else img.clearTint();
  if(shadow){
   const airborne=(finite(e.air)+Math.max(0,pose.lift))/Math.max(1,e.r*2);
-  shadow.fillStyle(0x608454,clamp(.18-airborne*.10,.06,.18)).fillEllipse(e.x,e.y+e.r*.65,e.r*1.9*(1-airborne*.3),e.r*.55);
+  // Keep ice/coral silhouettes distinct on their very light painted floors.
+  // Two restrained ground-level layers, never a glowing hazard circle.
+  const cool=g.stage?.chapter>=3,shade=cool?0x3d506d:0x608454,alpha=clamp((cool?.28:.18)-airborne*.12,.06,.28);
+  shadow.fillStyle(shade,alpha*.45).fillEllipse(e.x,e.y+e.r*.67,e.r*2.08*(1-airborne*.3),e.r*.68);
+  shadow.fillStyle(shade,alpha*.74).fillEllipse(e.x,e.y+e.r*.65,e.r*1.78*(1-airborne*.3),e.r*.46);
   drawTrail(shadow,e,pose,record);
   if(pose.transform>0){ // a few diamonds close to the body: not a hazard ring
    const k=reduced?4:8,a=Math.sin(pose.transform*Math.PI)*.85;
    for(let i=0;i<k;i++){const q=i*TAU/k+pose.transform*1.2,x=e.x+Math.cos(q)*e.r*1.25,y=e.y+Math.sin(q)*e.r*1.05,r=3+4*a;shadow.fillStyle(i%2?pose.color:0xffffff,a).fillTriangle(x-r,y,x,y-r*2,x+r,y).fillTriangle(x-r,y,x,y+r*2,x+r,y);}
   }
  }
- m.records.set(e.id,{...record,enemy:e,pose,key});return pose;
+ m.records.set(e.id,{...record,enemy:e,pose,key,frame:frame||undefined});return pose;
 }
 /** Capture the short rescue/dissolve after the model has removed an enemy.
  * This is a visual ghost in the sprite pool; never a live collision target. Call
@@ -186,13 +196,13 @@ export function finishEnemyMotionFrame(scene,g,seen,{reduced=false,visualAge=0}=
   const e=rec.enemy;
   if(g.t-rec.time>.45||!e||!g.effects?.some(f=> (f.type==='rescue'||f.type==='elite-reward'||f.type==='boss-reward')&&Math.hypot(f.x-rec.x,f.y-rec.y)<e.r+14))continue;
   if(m.ghosts.size>=24)m.ghosts.delete(m.ghosts.keys().next().value);
-  m.ghosts.set(id,{key:rec.key,pose:rec.pose,x:rec.x,y:rec.y,born:g.t,visualBorn:visualAge,boss:e.kind==='boss',elite:eliteKinds.has(e.kind)});
+  m.ghosts.set(id,{key:rec.key,frame:rec.frame,pose:rec.pose,x:rec.x,y:rec.y,born:g.t,visualBorn:visualAge,boss:e.kind==='boss',elite:eliteKinds.has(e.kind)});
  }
  for(const [id,d] of m.ghosts){
   const f=clamp((g.t-d.born+Math.max(0,visualAge-d.visualBorn))/(reduced?.2:d.boss?.72:d.elite?.48:.36),0,1);
   if(f>=1){m.ghosts.delete(id);continue;}
   const k='enemy-ghost-'+id;seen.add(k);
-  const ghost=scene.imageFor('enemy',k,d.key),s=d.pose.size*(1+.13*Math.sin(f*Math.PI))*(1-Math.pow(f,1.7)*.8);
+  const ghost=scene.imageFor('enemy',k,d.key,d.frame),s=d.pose.size*(1+.13*Math.sin(f*Math.PI))*(1-Math.pow(f,1.7)*.8);
   scene.sized(ghost,s,s);
   ghost.setPosition(d.x,d.y-f*(reduced?4:15)).setDepth(10).setFlipX(d.pose.flip).setRotation(0)
    .setAlpha((1-f)*.76).setTint(0xffe4b0);

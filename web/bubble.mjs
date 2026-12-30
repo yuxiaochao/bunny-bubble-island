@@ -1,3 +1,4 @@
+import {enemyAuthoredAssets,warmEnemyAuthoredArt} from './bubble-v62-enemy-sprites.mjs?v=542';
 import {drawCombatFeedback,drawDashTrail} from './bubble-v61-combat-fx.mjs?v=542';
 import {drawCardGrace,drawFusionPulse} from './bubble-v59-battle-fx.mjs?v=542';
 import {spineCharacterSupported,spineReady,canLoadSpineBear,prepareSpineBear,visibleSpineBear} from './bubble-spine-bear.mjs?v=550';
@@ -190,7 +191,9 @@ async function start(practice=false,stageId=profile.stage,mastery=false,route=fa
   loadingRun=[practice,stageId,mastery,route,duel];loadingBusy=true;loadingProgress=0;loadingError=false;loadingVisibleAt=performance.now();setView('loading');
   const paint=value=>{loadingProgress=Math.max(loadingProgress,value);paintLoading(overlay,loadingProgress,{walkReady:walkReady(),winReady:imagePool.has(asset('bear-win'))});};
   const rigLoad=needsSpine?prepareSpineBear(scene,selected.hero):Promise.resolve(preferSpine&&spineReady(scene,selected.hero));
-  const result=await prepareAssets(scene.textures,requested,uiAssets,imagePool,loadAsset,value=>paint(needsSpine?value*.76:value));
+  const required=prepareAssets(scene.textures,requested,uiAssets,imagePool,loadAsset,value=>paint(needsSpine?value*.76:value));
+  void warmEnemyAuthoredArt(scene.textures,imagePool,asset,enemyAuthoredAssets(stageId,practice));
+  const result=await required;
   const rigOk=await rigLoad;let failed=[...result.failed];
   // A failed or unsupported runtime must still enter battle with the full
   // authored legacy fitted atlas. Successful Spine runs request only the
@@ -205,6 +208,7 @@ async function start(practice=false,stageId=profile.stage,mastery=false,route=fa
   }
   loadingBusy=false;
  }
+ void warmEnemyAuthoredArt(scene.textures,imagePool,asset,enemyAuthoredAssets(stageId,practice));
  loadingRun=null;loadingError=false;
  runReward=0;runAdventure=null;runGear=null;runSettled=false;outcomeElapsed=0;runFirst=false;runChallenges=[];runGarden=[];runDiscoveries=[];runMastery=false;runCommission=null;runExpedition=null;runTrial=0;runDuel=null;runContract=null;runRecordRewards=[];
  if(!practice&&!expedition&&!duel&&!mastery){profile=saveProfile(selectStage(readProfile(),stageId));mapIsland=STAGE(stageId).chapter;}
@@ -261,10 +265,10 @@ function sync(){
  if(hudCache.changed('dashPercent',dashPercent))dash.style.setProperty('--dash-fill',dashPercent+'%');
  const boss=g.enemies.find(e=>e.kind==='boss'&&e.hp>0),bossShown=!!boss&&view==='play',bar=$('#bossbar');
  if(hudCache.changed('bossShown',bossShown))bar.hidden=!bossShown;
- if(boss&&hudCache.changed('boss',boss.id+'/'+boss.hp+'/'+boss.shield+'/'+boss.bossPhase+'/'+(boss.wardIds?.length||0))){$('#boss-name').textContent='👑 '+(g.stage?.bossName||'果冻国王');$('#boss-fill').style.width=Math.max(0,boss.hp/boss.max*100)+'%';$('#boss-state').textContent=g.stage?.chapter>=2?(boss.shield?(boss.wardIds?.length?'护卫结界':'阶段转换'):'阶段 '+boss.bossPhase+'/'+g.stage.bossPhases):(boss.shield?'泡泡盾':'挑战中');bar.classList.toggle('mush-boss',g.stage?.chapter>=2);}
+ if(boss&&hudCache.changed('boss',boss.id+'/'+boss.hp+'/'+boss.shield+'/'+boss.bossPhase+'/'+(boss.wardIds?.length||0))){$('#boss-name').textContent=g.stage?.bossName||'果冻国王';$('#boss-fill').style.width=Math.max(0,boss.hp/boss.max*100)+'%';$('#boss-state').textContent=g.stage?.chapter>=2?(boss.shield?(boss.wardIds?.length?'护卫结界':'阶段转换'):'阶段 '+boss.bossPhase+'/'+g.stage.bossPhases):(boss.shield?'泡泡盾':'挑战中');bar.classList.toggle('mush-boss',g.stage?.chapter>=2);bar.dataset.phases=String(g.stage?.bossPhases||1);bar.dataset.shield=boss.shield?'true':'false';}
  const meter=$('#chain-meter'),chain=view==='play'&&g.comboCount>=2?g.comboCount:0;
  if(hudCache.changed('chain',chain)){meter.hidden=!chain;if(chain)meter.textContent='🌈 '+chain+' 连锁！';}
- const t=Math.max(0,Math.ceil(g.end-g.t-1e-7)),[lo,hi]=xpRange(g),hint=view==='play'&&!g.duel&&profile.runs===0&&g.t<9&&!g.hasMoved;if(hudCache.changed('firstHint',hint))$('#first-hint').hidden=!hint;
+ const t=Math.max(0,Math.ceil(g.end-g.t-1e-7)),[lo,hi]=xpRange(g),hint=view==='play'&&!g.duel&&profile.runs===0&&profile.stageClears.length===0&&g.t<9&&!g.hasMoved;if(hudCache.changed('firstHint',hint))$('#first-hint').hidden=!hint;
  if(hudCache.changed('clock',t))$('#clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');if(hudCache.changed('clockUrgency',t<=10))$('#clock').parentElement.classList.toggle('time-urgent',t<=10);
  if(hudCache.changed('health',p.hp+'/'+p.maxHP)){const health=$('#health'),dense=p.maxHP>5;health.classList.toggle('health-dense',dense);health.innerHTML=dense?`<img class="health-heart" src="${asset('heart')}" alt=""><span class="health-number"><b>${Math.max(0,p.hp)}</b><small>/${p.maxHP}</small><i class="health-track" aria-hidden="true"><em style="width:${Math.max(0,Math.min(100,p.hp/p.maxHP*100))}%"></em></i></span>`:Array.from({length:p.maxHP},(_,i)=>`<img src="${asset('heart')}" alt="" class="${i>=p.hp?'empty':''}">`).join('');health.setAttribute('aria-label',`爱心 ${p.hp}/${p.maxHP}`);}
  if(hudCache.changed('stars',g.xp))$('#score').textContent=g.xp;
@@ -289,7 +293,7 @@ class BubbleScene extends Phaser.Scene{
  refreshCamera(){this.cameras.main.setZoom(dims.pixel).centerOn(W/2,dims.height/2);this.bg.setDisplaySize(W,dims.height).setPosition(W/2,dims.height/2);this.drawMemo='';}
  releaseImage(group,img){img.setVisible(false).setActive(false);const pool=this.pools[group];if(pool.length<this.poolLimits[group])pool.push(img);else img.destroy();}
  clearDynamic(){resetEnemyMotion(this);for(const [group,bucket] of Object.entries(this.maps)){for(const image of bucket.values())this.releaseImage(group,image);bucket.clear();}this.effects?.clear();this.warning?.clear();this.tracer?.clear();this.guardShell?.setVisible(false);}
- imageFor(group,id,key){const frame=group==='enemy'?enemyBodyFrame(this.textures,key):undefined;let img=this.maps[group].get(id);if(!img){img=this.pools[group].pop()||this.add.image(0,0,key,frame);img.setTexture(key,frame).setVisible(true).setActive(true).setAlpha(1).setRotation(0).setFlip(false,false).clearTint();this.maps[group].set(id,img);}else if(img.texture.key!==key||frame&&img.frame?.name!==frame)img.setTexture(key,frame);return img;}
+ imageFor(group,id,key,requestedFrame){const frame=requestedFrame??(group==='enemy'?enemyBodyFrame(this.textures,key):undefined);let img=this.maps[group].get(id);if(!img){img=this.pools[group].pop()||this.add.image(0,0,key,frame);img.setTexture(key,frame).setVisible(true).setActive(true).setAlpha(1).setRotation(0).setFlip(false,false).clearTint();this.maps[group].set(id,img);}else if(img.texture.key!==key||frame&&img.frame?.name!==frame)img.setTexture(key,frame);return img;}
  prune(group,seen){for(const [id,img] of this.maps[group])if(!seen.has(id)){this.releaseImage(group,img);this.maps[group].delete(id);}}
  sized(img,w,h){const ar=img.width/img.height;if(w/h>ar)img.setDisplaySize(h*ar,h);else img.setDisplaySize(w,w/ar);return img;}
  draw(){if(!this.hero)return;if(menus.includes(view)){this.clearDynamic();clearEquipment(this);clearCharacterRig(this);clearHeroAwakening(this);this.hero.setVisible(false);this.landing.clear();return;}const p=g.player,lowPose=prefersReduced()||controls.quality==='economy',tp=view==='outcome'?null:terrainHeroPose(g,{reduced:lowPose});// The hidden anchor carries the original world position/pose; all visible

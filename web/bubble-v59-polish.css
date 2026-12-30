@@ -119,3 +119,17 @@
 /* Selection and fusion are the same modal sequence; no white-screen jump. */
 .overlay.choice.fusion-moment{background:radial-gradient(ellipse at 50% 44%,#5f527f95,#352b4bb8 90%);backdrop-filter:blur(2px)}
 @media(prefers-reduced-motion:reduce){.overlay.choice.fusion-moment{backdrop-filter:none}}
+
+/* V62: keep the left mid-lower touch position, but do not let the busy map
+   wash out the readable cooldown state. Boss phase ticks reflect real HP gates. */
+.game-shell #dash-button{color:#654b87;background:linear-gradient(#fffaf0,#e5ddef);border-color:#9d8bb9;box-shadow:0 3px 0 #51467460,0 1px 8px #332d5540}
+.game-shell #dash-button:disabled{opacity:.92;filter:none;background:linear-gradient(#f9f7f1,#d9d2e5);color:#635676}
+.game-shell #dash-button.dash-ready{background:linear-gradient(#fffef3,#d2eee3);color:#386d65;border-color:#68a497;box-shadow:0 3px 0 #4a8b8260,0 0 8px #9fd2b077}
+.game-shell #dash-button::after{background:conic-gradient(#55aa91 var(--dash-fill),#62527766 0)}
+.game-shell #dash-button small{font-size:11px;line-height:1.15;color:inherit}
+#bossbar .boss-track{position:relative;border:1px solid #d79ab3;background:#f0dbe1}
+#bossbar .boss-track::after{content:"";position:absolute;inset:0;pointer-events:none}
+#bossbar[data-phases="2"] .boss-track::after{background:linear-gradient(90deg,transparent 49%,#fff6ed 49%,#fff6ed 51%,transparent 51%)}
+#bossbar[data-phases="3"] .boss-track::after{background:linear-gradient(90deg,transparent 32.5%,#fff6ed 32.5%,#fff6ed 34%,transparent 34%,transparent 65%,#fff6ed 65%,#fff6ed 66.5%,transparent 66.5%)}
+#bossbar[data-shield="true"] #boss-state{color:#514c82;background:#e7e3f9;border-radius:6px;padding:2px 4px}
+#bossbar #boss-name::before{content:"";display:inline-block;width:14px;height:14px;margin-right:3px;vertical-align:-3px;background:url("./bubble-assets/ui-v40-crown.webp") center/contain no-repeat}
