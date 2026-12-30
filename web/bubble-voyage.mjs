@@ -1,4 +1,4 @@
-import {normalizeEquipment} from './bubble-equipment.mjs?v=54';
+import {normalizeEquipment} from './bubble-equipment.mjs?v=541';
 /** V28–31: each node is a real encounter, and each trip is a persisted run. */
 export const VOYAGE_NODES={
  rest:{name:'露水泉',art:'garden-pond',path:'calm',detail:'+2 爱心 / 满心加盾',cost:0,stars:0,seeds:0},

@@ -10,6 +10,11 @@ export const fittedTextures=Array.from({length:BAKED.pages},(_,i)=>'fitted-motio
 const S=BAKED.scale,RX=218*S,RY=454*S;
 const parts=['wings','cape','tail','leg-l','leg-r','body','arm-l','head','helmet','focus','arm-r'];
 const valid=['frost','thunder','star','guardian'];
+// Same tailoring in the wardrobe and in battle. Short, softly rounded paws
+// attach beneath the hip/hem rather than showing a detached knee joint.
+export const FITTED_LEG_Y=.78, FITTED_LEG_SHIFT=-5;
+export const isFittedLeg=slot=>slot==='leg-l'||slot==='leg-r';
+export const fittedLegBox=(a,slot)=>isFittedLeg(slot)?{y:a[6]+FITTED_LEG_SHIFT,h:a[4]*FITTED_LEG_Y}:{y:a[6],h:a[4]};
 export const fittedSupported=(hero,kit)=>!!FITTED_DATA[hero]&&Object.values(kit||{}).filter(Boolean).every(id=>valid.includes(id.split('-')[0]));
 export function fittedTextureIds(hero,slots){
  const data=FITTED_DATA[hero];if(!data)return [];const keys=textureKeys(hero);
@@ -46,8 +51,8 @@ export function fittedPose(g,{terrain=null,outcome=false}={}){
   let left=0,right=0,top=0,bottom=0;
   for(const action of data.actions)for(let i=0;i<data.count;i++){
    const plan=fittedPlan(kit,action,i,hero);
-   for(const name of Object.values(plan)){const a=data.frames[action+'-'+i+'/'+name];if(!a)continue;
-    left=Math.min(left,a[5]-RX);right=Math.max(right,a[5]+a[3]-RX);top=Math.min(top,a[6]-RY);bottom=Math.max(bottom,a[6]+a[4]-RY);
+   for(const [slot,name] of Object.entries(plan)){const a=data.frames[action+'-'+i+'/'+name];if(!a)continue;const leg=fittedLegBox(a,slot);
+    left=Math.min(left,a[5]-RX);right=Math.max(right,a[5]+a[3]-RX);top=Math.min(top,leg.y-RY);bottom=Math.max(bottom,leg.y+leg.h-RY);
    }
   }
   const x=Math.max(-left,right);const result={left:-x,right:x,top,bottom};envelopeCache.set(key,result);return result;
@@ -83,20 +88,20 @@ export function drawFitted(scene,g,opts={}){
  r.hero=hero;const p=g.player,base=scene.hero,pose=fittedPose(g,opts),plan=fittedPlan(kit,pose.action,pose.frame,hero),token=pose.action+'-'+pose.frame;
  const ss=(hero==='hero'?.165:hero==='cat'?.183:.19)/S;const clamp=(x)=>Math.max(.72,Math.min(1.36,x));
  const sx=ss*clamp((base.displayWidth||73)/73)*(p.face<0?-1:1),sy=ss*clamp((base.displayHeight||75.3)/75.3),angle=base.rotation||0;
- const safe=fittedSafePlacement(base.x,base.y,400,g.height||680,sx,sy,angle,fittedEnvelope(kit,hero));
+ const safe=fittedSafePlacement(base.x,base.y+8*sy,400,g.height||680,sx,sy,angle,fittedEnvelope(kit,hero));
  r.root.setPosition(safe.x,safe.y).setScale(sx,sy).setRotation(angle).setVisible(true);
  r.placement=safe;
  for(const slot of parts){
   const im=r.images[slot],name=slot==='head'&&pose.action==='idle'&&Math.floor(g.t*10)%37===36?'head-blink':plan[slot],key=token+'/'+name,a=data.frames[key];
   if(!a){im.setVisible(false);continue}
   if(im.frame.name!==key||im.texture.key!==keys[a[0]])im.setTexture(keys[a[0]],key);
-  im.setPosition(a[5]-RX,a[6]-RY).setVisible(true);
+  const leg=fittedLegBox(a,slot);im.setPosition(a[5]-RX,leg.y-RY).setScale(1,isFittedLeg(slot)?FITTED_LEG_Y:1).setVisible(true);
   if(p.hurt>0)im.setTint(0xffc6cb);else im.clearTint();
  }
  // Brief equipment-local accents based on real cast timer and actual equipped focus.
  const fx=r.fx;fx.clear();const sockets=data.sockets[token],loc=([x,y])=>[x*S-RX,y*S-RY],tip=loc(sockets.tip),chest=loc(sockets.chest);
  if(!opts.reduced&&p.moving&&kit.boots==='frost-boots'){
-  for(let j=0;j<3;j++){const age=(g.t*2+j/3)%1,foot=loc(j%2?sockets.leftFoot:sockets.rightFoot),x=foot[0]-age*10,y=foot[1]+age*2,z=1.3*(1-age)+.35;fx.fillStyle(0xbcefff,(1-age)*.65);fx.fillTriangle(x-z,y,x,y-z*1.6,x+z,y);fx.fillTriangle(x-z,y,x,y+z*1.2,x+z,y);}
+  for(let j=0;j<3;j++){const age=(g.t*2+j/3)%1,foot=loc(j%2?sockets.leftFoot:sockets.rightFoot),fr=data.frames[token+'/'+plan[j%2?'leg-l':'leg-r']],x=foot[0]-age*10,y=fr?(fr[6]-RY)+(foot[1]-(fr[6]-RY))*FITTED_LEG_Y+FITTED_LEG_SHIFT+age*2:foot[1]+age*2,z=1.3*(1-age)+.35;fx.fillStyle(0xbcefff,(1-age)*.65);fx.fillTriangle(x-z,y,x,y-z*1.6,x+z,y);fx.fillTriangle(x-z,y,x,y+z*1.2,x+z,y);}
  }
  if(!opts.reduced&&kit.armor==='thunder-armor'&&p.cast>0){fx.lineStyle(1,0xffe094,.7);fx.lineBetween(chest[0]-4,chest[1]-1,chest[0]-1,chest[1]-5);fx.lineBetween(chest[0]-1,chest[1]-5,chest[0]+1,chest[1]-3);fx.lineBetween(chest[0]+1,chest[1]-3,chest[0]+4,chest[1]-6);}
  if(!opts.reduced&&p.cast>0&&plan.focus){

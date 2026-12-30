@@ -1,12 +1,12 @@
-import {featureAllowed} from './bubble-adventurer.mjs?v=54';
-import {VOYAGE_NODES,voyageOptions,voyageAvailable,voyageDecisions,voyageTerms,voyageNodeAffordable} from './bubble-voyage.mjs?v=54';
-import {CARDS} from './bubble-model.mjs?v=54';
+import {featureAllowed} from './bubble-adventurer.mjs?v=541';
+import {VOYAGE_NODES,voyageOptions,voyageAvailable,voyageDecisions,voyageTerms,voyageNodeAffordable} from './bubble-voyage.mjs?v=541';
+import {CARDS} from './bubble-model.mjs?v=541';
 /** Visual navigation only. Existing unlock, route, reward and save logic stays authoritative. */
-import {ISLANDS,CHAPTERS,STAGE,stagesOf,nextStage,unlockedStage,chapterCleared,BESTIARY} from './bubble-chapters.mjs?v=54';
-import {PATHS,BOONS,expeditionAvailable,PROFESSIONS} from './bubble-expedition.mjs?v=54';
-import {highestTier} from './bubble-trials.mjs?v=54';
-import {WEAPONS} from './bubble-weapons.mjs?v=54';
-import {uiAsset as asset} from './bubble-assets-plan.mjs?v=54';
+import {ISLANDS,CHAPTERS,STAGE,stagesOf,nextStage,unlockedStage,chapterCleared,BESTIARY} from './bubble-chapters.mjs?v=541';
+import {PATHS,BOONS,expeditionAvailable,PROFESSIONS} from './bubble-expedition.mjs?v=541';
+import {highestTier} from './bubble-trials.mjs?v=541';
+import {WEAPONS} from './bubble-weapons.mjs?v=541';
+import {uiAsset as asset} from './bubble-assets-plan.mjs?v=541';
 const art=id=>`<img src="${asset(id)}" alt="" draggable="false">`;
 const bg=id=>`--terrain:url('${asset(id)}')`;
 const positions=[{x:25,y:18},{x:74,y:46},{x:29,y:73}];

@@ -1,5 +1,5 @@
 # 兔兔泡泡岛 · AWS Amplify Gen 3
-当前版本：V54（三角色独立骨骼蒙皮、十二套装备及全动作换装）。正式入口：https://bunny-bubble-island.amplify.app/ 。
+当前版本：V54.1（三角色独立骨骼蒙皮、十二套装备及全动作换装）。正式入口：https://bunny-bubble-island.amplify.app/ 。
 
 GitHub main 通过独立 OIDC 发布角色自动完成测试、构建与 AWS Amplify 东京区域部署。游戏原有云存档接口和独立排行榜服务保持不变；未使用浏览器中的 AWS 密钥。详见 [自动发布](docs/aws-automated-deploy.md) 与 [V50 验收](docs/v50-acceptance.md)。
 
