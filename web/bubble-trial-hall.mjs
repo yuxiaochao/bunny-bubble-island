@@ -33,7 +33,7 @@ function stageWaypoints(profile,island,selected){
 }
 function stagePoster(profile,stage){
  const unlocked=duelAllowed(profile,stage.id),tier=highestTier(profile,stage.id);
- return `<header class="trial-hall-poster ${unlocked?'':'locked'}" style="--trial-terrain:url('${asset(stage.map)}')"><span class="trial-poster-glow" aria-hidden="true"></span><div class="trial-poster-info"><span class="trial-poster-code">${stage.id}</span><h3>${stage.name}</h3><div class="trial-poster-progress" aria-label="试炼完成 ${tier}/3"><span class="trial-poster-stars" aria-hidden="true">${[1,2,3].map(n=>`<i class="${n<=tier?'done':''}">★</i>`).join('')}</span><b>${tier}/3</b></div>${unlocked?'':'<span class="trial-poster-lock">🔒 主线通关后开启</span>'}</div>${art(stage.bossArt,'trial-poster-boss')}</header>`;
+ return `<header class="trial-hall-poster ${unlocked?'':'locked'}" style="--trial-terrain:url('${asset(stage.map)}')"><span class="trial-poster-glow" aria-hidden="true"></span><div class="trial-poster-info"><span class="trial-poster-code">${stage.id} · 不带装备</span><h3>${stage.name}</h3><div class="trial-poster-progress" aria-label="试炼完成 ${tier}/3"><span class="trial-poster-stars" aria-hidden="true">${[1,2,3].map(n=>`<i class="${n<=tier?'done':''}">★</i>`).join('')}</span><b>${tier}/3</b></div>${unlocked?'':'<span class="trial-poster-lock">🔒 主线通关后开启</span>'}</div>${art(stage.bossArt,'trial-poster-boss')}</header>`;
 }
 const tierCue={1:'敌人更强',2:'更多精英',3:'−1心 · 星阵'};
 const tierArt=(stage,n)=>n===1?'star':n===2?({1:'angry-elite',2:'mush-elite',3:'ice-elite',4:'coral-elite'}[stage.chapter]||'angry-elite'):'heart';
@@ -46,7 +46,7 @@ function tierSelector(profile,stage){
 }
 function duelButton(profile,stage){
  const unlocked=duelAllowed(profile,stage.id),count=duelCount(profile,stage.id),weapon=WEAPONS[profile.selected?.bubble]||WEAPONS.star;
- return `<button class="trial-hall-duel ${unlocked?'':'locked'}" data-duel="${stage.id}" ${unlocked?'':'disabled'} aria-label="首领擂台 ${stage.name}，80 秒，最多受击 3 次，已有 ${count}/5 种武器徽记，${unlocked?'进入挑战':'未解锁'}">${art(weapon.evoArt,'trial-duel-art')}<span class="trial-duel-info"><b>首领擂台</b><small>80 秒 · 最多受击 3 次</small></span><span class="trial-duel-record"><b>${count}/5</b><small>徽记</small></span><span class="trial-duel-arrow" aria-hidden="true">${unlocked?art('ui-v40-play'):'🔒'}</span></button>`;
+ return `<button class="trial-hall-duel ${unlocked?'':'locked'}" data-duel="${stage.id}" ${unlocked?'':'disabled'} aria-label="首领擂台 ${stage.name}，80 秒，最多受击 3 次，已有 ${count}/5 种武器徽记，${unlocked?'进入挑战':'未解锁'}">${art(weapon.evoArt,'trial-duel-art')}<span class="trial-duel-info"><b>首领擂台</b><small>不带装备 · 80 秒 · 最多受击 3 次</small></span><span class="trial-duel-record"><b>${count}/5</b><small>徽记</small></span><span class="trial-duel-arrow" aria-hidden="true">${unlocked?art('ui-v40-play'):'🔒'}</span></button>`;
 }
 export function renderTrialHall(profile,{island=1,stageId=null,tabs}={}){
  const zone=islandFor(island),stage=STAGE(selectTrialStage(profile,zone.id,stageId));

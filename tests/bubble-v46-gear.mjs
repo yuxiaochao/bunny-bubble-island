@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGame,advance,addEnemy} from '../dist/bubble-model.mjs';
-import {EQUIPMENT_SETS,EQUIPMENT_ITEMS,EQUIPMENT_SLOTS,normalizeEquipment,equipmentEffects,claimStarterEquipment,selectEquipmentHunt,equipItem,chooseSpecialization,settleEquipment,renderEquipment,drawEquipmentEffect} from '../web/bubble-equipment.mjs';
+import {EQUIPMENT_SETS,EQUIPMENT_ITEMS,EQUIPMENT_SLOTS,normalizeEquipment,equipmentEffects,claimStarterEquipment,selectEquipmentHunt,equipItem,chooseSpecialization,settleEquipment,renderEquipment,renderEquipmentDetail,drawEquipmentEffect} from '../web/bubble-equipment.mjs';
 import {normalizeVoyageEquipment,captureCarry} from '../dist/bubble-voyage.mjs';
 import {homePortrait} from '../dist/bubble-assets-plan.mjs';
 import {majorEffect} from '../dist/bubble-controls.mjs';
@@ -53,7 +53,7 @@ test('V46 targeted gear drops are one unique item per successful run with unlock
  assert.equal(captureCarry(g).equipment.slots.helmet,'guardian-helmet');assert.equal(normalizeVoyageEquipment(g.equipmentSnapshot).hunt,'frost');
 });
 test('V46 four playstyle tabs, all six ghosted empty slot illustrations and complete modular full-set wardrobe',()=>{
- const p={selected:{hero:'cat'}};const empty=renderEquipment(p,{selectedSet:'star'});assert.equal((empty.match(/data-equipment-set=/g)||[]).length,4);assert.equal((empty.match(/gear-slot-empty-art/g)||[]).length,6);assert.match(empty,/gear-star-helmet.webp/);assert.match(empty,/连续命中 → 蓄能星爆/);
+ const p={selected:{hero:'cat'}};const empty=renderEquipment(p,{selectedSet:'star'});assert.equal((empty.match(/data-equipment-set=/g)||[]).length,4);assert.equal((empty.match(/gear-slot-empty-art/g)||[]).length,6);assert.match(empty,/gear-star-helmet.webp/);assert.match(empty,/data-equipment-bonus="star"/);assert.match(renderEquipmentDetail(p,{type:"set",id:"star"}),/连续命中蓄能/);
  for(const set of ['star','guardian'])for(const hero of ['hero','bear','cat']){
   const p={selected:{hero},equipment:kit(set,slots,set)};const markup=renderEquipment(p,{tab:'jobs'});assert.match(markup,new RegExp('data-fitted-portrait="'+set+'-armor-body"'));const wardrobe=renderEquipment(p);assert.match(wardrobe,new RegExp('data-fitted-art="'+set+'-helmet"'));assert.match(wardrobe,new RegExp('data-fitted-art="'+set+'-armor-body"'));assert.match(wardrobe,/data-fitted-art="head-idle"/);assert.equal(homePortrait(p),'job-'+set+'-'+hero);assert.doesNotMatch(markup,/data-action="hero-awakening"/);
  }

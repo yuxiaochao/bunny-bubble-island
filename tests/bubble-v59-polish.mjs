@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {cardGracePose,drawCardGrace,drawFusionPulse} from '../web/bubble-v59-battle-fx.mjs';
 import {captureMenuScroll,restoreMenuScroll} from '../web/bubble-menu-stability.mjs';
-import {renderEquipment} from '../web/bubble-equipment.mjs';
+import {renderEquipment,renderEquipmentDetail} from '../web/bubble-equipment.mjs';
 import {normalizeProfile} from '../web/bubble-progress.mjs';
 test('post-card protection draws only for the real grace timer and follows the clamped avatar location',()=>{
  const p={x:10,y:20,cardGrace:.8,guard:1};assert.deepEqual(cardGracePose(p,2,{x:33,y:44},true),{x:33,y:44,fade:1,phase:0,progress:1});
@@ -14,9 +14,9 @@ test('same-view refresh restores focused control and nested horizontal scroll wi
  const newInner={scrollTop:0,scrollLeft:0},button={disabled:false,getAttribute:k=>k==='data-equipment-set'?'thunder':null,focus:o=>{assert.equal(o.preventScroll,true);focused=true}};
  const fresh={scrollTop:0,querySelector:q=>q==='.gear-scroll'?newInner:null,querySelectorAll:()=>[button]};restoreMenuScroll(fresh,captureMenuScroll(old));assert.ok(focused);assert.equal(fresh.scrollTop,4);assert.equal(newInner.scrollTop,82);assert.equal(newInner.scrollLeft,17);
 });
-test('workshop exposes clicked state and explicit remove marker only on worn slots',()=>{
+test('workshop opens item details; only worn items provide explicit remove action',()=>{
  const p=normalizeProfile({stageClears:['1-1'],equipment:{owned:['frost-helmet'],slots:{helmet:'frost-helmet'},starter:true}});
- const html=renderEquipment(p,{tab:'gear',selectedSet:'frost'});assert.match(html,/data-equipment-set="frost" aria-pressed="true"/);assert.equal((html.match(/class="gear-remove"/g)||[]).length,1);
+ const html=renderEquipment(p,{tab:'gear',selectedSet:'frost'});assert.match(html,/data-equipment-set="frost" aria-pressed="true"/);assert.doesNotMatch(html,/data-equipment-unequip=/);assert.equal((html.match(/data-equipment-slot=/g)||[]).length,6);assert.match(renderEquipmentDetail(p,{type:"item",id:"frost-helmet"}),/data-equipment-unequip="helmet"/);assert.doesNotMatch(renderEquipmentDetail(p,{type:"item",id:"frost-boots"}),/data-equipment-unequip=/);
 });
 test('V59 visual layer, reveal state and result portrait are connected without game model changes',()=>{
  const src=fs.readFileSync(new URL('../web/bubble.mjs',import.meta.url),'utf8'),index=fs.readFileSync(new URL('../web/index.html',import.meta.url),'utf8');assert.match(index,/bubble-v59-polish\.css/);assert.match(src,/setAttribute\('aria-busy','false'\)/);assert.match(src,/result-hero-copy/);assert.match(src,/drawCardGrace\(fx,p,g\.t,fit,low\)/);assert.match(src,/time-urgent/);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {EQUIPMENT_ITEMS,EQUIPMENT_ART,EQUIPMENT_SLOTS,normalizeEquipment,claimStarterEquipment,selectEquipmentHunt,equipItem,unequipItem,chooseSpecialization,equipmentEffects,settleEquipment,initEquipment,onEquipmentHit,onEquipmentDash,onEquipmentGuard,equipmentAppearance,equipmentTextureIds,renderEquipment,renderEquipmentRewards,drawEquipmentEffect,drawEquipmentProjectile,drawEquipment,clearEquipment} from '../web/bubble-equipment.mjs';
+import {EQUIPMENT_ITEMS,EQUIPMENT_ART,EQUIPMENT_SLOTS,normalizeEquipment,claimStarterEquipment,selectEquipmentHunt,equipItem,unequipItem,chooseSpecialization,equipmentEffects,settleEquipment,initEquipment,onEquipmentHit,onEquipmentDash,onEquipmentGuard,equipmentAppearance,equipmentTextureIds,renderEquipment,renderEquipmentDetail,renderEquipmentRewards,drawEquipmentEffect,drawEquipmentProjectile,drawEquipment,clearEquipment} from '../web/bubble-equipment.mjs';
 const profile=set=>({stars:3,selected:{hero:'hero'},equipment:{starter:true,owned:Object.values(EQUIPMENT_ITEMS).filter(i=>i.set===set).map(i=>i.id),slots:Object.fromEntries(EQUIPMENT_SLOTS.map(({id})=>[id,set+'-'+id])),jobs:[set],job:set,hunt:set}});
 const enemy=(id,x,y,extra={})=>({id,x,y,r:5,kind:'mint',hp:10,slow:0,frozen:0,...extra});
 const game=(extra={})=>({campaign:true,duel:false,mastery:false,practice:false,stageId:'1-1',player:{x:0,y:0,guard:0,dashCD:6},enemies:[],effects:[],events:[],stats:{},t:1,weapon:'ice',cards:[],...extra});
@@ -51,7 +51,7 @@ test('dash, guard and changeable careers use immutable snapshot; thunder dash ha
 });
 test('mixed set counts, local images, UI and reward indicators',()=>{
  const p=profile('thunder');p.equipment.owned.push('frost-helmet');const q=equipItem(p,'frost-helmet').profile;assert.deepEqual(equipmentEffects(q).sets,{frost:1,thunder:5,star:0,guardian:0});const look=equipmentAppearance(q);assert.equal(look.layers.length,6);assert.equal(look.layers.find(l=>l.slot==='helmet').key,'gear-frost-tiara');assert.equal(equipmentTextureIds(q).length,6);
- let markup=renderEquipment(q);assert.match(markup,/装备工坊/);assert.match(markup,/data-equipment-unequip="helmet"/);markup=renderEquipment(q,{tab:'jobs'});assert.match(markup,/冰霜法师/);assert.match(markup,/雷霆术士/);assert.doesNotMatch(markup,/data-action="hero-awakening"/);assert.match(renderEquipmentRewards({items:['frost-helmet'],jobs:['frost'],source:'elite'}),/精英宝箱/);
+ let markup=renderEquipment(q);assert.match(markup,/装备工坊/);assert.match(markup,/data-equipment-slot="helmet"/);assert.doesNotMatch(markup,/data-equipment-unequip=/);assert.match(renderEquipmentDetail(q,{type:"item",id:"frost-helmet"}),/data-equipment-unequip="helmet"/);assert.match(renderEquipmentDetail(q,{type:"item",id:"thunder-helmet"}),/data-equipment-equip="thunder-helmet"/);markup=renderEquipment(q,{tab:'jobs'});assert.match(markup,/冰霜法师/);assert.match(markup,/雷霆术士/);assert.doesNotMatch(markup,/data-action="hero-awakening"/);assert.match(renderEquipmentRewards({items:['frost-helmet'],jobs:['frost'],source:'elite'}),/精英宝箱/);
 });
 test('all 40 original equipment and job images have local files',()=>{assert.equal(EQUIPMENT_ART.length,40);for(const key of EQUIPMENT_ART)assert.ok(existsSync(new URL('../web/bubble-assets/'+key+'.webp',import.meta.url))||existsSync(new URL('../dist/bubble-assets/'+key+'.webp',import.meta.url)),key);});
 test('dedicated ice and thunder FX; projectile trails leave physical collisions unchanged',()=>{

@@ -1,0 +1,60 @@
+/* Game-like reward presentation with a clear first glance, and optional detail
+   tabs. No data is discarded or settled twice by switching tabs. */
+.illustrated-panel.result-v69{width:min(100%,440px);padding:11px;gap:8px;background:linear-gradient(160deg,#fff9e9,#fffdf5 70%,#f3e6fa);border-color:#e7d1a8}
+.result-v69 .result-hero{flex:none;position:relative;isolation:isolate;display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;gap:5px;margin:0;padding:8px 10px 7px 2px;min-height:162px;background:radial-gradient(ellipse at 24% 78%,#fff9d0,#ffe9a9 50%,#fff6dc 93%);overflow:hidden}
+.result-v69 .result-hero:before{content:"";position:absolute;z-index:-1;inset:6px;pointer-events:none;border:1px solid #fff9;border-radius:14px;background:radial-gradient(circle at 25% 56%,#fff9 0%,transparent 38%)}
+.result-v69 .result-hero .result-art,.result-v69 .result-hero .fitted-portrait.result-art{width:min(100%,138px);height:150px;max-width:100%;object-fit:contain;justify-self:center}
+.result-v69 .result-hero-copy{text-align:left}
+.result-v69 .result-hero h2{font-size:34px;line-height:1.08;color:#936328;text-shadow:0 1px #fff;margin:3px 0}
+.result-v69 .result-hero-copy p{font-size:12px;color:#886f50;line-height:1.3;margin:4px 0}
+.result-v69.result-lost .result-hero{background:radial-gradient(ellipse at 20% 70%,#fdf0ff,#eaddf6,#fff8eb)}
+.result-v69.result-lost .result-hero h2{color:#8863a6}
+.result-v69 .result-hero .reward-ribbon{display:grid;grid-template-columns:35px 1fr;align-items:center;justify-items:start;gap:0 4px;margin:7px 0 0;padding:4px 0;border:0;background:none;box-shadow:none;min-height:0;color:#a87932;text-align:left}
+.result-v69 .reward-ribbon>img{width:33px;height:33px;grid-row:1/3;object-fit:contain}.result-v69 .reward-ribbon>b{font-size:32px;line-height:1;color:#b07c2c;font-weight:950}.result-v69 .reward-ribbon>span{font-size:11px;color:#946c3a;line-height:1.2;overflow-wrap:anywhere}
+.result-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;background:#eee2f2;border:1px solid #dfcce9;border-radius:15px;flex:none}
+.result-tabs button{background:transparent;display:flex;justify-content:center;align-items:center;gap:4px;color:#765a90;box-shadow:none;border:1px solid transparent;border-radius:12px;min-height:36px;font-size:12px;padding:3px;min-width:0}
+.result-tabs button[aria-pressed=true]{background:#fffaf0;color:#79522d;border-color:#d9bf82;box-shadow:0 2px 0 #ddc898}
+.result-tabs img{width:23px;height:23px;object-fit:contain;flex:none}
+.result-v69 .result-scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:1px 1px 5px;scrollbar-width:thin}
+.result-content{display:grid;gap:7px;align-content:start;min-width:0}
+.result-content[hidden]{display:none!important}
+.result-v69 .adventure-reward{margin:0;background:#fff3d1;border:1px solid #ead49a;padding:6px 8px;border-radius:13px}
+.result-v69 .gear-reward{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:linear-gradient(155deg,#fff9ed,#f3e9fa);border:1px solid #dfc9ea;border-radius:16px;padding:8px;margin:0;align-items:stretch}
+.result-v69 .gear-reward>b{grid-column:1/-1;text-align:left;padding:0 2px;color:#765a92;font-size:15px}
+.result-v69 .gear-reward>span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;background:#fff9ed;border:1px solid #e9dabe;border-radius:12px;padding:5px 2px;font-size:11px;color:#6e5783}
+.result-v69 .gear-reward>span img{width:55px;height:55px;object-fit:contain;max-width:100%;max-height:55px}
+.result-v69 .gear-reward small{white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.25;font-size:10px}
+.result-v69 .result-build{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.result-v69 .result-build .result-weapon,.result-v69 .result-build .result-technique{background:#f4e9f9;border:1px solid #e0cae9;display:flex;flex-direction:column;min-height:100px;margin:0;padding:7px 4px;justify-content:center;align-items:center;text-align:center;border-radius:16px;font-size:12px;line-height:1.3}
+.result-v69 .result-build .result-weapon img,.result-v69 .result-build .result-technique img{width:52px;height:52px;object-fit:contain}
+.result-v69 .result-build .combo-book,.result-v69 .result-build .route-result{grid-column:1/-1;margin:0}
+.result-v69 .result-build .combo-book{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.result-v69 .result-build .fusion-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;gap:3px;padding:6px 4px;text-align:center;border-radius:13px}
+.result-v69 .result-build .fusion-chip img{width:42px;height:42px;object-fit:contain}.result-v69 .result-build .fusion-chip b{font-size:10px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.result-v69 .result-stats .result-quick-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:6px;background:none;padding:0}
+.result-v69 .result-stats .result-quick-stats>div{display:grid;justify-items:center;gap:3px;border:1px solid #e5d3bd;border-radius:15px;background:#fff5e2;padding:10px 3px}
+.result-v69 .result-stats .result-quick-stats b{font-size:24px}.result-v69 .result-stats .result-quick-stats img{width:34px;height:34px}
+.result-v69 .result-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding-top:7px;background:none;border-top:1px solid #e6d7b9}
+.result-v69 .result-actions .primary{grid-column:1/-1;text-align:center;justify-content:center;min-height:46px;font-size:18px}
+.result-v69 .result-actions .secondary,.result-v69 .result-actions .secondary:last-child:nth-child(even){grid-column:auto;min-height:53px;display:flex;flex-direction:column;gap:2px;border-radius:12px;padding:4px 1px;font-size:10px;letter-spacing:0;white-space:normal}
+.result-v69 .result-actions .secondary img,.result-action-symbol{width:23px;height:23px;object-fit:contain;font-style:normal;font-size:23px;line-height:1}
+.result-v69 .result-actions .back-action{grid-column:1/-1;flex-direction:row;font-size:13px;min-height:38px}
+@media(max-height:650px){.illustrated-panel.result-v69{gap:5px;padding:8px}.result-v69 .result-hero{min-height:118px;padding:4px 7px 4px 0;grid-template-columns:38% minmax(0,1fr)}.result-v69 .result-hero .result-art,.result-v69 .result-hero .fitted-portrait.result-art{width:90px;height:112px}.result-v69 .result-hero h2{font-size:27px}.result-v69 .result-hero-copy p{font-size:10px}.result-v69 .reward-ribbon>b{font-size:26px}.result-v69 .reward-ribbon>img{width:27px;height:27px}.result-v69 .result-hero .reward-ribbon{grid-template-columns:28px 1fr;margin-top:3px}.result-tabs button{min-height:30px}.result-tabs img{width:19px;height:19px}.result-v69 .gear-reward>span img{width:42px;height:42px;max-height:42px}.result-v69 .result-actions .primary{min-height:39px;font-size:16px}.result-v69 .result-actions .secondary{min-height:43px}.result-v69 .result-actions .secondary img,.result-action-symbol{width:20px;height:20px;font-size:20px}}
+
+/* Keep the panel and main actions in a stable position when changing tabs. */
+.illustrated-panel.result-v69{height:min(100%,640px)}
+.result-v69 .result-scroll{flex:1 1 0;min-height:0}
+.result-v69 .result-content:empty:before{content:"本局暂无额外战利品";display:grid;place-items:center;min-height:65px;color:#8b7895;font-size:12px;background:#f9f1e8;border:1px dashed #e4d6c4;border-radius:14px}
+
+/* On short phones keep the socket/inventory overview within the first viewport. */
+@media(max-height:650px){
+ .equipment-panel .gear-scroll{gap:3px}
+ .equipment-panel .gear-hero-panel{height:174px;min-height:174px}
+ .equipment-panel .gear-stat-panel>div{padding:3px 1px}
+ .equipment-panel .gear-set-toggles button{padding:3px 1px}
+ .equipment-panel .gear-set-toggles img{height:23px}
+ .equipment-panel .gear-bonus-summary{min-height:34px;padding:2px 5px}
+ .equipment-panel .gear-bonus-summary>img{height:25px;width:25px}
+ .equipment-panel .gear-collection-head{min-height:28px;padding:0}
+ .equipment-panel .gear-collection-head .secondary{min-height:28px;padding:3px 7px}
+}

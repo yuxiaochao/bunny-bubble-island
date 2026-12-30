@@ -13,7 +13,7 @@ try{
   const p=await c.newPage(),errors=[],failures=[];p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(url))failures.push(r.url())});
   await p.goto(url+'/game',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__uiLab?.ready,null,{timeout:50000});
   for(const f of F){
-   if(process.env.QA_FILTER&&!new RegExp(process.env.QA_FILTER).test(f.name))continue;if(smoke&&!/^(home-new|gear-mixed|map-island-4|expedition-encounter|rank-long|choice-reported|choice-evolution-star|choice-chest|intro-mint|intro-boss-4-3|cloud-conflict|growth-upgrade|result-win|play-hud-boss)$/.test(f.name))continue;
+   if(process.env.QA_FILTER&&!new RegExp(process.env.QA_FILTER).test(f.name))continue;if(smoke&&!/^(home-new|gear-mixed|gear-detail-compare|gear-detail-set|gear-detail-picker|map-island-4|expedition-encounter|rank-long|choice-reported|choice-evolution-star|choice-chest|intro-mint|intro-boss-4-3|cloud-conflict|growth-upgrade|result-win|result-rich-loot|result-rich-build|result-rich-stats|play-hud-boss|training-main|training-gear|training-magic|training-result|training-hud)$/.test(f.name))continue;
    const invalidBefore=errors.length;let render=null,report={name:f.name,width,height,issues:[],notes:[]};
    try{render=await p.evaluate(name=>window.__uiLab.show(name),f.name);if(render.view!==f.view)report.issues.push('not rendered: '+JSON.stringify(render));if(f.view!=='play'&&!render.children)report.issues.push('empty overlay');
    await p.evaluate(async()=>{await document.fonts.ready;const at=document.querySelector('#overlay'),root=document.querySelector('#app');const visible=e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(e).visibility!=='hidden'};const list=[...(at.hidden?root:at).querySelectorAll('img')].filter(visible);const imgs=[...list,...[...root.querySelectorAll('.fitted-preview-part,.fitted-portrait i')].filter(visible).map(e=>{const x=new Image();x.src=getComputedStyle(e).backgroundImage.replace(/^url\(["']?|["']?\)$/g,'');return x;})];await Promise.race([Promise.all(imgs.map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,1200))]);});
@@ -24,12 +24,12 @@ try{
     const inside=(a,b,t=2)=>a.left>=b.left-t&&a.right<=b.right+t&&a.top>=b.top-t&&a.bottom<=b.bottom+t;
     const inViewport=e=>{let r=rect(e);return r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight};
     const scrolling=e=>{const s=getComputedStyle(e);return ['auto','scroll'].includes(s.overflowY)&&e.scrollHeight>e.clientHeight+3};
-    const panel=root===over?over.firstElementChild:root;
+    const panel=root===over?(over.querySelector('.gear-detail-pop')||over.firstElementChild):root;
     if(!panel)return {issues:['empty panel'],notes};
     const pr=rect(panel);if(pr.left<-2||pr.right>innerWidth+2)issues.push('panel horizontal overflow '+label(panel));
     for(const sc of [root,...root.querySelectorAll('*')])if(visible(sc)&&scrolling(sc)&&sc.clientHeight>25)notes.push('vertical scroll '+label(sc));
     for(const e of root.querySelectorAll('button,input,select,textarea')){
-     if(!visible(e)||!inViewport(e))continue;const r=rect(e);if(r.left<pr.left-2||r.right>pr.right+2)issues.push('control outside panel '+label(e));
+     if(!visible(e)||!inViewport(e)||e.matches('.gear-detail-backdrop')||e.closest('[inert]'))continue;const r=rect(e);if(r.left<pr.left-2||r.right>pr.right+2)issues.push('control outside panel '+label(e));
      if(e.scrollWidth>e.clientWidth+4&&!['auto','scroll'].includes(getComputedStyle(e).overflowX))issues.push('control content width '+label(e)+' '+e.scrollWidth+'/'+e.clientWidth);
     }
     for(const e of root.querySelectorAll('img')){
