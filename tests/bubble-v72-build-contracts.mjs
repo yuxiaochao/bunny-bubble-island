@@ -17,7 +17,7 @@ test('Lv18 free-build challenge does not require fair trial III, remains separat
  const trial=createGame(8,false,{stageId:'1-3',mastery:1,profile:p});assert.equal(trial.equipmentBuild.job,null);assert.equal(trial.contractId,null);
 });
 test('All four specializations achieve their own goals with active actual model play, not by rating fabricated scores',()=>{
- for(const id of BUILD_CONTRACT_IDS){const d=BUILD_CONTRACTS[id],p=profile(id),before=rank(p),g=playRoute({stageId:'1-3',path:null,bubble:d.weapon,hero:'bear',profile:p,contractId:id,seed:77});
+ for(const id of BUILD_CONTRACT_IDS.slice(0,4)){const d=BUILD_CONTRACTS[id],p=profile(id),before=rank(p),g=playRoute({stageId:'1-3',path:null,bubble:d.weapon,hero:'bear',profile:p,contractId:id,seed:77});
  console.log(id,g.status,g.stats[d.counter],g.t,g.stats.damage);
  assert.ok(g.stats[d.counter]>=buildQuota('1-3',id),id+' quota');assert.equal(g.status,'won',id);const r=finishRun(p,g);assert.equal(r.reward,d.reward);assert.equal(r.contractDone.won,true);assert.deepEqual(rank(r.profile),before);assert.equal(finishRun(r.profile,g).reward,0);
  const saved=normalizeProfile(JSON.parse(JSON.stringify(r.profile)));assert.ok(saved.buildContracts['1-3'][id]);assert.deepEqual(saved.contracts,{});

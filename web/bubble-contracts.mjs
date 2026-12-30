@@ -15,11 +15,15 @@ export const BUILD_CONTRACTS=Object.freeze({
  'build-control':{name:'霜花守阵',short:'控场',art:'frost',cue:'冻结怪群',weapon:'ice',job:'frost',path:'control',counter:'careerControl',quota:18,reward:30},
  'build-shatter':{name:'裂晶决胜',short:'碎冰',art:'fusion-snow',cue:'碎冰爆发',weapon:'ice',job:'frost',path:'shatter',counter:'careerShatter',quota:18,reward:30},
  'build-chain':{name:'雷弧巡游',short:'电链',art:'gear-thunder-wings',cue:'三目标电链',weapon:'crystal',job:'thunder',path:'chain',counter:'careerChain',quota:8,reward:30},
- 'build-charge':{name:'聚雷破阵',short:'蓄电',art:'weapon-crystal',cue:'蓄电爆发',weapon:'star',job:'thunder',path:'charge',counter:'careerCharge',quota:16,reward:30}
+ 'build-charge':{name:'聚雷破阵',short:'蓄电',art:'weapon-crystal',cue:'蓄电爆发',weapon:'star',job:'thunder',path:'charge',counter:'careerCharge',quota:16,reward:30},
+ 'build-swift':{name:'星光疾跑',short:'疾奏',art:'ui-v42-safe-quick',cue:'星光疾奏触发',weapon:'star',job:'star',path:'swift',counter:'careerSwift',quota:140,reward:30},
+ 'build-nova':{name:'星潮盛典',short:'星潮',art:'fusion-prism',cue:'星潮波及怪群',weapon:'star',job:'star',path:'nova',counter:'careerNova',quota:18,reward:30},
+ 'build-ward':{name:'森语守卫',short:'护持',art:'ui-v42-safe-shield',cue:'格挡或闪避复盾',weapon:'giant',job:'guardian',path:'ward',counter:'careerWard',quota:12,reward:30},
+ 'build-riposte':{name:'翡翠反击',short:'逆袭',art:'weapon-giant',cue:'护盾破裂命中怪群',weapon:'giant',job:'guardian',path:'riposte',counter:'careerRiposte',quota:8,reward:30}
 });
 export const BUILD_CONTRACT_IDS=Object.freeze(Object.keys(BUILD_CONTRACTS));
 export const buildContractDef=id=>Object.hasOwn(BUILD_CONTRACTS,id)?BUILD_CONTRACTS[id]:null;
-export const buildQuota=(stageId,id)=>{const d=buildContractDef(id),stage=CHAPTERS.find(s=>s.id===stageId);return d&&stage?d.quota+(stage.chapter-1)*(d.path==='chain'?2:3):0;};
+export const buildQuota=(stageId,id)=>{const d=buildContractDef(id),stage=CHAPTERS.find(s=>s.id===stageId);return d&&stage?d.quota+(stage.chapter-1)*(d.path==='swift'?20:d.path==='riposte'?2:d.path==='ward'?3:d.path==='chain'?2:3):0;};
 export const contractDef=id=>Object.hasOwn(CONTRACTS,id)?CONTRACTS[id]:buildContractDef(id);
 export const activeBuildContract=p=>{const e=normalizeEquipment(p).equipment;return BUILD_CONTRACT_IDS.find(id=>BUILD_CONTRACTS[id].job===e.job&&BUILD_CONTRACTS[id].path===careerPath(e))||null;};
 

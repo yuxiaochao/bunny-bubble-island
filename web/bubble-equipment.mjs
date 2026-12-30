@@ -11,7 +11,9 @@ export const EQUIPMENT_SETS={
 const SETS=EQUIPMENT_SETS;
 export const CAREER_PATHS={
  frost:{balanced:{name:'凛冬回响',art:'gear-frost-focus',cue:'原本冰花与碎冰'},control:{name:'凝霜控场',art:'frost',cue:'宽域减速 · 更久冻结',detail:'脉冲半径 +26，减速 +0.9 秒；六件套强化冻结时长'},shatter:{name:'裂晶爆发',art:'fusion-snow',cue:'冻结后碎冰 · 单体爆发',detail:'已减速目标额外 2 伤害（六件套 3）；脉冲缩小，1.8 秒冷却'}},
- thunder:{balanced:{name:'雷光接力',art:'gear-thunder-focus',cue:'原本电链与突袭'},chain:{name:'电弧清场',art:'gear-thunder-wings',cue:'额外弹跳 · 多目标',detail:'电链多 1 个目标，半径 +16；较长冷却'},charge:{name:'蓄电穿心',art:'weapon-crystal',cue:'同一目标连续 4 次',detail:'同一目标四次命中额外 2 伤害（六件套 3）；1.8 秒冷却，不跳电链'}}
+ thunder:{balanced:{name:'雷光接力',art:'gear-thunder-focus',cue:'原本电链与突袭'},chain:{name:'电弧清场',art:'gear-thunder-wings',cue:'额外弹跳 · 多目标',detail:'电链多 1 个目标，半径 +16；较长冷却'},charge:{name:'蓄电穿心',art:'weapon-crystal',cue:'同一目标连续 4 次',detail:'同一目标四次命中额外 2 伤害（六件套 3）；1.8 秒冷却，不跳电链'}},
+ star:{balanced:{name:'蓄能星爆',art:'gear-star-focus',cue:'原本连击蓄能与星爆'},swift:{name:'星光疾奏',art:'ui-v42-safe-quick',cue:'更快蓄能 · 小型爆发',detail:'两次命中蓄满（不匹配时三次），额外伤害 1（六件 2）；无星爆溅射'},nova:{name:'流星星潮',art:'fusion-prism',cue:'五次命中 · 群体星潮',detail:'五次命中爆发，半径 +22；可波及三名附近敌人（六件更多）'}},
+ guardian:{balanced:{name:'翠叶守护',art:'gear-guardian-focus',cue:'原本召盾与反击'},ward:{name:'森语护持',art:'ui-v42-safe-shield',cue:'更快复盾 · 安全反应',detail:'闪避护盾冷却再减 3 秒，四件套格挡保护 1.2 秒；以减速代替反击伤害'},riposte:{name:'翡翠逆袭',art:'weapon-giant',cue:'护盾破裂 · 范围反击',detail:'护盾恢复冷却加 2 秒，反击扩大 20；额外伤害 2（六件 3）'}}
 };
 export function normalizeCareerPaths(raw){return Object.fromEntries(Object.entries(CAREER_PATHS).filter(([job,paths])=>Object.hasOwn(paths,raw?.[job])&&raw[job]!=='balanced').map(([job])=>[job,raw[job]]));}
 export function careerPath(e){return CAREER_PATHS[e?.job]?.[e?.paths?.[e.job]]?e.paths[e.job]:'balanced';}
@@ -73,7 +75,7 @@ export function initEquipment(g,p,{carried=false}={}){
  const allowed=!g.duel&&!g.mastery&&(g.campaign||g.practice),build=equipmentEffects(allowed?p:{});
  g.equipmentBuild=build;g.equipmentProc={frostAt:0,thunderAt:0,chargeTarget:null,chargeCount:0,starCharge:0,guardianAt:0,busy:false};
  if(allowed&&!carried&&build.startGuard)g.player.guard=Math.max(1,g.player.guard||0);
- g.stats.equipmentFrost=0;g.stats.equipmentThunder=0;g.stats.equipmentStar=0;g.stats.equipmentGuardian=0;g.stats.careerControl=0;g.stats.careerShatter=0;g.stats.careerChain=0;g.stats.careerCharge=0;return build;
+ g.stats.equipmentFrost=0;g.stats.equipmentThunder=0;g.stats.equipmentStar=0;g.stats.equipmentGuardian=0;g.stats.careerControl=0;g.stats.careerShatter=0;g.stats.careerChain=0;g.stats.careerCharge=0;g.stats.careerSwift=0;g.stats.careerNova=0;g.stats.careerWard=0;g.stats.careerRiposte=0;return build;
 }
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const live=(e,g)=>e.hp>0&&!e.shield&&!(e.phaseGateUntil>g.t)&&!(e.protectedUntil>g.t);
@@ -94,23 +96,28 @@ function chain(g,c,r,max,omit,emit,magicHit){
  if(targets.length){g.stats.equipmentThunder++;g.events?.push('gear-thunder');if(g.equipmentBuild.job==='thunder')g.player.windTime=Math.max(g.player.windTime||0,.75);}
  return targets;
 }
-const starTarget=g=>{const kit=g.equipmentBuild?.star,matched=kit?.match&&g.weapon==='star',synergy=g.cards?.some(c=>c==='quick'||c==='twin');return matched||synergy?3:4;};
+const starTarget=g=>{const kit=g.equipmentBuild?.star,matched=kit?.match&&g.weapon==='star',synergy=g.cards?.some(c=>c==='quick'||c==='twin');if(g.equipmentBuild?.job==='star'){if(g.equipmentBuild.path==='swift')return matched||synergy?2:3;if(g.equipmentBuild.path==='nova')return 5;}return matched||synergy?3:4;};
 /** Charge on successful weapon collisions; return only the next charged-hit bonus.
  * Model applies this before boss damage/rescue, so a burst cannot double-rescue its own target. */
-export function equipmentHitBonus(g,b,e){const k=effects(g);if(!k||!b?.weapon||b.gearProc)return 0;const p=g.equipmentProc;let n=k.star?.charge&&p.starCharge>=starTarget(g)-1?(k.job==='star'?2:1):0;
+export function equipmentHitBonus(g,b,e){const k=effects(g);if(!k||!b?.weapon||b.gearProc)return 0;const p=g.equipmentProc;let n=k.star?.charge&&p.starCharge>=starTarget(g)-1?(k.job==='star'?(k.path==='swift'?(k.star.nova?2:1):k.path==='nova'?1:2):1):0;
  if(e&&k.job==='frost'&&k.path==='shatter'&&g.t>=p.frostAt&&(e.slow>0||e.frozen>0))n+=k.frost.shatter?3:2;
  if(e&&k.job==='thunder'&&k.path==='charge'&&g.t>=p.thunderAt&&p.chargeTarget===e.id&&p.chargeCount===3)n+=k.thunder.storm?3:2;
  return n;}
 function starBurst(g,e,kit,emit,magicHit){
- g.stats.equipmentStar++;g.events?.push('gear-star');emit?.(g,'gear-star',e.x,e.y,'rainbow',.78);
+ g.stats.equipmentStar++;
+ if(kit.job==='star'&&kit.path==='swift'){g.stats.careerSwift++;g.events?.push('gear-swift');emit?.(g,'gear-swift',e.x,e.y,'rainbow',.38);return;}
+ if(kit.job==='star'&&kit.path==='nova'){const targets=around(g,e,kit.star.radius+22,[e.id]).slice(0,kit.star.targets+(kit.star.nova?2:1));if(magicHit)for(const other of targets)magicHit(g,other,e.x,e.y);if(targets.length>=2)g.stats.careerNova++;g.events?.push('gear-nova');emit?.(g,'gear-nova',e.x,e.y,'rainbow',.82);return;}
+ g.events?.push('gear-star');emit?.(g,'gear-star',e.x,e.y,'rainbow',.78);
  if(kit.star.nova&&magicHit)for(const other of around(g,e,kit.star.radius,[e.id]).slice(0,kit.star.targets))magicHit(g,other,e.x,e.y);
 }
 function guardianRiposte(g,kit,emit,magicHit){
  if(!kit.guardian?.ward)return;
- const synergy=g.cards?.includes('shield')||g.active==='orbit',match=kit.guardian.match&&g.weapon==='giant',r=kit.guardian.radius+(kit.guardian.riposte?20:0)+(match?12:0)+(synergy?8:0);
- const targets=around(g,g.player,r).slice(0,kit.guardian.riposte?kit.guardian.targets+1:2);
- for(const target of targets){if(magicHit){magicHit(g,target,g.player.x,g.player.y);if(match&&kit.guardian.shock&&live(target,g))magicHit(g,target,g.player.x,g.player.y);}if(target.kind!=='boss'&&kit.guardian.shock)target.frozen=Math.max(target.frozen||0,.5);}
- g.stats.equipmentGuardian++;g.events?.push('gear-guardian');emit?.(g,'gear-guardian',g.player.x,g.player.y,'green',.75);
+ const path=kit.job==='guardian'?kit.path:'balanced';
+ if(path==='ward'){g.player.inv=Math.max(g.player.inv||0,kit.guardian.riposte?1.2:1);for(const e of around(g,g.player,kit.guardian.radius+20))if(e.kind!=='boss')e.slow=Math.max(e.slow||0,kit.guardian.shock?1.5:.8);g.stats.equipmentGuardian++;g.stats.careerWard++;g.events?.push('gear-ward');emit?.(g,'gear-ward',g.player.x,g.player.y,'green',.72);return;}
+ const synergy=g.cards?.includes('shield')||g.active==='orbit',match=kit.guardian.match&&g.weapon==='giant',r=kit.guardian.radius+(kit.guardian.riposte?20:0)+(match?12:0)+(synergy?8:0)+(path==='riposte'?20:0);
+ const targets=around(g,g.player,r).slice(0,path==='riposte'?kit.guardian.targets+2:kit.guardian.riposte?kit.guardian.targets+1:2);
+ for(const target of targets){if(magicHit){magicHit(g,target,g.player.x,g.player.y);if(path==='riposte'){for(let i=0;i<(kit.guardian.shock?2:1)&&live(target,g);i++)magicHit(g,target,g.player.x,g.player.y);}else if(match&&kit.guardian.shock&&live(target,g))magicHit(g,target,g.player.x,g.player.y);}if(target.kind!=='boss'&&kit.guardian.shock)target.frozen=Math.max(target.frozen||0,.5);}
+ g.stats.equipmentGuardian++;if(path==='riposte'&&targets.length){g.stats.careerRiposte++;g.events?.push('gear-riposte');emit?.(g,'gear-riposte',g.player.x,g.player.y,'green',.65);}else{g.events?.push('gear-guardian');emit?.(g,'gear-guardian',g.player.x,g.player.y,'green',.75);}
 }
 export function onEquipmentHit(g,e,b,{emit,magicHit}={}){
  const kit=effects(g);if(!kit||!b?.weapon||b.gearProc||(!live(e,g)&&e.hp>0))return;
@@ -141,7 +148,7 @@ export function onEquipmentHit(g,e,b,{emit,magicHit}={}){
 export function onEquipmentDash(g,{emit,magicHit}={}){
  const kit=effects(g);if(!kit)return;g.player.dashCD*=kit.dashMultiplier;
  proc(g,()=>{if(kit.star?.charge&&(kit.star.dash||kit.job==='star')){g.equipmentProc.starCharge=Math.min(starTarget(g)-1,g.equipmentProc.starCharge+kit.star.dashCharge);emit?.(g,'gear-star-charge',g.player.x,g.player.y,'rainbow',.35);}
-  if(kit.guardian?.ward&&!g.player.guard&&g.t>=g.equipmentProc.guardianAt){g.player.guard=1;g.equipmentProc.guardianAt=g.t+kit.guardian.cooldown-(kit.guardian.shock&&kit.guardian.match&&g.weapon==='giant'?1.5:0)-(kit.job==='guardian'?2:0);g.events?.push('guard-gain');emit?.(g,'guard-gain',g.player.x,g.player.y,'green',.55);}
+  if(kit.guardian?.ward&&!g.player.guard&&g.t>=g.equipmentProc.guardianAt){g.player.guard=1;g.equipmentProc.guardianAt=g.t+kit.guardian.cooldown-(kit.guardian.shock&&kit.guardian.match&&g.weapon==='giant'?1.5:0)-(kit.job==='guardian'?2:0)+(kit.job==='guardian'?(kit.path==='ward'?-3:kit.path==='riposte'?2:0):0);if(kit.job==='guardian'&&kit.path==='ward'){g.stats.careerWard++;g.events?.push('gear-ward');emit?.(g,'gear-ward',g.player.x,g.player.y,'green',.5);}g.events?.push('guard-gain');emit?.(g,'guard-gain',g.player.x,g.player.y,'green',.55);}
   if(kit.frost.dash||kit.job==='frost'){const wide=kit.job==='frost'&&kit.path==='control';const targets=chill(g,g.player,kit.frost.dashRadius+(wide?20:0),kit.frost.slow+(wide?.9:0),wide?(kit.frost.dash?.9:.65):kit.frost.dash?.65:.38,emit);if(wide&&targets.length>=2)g.stats.careerControl++;}
   if(kit.thunder.dash||kit.job==='thunder'){g.player.inv=Math.max(g.player.inv||0,.42);if(!(kit.job==='thunder'&&kit.path==='charge'))chain(g,g.player,kit.thunder.dashRadius,kit.thunder.storm?3:2,[],emit,magicHit);}
  });
@@ -177,6 +184,10 @@ export function drawEquipmentEffect(fx,e,low=false){
  const a=e.ttl/e.max,progress=1-a;
  if(e.type==='gear-shatter'){const n=low?5:9,r=12+progress*33;for(let i=0;i<n;i++){const q=i*Math.PI*2/n,x=e.x+Math.cos(q)*r,y=e.y+Math.sin(q)*r;fx.fillStyle(0xb9f8ff,a).fillTriangle(x,y,x-Math.sin(q)*5-Math.cos(q)*14,y+Math.cos(q)*5-Math.sin(q)*14,x+Math.sin(q)*5-Math.cos(q)*14,y-Math.cos(q)*5-Math.sin(q)*14);}return true;}
  if(e.type==='gear-charge'){for(let i=0;i<(low?3:5);i++){const q=i*Math.PI*2/5,dx=Math.cos(q),dy=Math.sin(q),r=9+progress*30;fx.lineStyle(4,0xb58cff,a*.6).lineBetween(e.x,e.y,e.x+dx*r,e.y+dy*r);fx.lineStyle(2,0xffef9b,a).lineBetween(e.x,e.y,e.x+dx*r,e.y+dy*r);}fx.fillStyle(0xffefb0,a*.6).fillCircle(e.x,e.y,9*(1-progress));return true;}
+ if(e.type==='gear-swift'){for(let i=0;i<(low?4:6);i++){const q=i*Math.PI*2/6,x=e.x+Math.cos(q)*progress*27,y=e.y+Math.sin(q)*progress*27;fx.fillStyle(0xfff0b2,a).fillCircle(x,y,2.6);}return true;}
+ if(e.type==='gear-nova'){const n=low?5:10,r=14+progress*68;for(let i=0;i<n;i++){const q=i*Math.PI*2/n,x=e.x+Math.cos(q)*r,y=e.y+Math.sin(q)*r;fx.lineStyle(2,0xffe7b7,a).lineBetween(e.x,e.y,x,y);fx.fillStyle(0xf8bbff,a).fillCircle(x,y,3.3);}return true;}
+ if(e.type==='gear-ward'){const n=low?4:7;for(let i=0;i<n;i++){const q=i*Math.PI*2/n+progress*.6,x=e.x+Math.cos(q)*(16+progress*14),y=e.y-7+Math.sin(q)*(10+progress*7);fx.fillStyle(0xd9ffc2,a*.8).fillEllipse(x,y,6,3);fx.fillStyle(0xfff8c7,a).fillCircle(x,y-3,1.3);}return true;}
+ if(e.type==='gear-riposte'){const n=low?4:8,r=12+progress*51;for(let i=0;i<n;i++){const q=i*Math.PI*2/n,x=e.x+Math.cos(q)*r,y=e.y+Math.sin(q)*r;fx.fillStyle(0xbaffad,a).fillTriangle(x,y,x-Math.cos(q-.3)*18,y-Math.sin(q-.3)*18,x-Math.cos(q+.3)*18,y-Math.sin(q+.3)*18);}return true;}
  if(e.type==='gear-frost'){const r=13+progress*60;fx.lineStyle(2.5,0x9feeff,a).strokeCircle(e.x,e.y,r);fx.fillStyle(0x9feeff,a*.1).fillCircle(e.x,e.y,r);for(let i=0;i<(low?6:10);i++){const q=i*Math.PI*2/(low?6:10)+progress*.4,x=e.x+Math.cos(q)*r,y=e.y+Math.sin(q)*r;fx.lineStyle(2,0xe8ffff,a).lineBetween(x-3,y,x+3,y).lineBetween(x,y-3,x,y+3);}return true;}
  if(e.type==='gear-star'||e.type==='gear-star-charge'){const n=e.type==='gear-star'?8:5,r=(e.type==='gear-star'?12+progress*51:8+progress*23);fx.fillStyle(0xf9b5fb,a*.14).fillCircle(e.x,e.y,r);fx.lineStyle(2.2,0xf5c6ff,a).strokeCircle(e.x,e.y,r);for(let i=0;i<(low?Math.min(n,5):n);i++){const q=i*Math.PI*2/n+progress*.5,x=e.x+Math.cos(q)*r,y=e.y+Math.sin(q)*r;fx.lineStyle(2,0xffedb4,a).lineBetween(x-4,y,x+4,y).lineBetween(x,y-5,x,y+5);}return true;}
  if(e.type==='gear-guardian'){const r=19+progress*55;fx.fillStyle(0x83e6b2,a*.11).fillCircle(e.x,e.y,r);fx.lineStyle(4,0x79ddad,a*.65).strokeCircle(e.x,e.y,r);fx.lineStyle(1.7,0xf9f6c7,a).strokeCircle(e.x,e.y,r+5);for(let i=0;i<(low?5:9);i++){const q=i*Math.PI*2/(low?5:9),x=e.x+Math.cos(q)*r,y=e.y+Math.sin(q)*r;fx.fillStyle(0xe9faca,a).fillCircle(x,y,2.8);}return true;}
@@ -233,7 +244,7 @@ export function renderEquipment(profile,{tab='gear',selectedSet}={}){
   control:['frost','命中 / 闪避','凝霜控场','宽域冻结、减速'],
   shatter:['fusion-snow','命中减速目标','裂晶爆发','近身碎冰、额外伤害'],
   chain:['gear-thunder-wings','命中怪群','电弧清场','广域连锁、更多目标'],
-  charge:['weapon-crystal','同一目标 4 次','蓄电穿心','集中爆发、不再跳链']
+  charge:['weapon-crystal','同一目标 4 次','蓄电穿心','集中爆发、不再跳链'],swift:['ui-v42-safe-quick','快速命中','星光疾奏','高频星爆'],nova:['fusion-prism','连续 5 次','流星星潮','大范围星潮'],ward:['ui-v42-safe-shield','闪避 / 格挡','森语护持','复盾、延长保护'],riposte:['weapon-giant','护盾破裂','翡翠逆袭','扩大反击、群体伤害']
  }[cp];if(alt)trigger=alt;}
  body=`<nav class="job-select" aria-label="职业选择">${Object.entries(SETS).map(([key,x])=>`<button data-equipment-set="${key}" aria-pressed="${key===set}" class="${key===set?'selected':''}" style="--job-color:${x.color}">${img('gear-'+key+'-helmet')}<b>${x.job}</b><i>${e.job===key?'✓':e.jobs.includes(key)?'✦':'◇'}</i></button>`).join('')}</nav><article class="job-card job-feature ${set} ${selected?'selected':''}" style="--job-color:${d.color}"><div class="job-art">${fittedPortrait(hero,Object.fromEntries(WARDROBE_SLOTS.map(slot=>[slot,set+'-'+slot])),'idle','job-fitted')||img(jobArt(set,hero))}<span class="job-tag">${d.badge}</span><div class="job-feature-name"><h3>${d.job}</h3><span>${selected?'当前职业':owned?'可转职':'尚未解锁'}</span></div></div><div class="job-effect-stage"><span>${img(trigger[0])}<b>${trigger[1]}</b></span><i>➜</i><span>${img('gear-'+set+'-focus')}<b>${trigger[2]}</b></span></div><strong class="job-effect-title">${trigger[3]}</strong>${jobPathEntry(e,set)}${owned?'':`<div class="job-unlock"><span>装备 ${Math.min(2,stats)}/2 件</span><span>通关 ${Math.min(1,e.victories[set])}/1 次</span></div>`}<button class="${selected?'secondary':'primary'}" data-equipment-job="${set}" ${owned&&!selected?'':'disabled'}>${selected?'已转职':owned?'确认转职':'穿 2 件并通关 1 次'}</button></article>${e.job?`<button class="secondary gear-reset-job" data-equipment-job="none">返回初始职业</button>`:''}`;
  }
@@ -266,6 +277,10 @@ export function renderEquipmentDetail(profile,detail){
   if(set==='frost'&&kit.path==='shatter')tierDetails[2]='裂晶：冻结目标额外伤害 2 → 3';
   if(set==='thunder'&&kit.path==='charge'){tierDetails[0]='蓄电：连续命中同一目标';tierDetails[1]='闪避保留 0.42 秒保护';tierDetails[2]='蓄电爆发额外伤害 2 → 3';}
   if(set==='thunder'&&kit.path==='chain')tierDetails[2]='电弧：雷暴最多额外 1 个目标';
+  if(set==='star'&&kit.path==='swift')tierDetails[2]='疾奏：额外伤害 1 → 2';
+  if(set==='star'&&kit.path==='nova')tierDetails[2]='星潮：额外波及目标';
+  if(set==='guardian'&&kit.path==='ward'){tierDetails[1]='护持：格挡保护延长至 1.2 秒';tierDetails[2]='护持：扩大减速时长';}
+  if(set==='guardian'&&kit.path==='riposte')tierDetails[2]='逆袭：每个目标伤害 2 → 3';
  }
  return wrap(def.name,`<div class="gear-detail-head">${img('gear-'+set+'-focus')}<div><h3>${def.name}</h3><p>${n}/6 件穿戴 · ${def.label}</p></div></div><div class="gear-detail-tiers">${def.bonus.map((b,i)=>{const need=(i+1)*2,active=n>=need;return `<article data-tier="${need}" class="${active?'active':''}"><i>${active?'✓':need}</i><div><b>${b.split(' · ')[1]}</b><small>${tierDetails[i]}</small></div><em>${active?'已激活':'还差 '+(need-n)+' 件'}</em></article>`;}).join('')}</div>`,def.color);}
  const item=EQUIPMENT_ITEMS[detail.id];if(!item)return '';

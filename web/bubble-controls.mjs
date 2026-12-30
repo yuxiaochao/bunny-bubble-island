@@ -27,7 +27,7 @@ export function stickDisplay(stick,arena,shell,margin=35){
  return {left:x-shell.left,top:y-shell.top,dx:stick.visualX,dy:stick.visualY};
 }
 export const renderScale=(deviceRatio,width,quality='auto')=>Math.max(quality==='economy'?.72:1,Math.min(quality==='economy'?1.15:2.25,(Number(deviceRatio)||1)*width/400));
-const MAJOR=new Set(['boss-phase','guard-break','guard-gain','elite-reward','boss-reward','ward-break','ward-aura','terrain-chest','terrain-fountain','terrain-pad','giant-burst','ice-shatter','rainbow-fan','prism','chain','heart','hopper-land','spore-burst','gear-frost','gear-thunder','gear-shatter','gear-charge','gear-star','gear-guardian']);
+const MAJOR=new Set(['boss-phase','guard-break','guard-gain','elite-reward','boss-reward','ward-break','ward-aura','terrain-chest','terrain-fountain','terrain-pad','giant-burst','ice-shatter','rainbow-fan','prism','chain','heart','hopper-land','spore-burst','gear-frost','gear-thunder','gear-shatter','gear-charge','gear-swift','gear-nova','gear-ward','gear-riposte','gear-star','gear-guardian']);
 /** Simulation effects are retained; only rendering budget is reduced.
  * Critical effects are never displaced by harmless rapid-shot particles. */
 export const majorEffect=e=>MAJOR.has(e.type)||e.type.startsWith('fusion-');
