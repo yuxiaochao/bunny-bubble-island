@@ -19,6 +19,6 @@ test('card cues preserve essential slot, level and evolution semantics without d
  assert.equal(cardCue(CARDS.bounce,0).label,'辅助魔法');
  assert.equal(cardCue(CARDS.bounce,2).text,'Lv.2 → 3');
  assert.equal(cardCue(CARDS.orbit,0).text,'主动');
- assert.equal(cardCue(CARDS['evo-weapon-giant'],1).text,'♛ 觉醒');
+ assert.equal(cardCue(CARDS['evo-weapon-giant'],1).text,'进化');
  assert.equal(cardCue(CARDS.heal,0).label,'即时祝福，不占槽位');
 });

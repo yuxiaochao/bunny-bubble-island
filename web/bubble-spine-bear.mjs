@@ -105,6 +105,20 @@ export function drawSpineBear(scene,g,opts={}){
    const c=point('chest'),burst=(g.effects||[]).filter(e=>e.type==='gear-guardian').reduce((a,e)=>Math.max(a,Math.min(1,e.ttl/.75)),0);
    if(burst>0){fx.lineStyle(1.4,0xe2f7c7,burst*.84);fx.strokeEllipse(c.x,c.y,12+burst*4,16);fx.fillStyle(0x99d69c,burst*.8);fx.fillTriangle(c.x-2,c.y,c.x,c.y-4,c.x+2,c.y);fx.fillTriangle(c.x-2,c.y,c.x,c.y+4,c.x+2,c.y)}
   }
+  // Keep the illustrated armor and wings intact. The accents follow the
+  // animated chest/back/cape sockets, and flare on confirmed set procs.
+  if(!opts.reduced&&(kit.armor||kit.wings)){
+   const c=point('chest'),back=point('back'),cape=point('cape-mid'),side=p.face<0?-1:1;
+   const proc=set=>(g.effects||[]).filter(e=>e.type==='gear-'+set).reduce((n,e)=>Math.max(n,e.ttl/e.max),0);
+   const diamond=(x,y,r,color,alpha)=>{fx.fillStyle(color,alpha).fillTriangle(x-r,y,x,y-r*1.7,x+r,y);fx.fillTriangle(x-r,y,x,y+r*1.7,x+r,y);};
+   for(const [part,at] of [[kit.armor,c],[kit.wings,back]]){
+    if(!part)continue;const set=part.split('-')[0],wing=part.endsWith('wings'),power=proc(set),pulse=Math.max(power,p.dash>0&&wing?.75:0),phase=g.t*(set==='thunder'?8:3),width=wing?16:7;
+    if(set==='frost'){for(let i=0;i<3;i++){const q=(phase*.15+i/3)%1,x=at.x+(i-1)*width*.62-side*q*4,y=at.y+(wing?8:2)-q*8;diamond(x,y,1.1+pulse*1.2,0xd5faff,(1-q)*(.38+pulse*.52));}}
+    else if(set==='thunder'){const a=.25+pulse*.65;if(pulse>0||Math.sin(phase)>0.65){fx.lineStyle(1.2+pulse*.6,0xffda70,a);fx.beginPath().moveTo(at.x-width,at.y+3).lineTo(at.x-width*.3,at.y-2).lineTo(at.x+Math.sin(phase)*3,at.y+4).lineTo(at.x+width,at.y-4).strokePath();}}
+    else if(set==='star'){for(let i=0;i<3;i++){const q=phase+i*2.094;diamond(at.x+Math.cos(q)*width,at.y+Math.sin(q)*5,1.1+pulse*1.4,0xffebb5,.42+pulse*.48);}}
+    else if(set==='guardian'){for(let i=0;i<2;i++){const q=phase+i*3.14,x=at.x+Math.cos(q)*width,y=at.y+Math.sin(q)*5;fx.fillStyle(0xc1edb1,.5+pulse*.42).fillEllipse(x,y,3.5+pulse*2,1.7+pulse);}}
+   }
+  }
   base.setVisible(false);return true;
  }catch(e){console.warn('Spine bear rendering fallback',e.message);scene.spineRigReady[g.hero]=false;clearSpineBear(scene);return false}
 }

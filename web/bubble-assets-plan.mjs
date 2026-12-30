@@ -28,7 +28,7 @@ export function homeAssets(p,goal=null){
 }
 export function battleUiAssets(hero='hero'){
  const character=['hero','bear','cat'].includes(hero)?hero:'hero';
- return unique([...CARD_ART,'garden-crown','ui-v40-secret',character,character+'-win',character+'-hurt']);
+ return unique([...CARD_ART,'gear-thunder-focus','gear-star-focus','gear-guardian-focus','garden-crown','ui-v40-secret',character,character+'-win',character+'-hurt']);
 }
 
 const commonEnemies=['mint','peach','plum','spitter','elite'];

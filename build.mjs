@@ -12,6 +12,6 @@ const vendor=path.join(dist,'vendor');fs.mkdirSync(vendor,{recursive:true});
 fs.copyFileSync(path.join(here,'node_modules/@esotericsoftware/spine-phaser-v3/dist/iife/spine-phaser-v3.min.js'),path.join(vendor,'spine-phaser-v3.min.js'));
 for(const name of fs.readdirSync(dist))if(/\.(mjs|html|css)$/.test(name)){
  const file=path.join(dist,name),content=fs.readFileSync(file,'utf8');
- fs.writeFileSync(file,content.replaceAll(/\?v=(542|550)(?![0-9])/g,'?v=650'));
+ fs.writeFileSync(file,content.replaceAll(/\?v=(542|550)(?![0-9])/g,'?v=660'));
 }
 console.log('Build complete: dist/ ready');
