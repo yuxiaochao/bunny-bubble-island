@@ -32,7 +32,7 @@ test('V46 full star job primes charge while dashing, explodes other targets once
 test('V46 guardian restores a single shield only on an active dash and break retaliates, then cooldown prevents immediate recharge',()=>{
  const g=game(kit('guardian',slots,'guardian'),'giant'),p=g.player;
  assert.equal(p.guard,1);const near=addEnemy(g,p.x+10,p.y,'plum'),far=addEnemy(g,p.x+60,p.y,'plum'),hp=p.hp;
- advance(g);assert.equal(p.guard,0);assert.equal(p.hp,hp);assert.equal(near.hp,near.max-1);assert.equal(far.hp,far.max-1);assert.ok(far.frozen>0);assert.equal(g.stats.equipmentGuardian,1);
+ advance(g);assert.equal(p.guard,0);assert.equal(p.hp,hp);assert.equal(near.hp,near.max-2);assert.equal(far.hp,far.max-2);assert.ok(far.frozen>0);assert.equal(g.stats.equipmentGuardian,1);
  g.enemies=[];g.t=2;p.inv=0;p.dashCD=0;advance(g,{x:1,dash:true});assert.equal(p.guard,1);assert.ok(g.equipmentProc.guardianAt>g.t);
  p.guard=0;p.dashCD=0;p.dash=0;p.inv=0;advance(g,{x:1,dash:true});assert.equal(p.guard,0);
  g.t=g.equipmentProc.guardianAt+.1;p.dashCD=0;p.dash=0;p.inv=0;advance(g,{x:1,dash:true});assert.equal(p.guard,1);

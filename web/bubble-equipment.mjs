@@ -92,7 +92,7 @@ function guardianRiposte(g,kit,emit,magicHit){
  if(!kit.guardian?.ward)return;
  const synergy=g.cards?.includes('shield')||g.active==='orbit',match=kit.guardian.match&&g.weapon==='giant',r=kit.guardian.radius+(kit.guardian.riposte?20:0)+(match?12:0)+(synergy?8:0);
  const targets=around(g,g.player,r).slice(0,kit.guardian.riposte?kit.guardian.targets+1:2);
- for(const target of targets){if(magicHit)magicHit(g,target,g.player.x,g.player.y);if(target.kind!=='boss'&&kit.guardian.shock)target.frozen=Math.max(target.frozen||0,.5);}
+ for(const target of targets){if(magicHit){magicHit(g,target,g.player.x,g.player.y);if(match&&kit.guardian.shock&&live(target,g))magicHit(g,target,g.player.x,g.player.y);}if(target.kind!=='boss'&&kit.guardian.shock)target.frozen=Math.max(target.frozen||0,.5);}
  g.stats.equipmentGuardian++;g.events?.push('gear-guardian');emit?.(g,'gear-guardian',g.player.x,g.player.y,'green',.75);
 }
 export function onEquipmentHit(g,e,b,{emit,magicHit}={}){
@@ -102,9 +102,9 @@ export function onEquipmentHit(g,e,b,{emit,magicHit}={}){
   if(kit.star?.charge){g.equipmentProc.starCharge++;if(g.equipmentProc.starCharge>=starTarget(g)){g.equipmentProc.starCharge=0;starBurst(g,e,kit,emit,magicHit);}}
   if(kit.frost.pulse&&g.t>=g.equipmentProc.frostAt){
    const frozen=e.slow>0||e.frozen>0,match=kit.frost.match&&g.weapon==='ice',synergy=g.cards?.includes('frost')||g.active==='trail';
-   g.equipmentProc.frostAt=g.t+(kit.job==='frost'?2.15:2.8);
+   g.equipmentProc.frostAt=g.t+(kit.frost.shatter&&match?1.65:kit.job==='frost'?2.15:2.8);
    const targets=chill(g,e,kit.frost.radius+(match?14:0)+(synergy?8:0),kit.frost.slow+(synergy?.4:0),kit.job==='frost'?.34:0,emit);
-   if(kit.frost.shatter&&frozen&&magicHit)for(const target of targets.filter(t=>t.id!==e.id).slice(0,3))magicHit(g,target,e.x,e.y);
+   if(kit.frost.shatter&&frozen&&magicHit)for(const target of targets.filter(t=>t.id!==e.id).slice(0,match?4:3)){magicHit(g,target,e.x,e.y);if(match&&live(target,g))magicHit(g,target,e.x,e.y);}
   }
   if(kit.thunder.chain&&g.t>=g.equipmentProc.thunderAt){
    const match=kit.thunder.match&&g.weapon==='crystal',synergy=g.cards?.includes('bounce')||g.cards?.includes('rainbow');
@@ -116,7 +116,7 @@ export function onEquipmentHit(g,e,b,{emit,magicHit}={}){
 export function onEquipmentDash(g,{emit,magicHit}={}){
  const kit=effects(g);if(!kit)return;g.player.dashCD*=kit.dashMultiplier;
  proc(g,()=>{if(kit.star?.charge&&(kit.star.dash||kit.job==='star')){g.equipmentProc.starCharge=Math.min(starTarget(g)-1,g.equipmentProc.starCharge+kit.star.dashCharge);emit?.(g,'gear-star-charge',g.player.x,g.player.y,'rainbow',.35);}
-  if(kit.guardian?.ward&&!g.player.guard&&g.t>=g.equipmentProc.guardianAt){g.player.guard=1;g.equipmentProc.guardianAt=g.t+kit.guardian.cooldown-(kit.job==='guardian'?2:0);g.events?.push('guard-gain');emit?.(g,'guard-gain',g.player.x,g.player.y,'green',.55);}
+  if(kit.guardian?.ward&&!g.player.guard&&g.t>=g.equipmentProc.guardianAt){g.player.guard=1;g.equipmentProc.guardianAt=g.t+kit.guardian.cooldown-(kit.guardian.shock&&kit.guardian.match&&g.weapon==='giant'?1.5:0)-(kit.job==='guardian'?2:0);g.events?.push('guard-gain');emit?.(g,'guard-gain',g.player.x,g.player.y,'green',.55);}
   if(kit.frost.dash||kit.job==='frost')chill(g,g.player,kit.frost.dashRadius,kit.frost.slow,kit.frost.dash?.65:.38,emit);
   if(kit.thunder.dash||kit.job==='thunder'){g.player.inv=Math.max(g.player.inv||0,.42);chain(g,g.player,kit.thunder.dashRadius,kit.thunder.storm?3:2,[],emit,magicHit);}
  });

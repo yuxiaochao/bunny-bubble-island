@@ -35,7 +35,7 @@ test('other sustained loss earns one item and practice/duel/standardized trials 
 test('frost slows a crowd, full set shatters neighbors but skips boss/ward/protected targets and nested procs',()=>{
  const g=game({enemies:[enemy(1,12,12,{slow:1}),enemy(2,14,18),enemy(3,20,20,{kind:'boss'}),enemy(4,25,25,{protectedUntil:4}),enemy(5,200,200)]});initEquipment(g,profile('frost'));
  const b={weapon:'ice'};onEquipmentHit(g,g.enemies[0],b,{emit,magicHit});
- assert.ok(g.enemies[1].slow>0&&g.enemies[1].frozen>0);assert.equal(g.enemies[1].hp,9);assert.equal(g.enemies[2].slow,0);assert.equal(g.enemies[3].slow,0);assert.equal(g.enemies[4].slow,0);assert.equal(g.stats.equipmentFrost,1);assert.ok(g.events.includes('gear-frost'));
+ assert.ok(g.enemies[1].slow>0&&g.enemies[1].frozen>0);assert.equal(g.enemies[1].hp,8);assert.equal(g.enemies[2].slow,0);assert.equal(g.enemies[3].slow,0);assert.equal(g.enemies[4].slow,0);assert.equal(g.stats.equipmentFrost,1);assert.ok(g.events.includes('gear-frost'));
  const t=g.equipmentProc.frostAt;onEquipmentHit(g,g.enemies[0],{weapon:'ice'},{emit,magicHit});assert.equal(g.stats.equipmentFrost,1);g.t=t+1;onEquipmentHit(g,g.enemies[0],b,{emit,magicHit});assert.equal(g.stats.equipmentFrost,1);
 });
 test('thunder/zap targets differ from frost, protected targets never hit, discarded effect cannot modify old endpoint',()=>{
