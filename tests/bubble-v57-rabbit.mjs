@@ -3,7 +3,7 @@ import {spineCharacterSupported,spineBearSkinNames} from '../web/bubble-spine-be
 import {spinePortraitLayers} from '../web/bubble-spine-portrait.mjs';
 const root=new URL('../web/bubble-assets/spine-rabbit-v57/',import.meta.url),data=JSON.parse(fs.readFileSync(new URL('rabbit.json',root))),keys=['helmet','armor','boots','cape','wings','focus'],sets=['frost','thunder','star','guardian'];
 test('V57 rabbit uses genuine independent ear and tail bones, continuous arm/torso weights and head-fitting crown',()=>{
- assert.ok(spineCharacterSupported('hero',{}));assert.ok(spineCharacterSupported('bear',{}));assert.ok(!spineCharacterSupported('cat',{}));assert.ok(!spineCharacterSupported('hero',{armor:'bad'}));
+ assert.ok(spineCharacterSupported('hero',{}));assert.ok(spineCharacterSupported('bear',{}));assert.ok(spineCharacterSupported('cat',{}));assert.ok(!spineCharacterSupported('hero',{armor:'bad'}));
  const bones=data.bones.map(x=>x.name);for(const name of ['tail-root','tail-tip'])assert.ok(bones.includes(name));assert.ok(bones.filter(x=>/ear/i.test(x)).length>=4);assert.ok(data.slots.some(x=>x.name==='tail'));assert.ok(!data.slots.some(x=>x.name==='arm-L'||x.name==='arm-R'));const anim=Object.keys(data.animations);for(const a of ['idle','run','run-cast','cast','hurt','spring','ice','happy'])assert.ok(anim.includes(a));
  for(const set of sets){const m=data.skins.find(x=>x.name===set+'-armor').attachments.body.body,c=data.skins.find(x=>x.name===set+'-helmet').attachments.helmet.helmet;assert.ok(m.uvs.length/2>=600);assert.equal(c.uvs.length/2,119);assert.ok(m.vertices.length>m.uvs.length)}
 });

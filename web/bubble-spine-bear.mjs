@@ -1,7 +1,7 @@
 /** V55: official Spine 4.2 runtime, independently authored continuous skin, real
  * head-following crown mesh and per-slot equipment. Gameplay stays in model. */
 import {fittedSafePlacement} from './fitted-bear.mjs?v=542';
-const RIGS={bear:{data:'bear-organic-v56',atlas:'bear-organic-atlas-v56',dir:'spine-bear-v56',file:'bear',size:.235},hero:{data:'rabbit-organic-v57',atlas:'rabbit-organic-atlas-v57',dir:'spine-rabbit-v57',file:'rabbit',size:.215}};
+const RIGS={bear:{data:'bear-organic-v56',atlas:'bear-organic-atlas-v56',dir:'spine-bear-v56',file:'bear',size:.235},hero:{data:'rabbit-organic-v57',atlas:'rabbit-organic-atlas-v57',dir:'spine-rabbit-v57',file:'rabbit',size:.215},cat:{data:'cat-organic-v58',atlas:'cat-organic-atlas-v58',dir:'spine-cat-v58',file:'cat',size:.215}};
 const FAMILIES=['frost','thunder','star','guardian'],SLOTS=['helmet','armor','boots','cape','wings','focus'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function spineBearSupported(hero,slots={}){

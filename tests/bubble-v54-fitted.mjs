@@ -42,7 +42,7 @@ test('result and home portraits use the same fitted kit and expressions as battl
  const won=fittedPortrait('bear',k,'happy','result-art'),hurt=fittedPortrait('bear',k,'hurt');
  assert.match(won,/data-fitted-portrait="head-happy"/);assert.match(hurt,/data-fitted-portrait="head-hurt"/);
  assert.match(won,/data-fitted-portrait="frost-armor-body"/);assert.match(won,/data-fitted-portrait="thunder-focus"/);assert.doesNotMatch(won,/data-fitted-portrait="frost-wings"/);
- assert.match(fittedPortrait('cat',k),/fitted-cat-portrait-idle-frost/);assert.match(fittedPortrait('hero',k),/spine-rabbit-v57\/portrait-idle/);
+ assert.match(fittedPortrait('cat',k),/spine-cat-v58\/portrait-idle/);assert.match(fittedPortrait('hero',k),/spine-rabbit-v57\/portrait-idle/);
 });
 test('each species has independently baked anatomy, tail and four fully compatible equipment banks',async()=>{
  const {FITTED_DATA,fittedTextureIds,fittedEnvelope}=await import('../web/fitted-bear.mjs');
