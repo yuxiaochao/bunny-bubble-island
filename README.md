@@ -1,5 +1,5 @@
 # 兔兔泡泡岛 · AWS Amplify Gen 3
-当前版本：V54.1（三角色独立骨骼蒙皮、十二套装备及全动作换装）。正式入口：https://bunny-bubble-island.amplify.app/ 。
+当前版本：V54.2（三角色独立骨骼蒙皮、十二套装备及全动作换装）。正式入口：https://bunny-bubble-island.amplify.app/ 。
 
 GitHub main 通过独立 OIDC 发布角色自动完成测试、构建与 AWS Amplify 东京区域部署。游戏原有云存档接口和独立排行榜服务保持不变；未使用浏览器中的 AWS 密钥。详见 [自动发布](docs/aws-automated-deploy.md) 与 [V50 验收](docs/v50-acceptance.md)。
 
@@ -129,3 +129,6 @@ GitHub main 通过独立 OIDC 发布角色自动完成测试、构建与 AWS Amp
 
 ## V54 专业装备重构
 兔兔、熊熊、喵喵各自使用独立加权骨骼与姿态烘焙，四流派装备独立形状、支持混搭及卸装。工坊、首页、战斗和结算使用同源素材。原战斗数值与存档 ID 保留。详见 [V54 装备架构及验收](docs/v54-fitted-equipment.md)。
+
+### V54.2 站姿重构
+三伙伴素体重新绘制，肩、髋、握持点与装备和脚爪轨迹同步；首页、工坊、结算与战斗均使用已重新烘焙的同源图集。详见 [站姿与重心技术及验收](docs/v542-neutral-posture.md)。

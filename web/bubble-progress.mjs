@@ -1,15 +1,15 @@
-import {normalizeHeroAwakening} from './bubble-hero-awakening.mjs?v=541';
-import {normalizeContracts,settleContract} from './bubble-contracts.mjs?v=541';
-import {normalizeEquipment,settleEquipment} from './bubble-equipment.mjs?v=541';
-import {normalizeEnemyIntroSeen} from './bubble-enemy-intro.mjs?v=541';
-import {normalizeAdventurer,adventurerHasSettled,settleAdventurer,noAdventurerGain,featureAllowed} from './bubble-adventurer.mjs?v=541';
-import {normalizeGardenProjects} from './bubble-garden.mjs?v=541';
-import {normalizeTrials,tierAllowed,highestTier,trialTier,TRIAL_TIERS,recordRun,finishDuel} from './bubble-trials.mjs?v=541';
-import {normalizeExpedition,matchesExpedition,settleExpedition} from './bubble-expedition.mjs?v=541';
-import {RESEARCH,researchState,normalizeResearch,normalizeCommissions,commissionFor,commissionMet,COMMISSION_GROUPS} from './bubble-research.mjs?v=541';
-import {WEAPONS} from './bubble-weapons.mjs?v=541';
-import {GARDEN,journeyCount,uniqueStrings} from './bubble-journey.mjs?v=541';
-import {CHAPTERS,STAGE,CHALLENGES,BESTIARY,chapterCleared,unlockedStage,nextStage} from './bubble-chapters.mjs?v=541';
+import {normalizeHeroAwakening} from './bubble-hero-awakening.mjs?v=542';
+import {normalizeContracts,settleContract} from './bubble-contracts.mjs?v=542';
+import {normalizeEquipment,settleEquipment} from './bubble-equipment.mjs?v=542';
+import {normalizeEnemyIntroSeen} from './bubble-enemy-intro.mjs?v=542';
+import {normalizeAdventurer,adventurerHasSettled,settleAdventurer,noAdventurerGain,featureAllowed} from './bubble-adventurer.mjs?v=542';
+import {normalizeGardenProjects} from './bubble-garden.mjs?v=542';
+import {normalizeTrials,tierAllowed,highestTier,trialTier,TRIAL_TIERS,recordRun,finishDuel} from './bubble-trials.mjs?v=542';
+import {normalizeExpedition,matchesExpedition,settleExpedition} from './bubble-expedition.mjs?v=542';
+import {RESEARCH,researchState,normalizeResearch,normalizeCommissions,commissionFor,commissionMet,COMMISSION_GROUPS} from './bubble-research.mjs?v=542';
+import {WEAPONS} from './bubble-weapons.mjs?v=542';
+import {GARDEN,journeyCount,uniqueStrings} from './bubble-journey.mjs?v=542';
+import {CHAPTERS,STAGE,CHALLENGES,BESTIARY,chapterCleared,unlockedStage,nextStage} from './bubble-chapters.mjs?v=542';
 export const SHOP={
  bubble:WEAPONS,
  hero:{hero:{name:'兔兔',art:'hero',price:0,desc:'寻星者 · 拾取星星加快闪避恢复',hp:5,speed:145},bear:{name:'熊熊',art:'bear',price:28,desc:'守护者 · 开局护盾，闪避震退小怪',hp:7,speed:126},cat:{name:'喵喵',art:'cat',price:45,desc:'疾风斥候 · 闪避更远，落地加速',hp:4,speed:174}},

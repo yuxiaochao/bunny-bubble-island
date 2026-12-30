@@ -1,12 +1,12 @@
-import {fittedTextureIds} from './fitted-bear.mjs?v=541';
-import {rigTextureIds} from './bubble-character-rig.mjs?v=541';
-import {activeHeroForm} from './bubble-hero-awakening.mjs?v=541';
-import {equipmentEffects} from './bubble-equipment.mjs?v=541';
+import {fittedTextureIds} from './fitted-bear.mjs?v=542';
+import {rigTextureIds} from './bubble-character-rig.mjs?v=542';
+import {activeHeroForm} from './bubble-hero-awakening.mjs?v=542';
+import {equipmentEffects} from './bubble-equipment.mjs?v=542';
 /** Shared asset manifests: canvas textures and decoded UI art. */
-import {BESTIARY,STAGE,nextStage} from './bubble-chapters.mjs?v=541';
-import {CARDS,RECIPES} from './bubble-model.mjs?v=541';
-import {WEAPONS} from './bubble-weapons.mjs?v=541';
-import {GROUND_TEXTURES} from './bubble-ground-fx.mjs?v=541';
+import {BESTIARY,STAGE,nextStage} from './bubble-chapters.mjs?v=542';
+import {CARDS,RECIPES} from './bubble-model.mjs?v=542';
+import {WEAPONS} from './bubble-weapons.mjs?v=542';
+import {GROUND_TEXTURES} from './bubble-ground-fx.mjs?v=542';
 const legacy=new Set(['hero','bear','cat','mint','peach','charger','spitter','plum','elite','boss','boss-candy','boss-star','meadow','candy','festival','twin','bounce','split','rainbow','frost','magnet','quick','heart','wide','pierce','orbit','rainstorm','shield',...['hero','bear','cat'].flatMap(n=>['idle','run0','run1','run2','run3','cast','hurt','win'].map(k=>n+'-'+k))]);
 // Semantic art IDs stay stable for game rules and old save data; V40 replaces
 // just the corresponding illustration files across all existing UI consumers.
@@ -14,7 +14,7 @@ const illustratedAliases=Object.freeze({'garden-crown':'ui-v40-crown','garden-se
 const v42Global=new Set(['branch-pinball','branch-shock','branch-seek','branch-burst','branch-freeze','branch-blizzard','branch-focus','branch-fan','branch-orbit','branch-orbit-fast','branch-rain','branch-rain-big','branch-trail','branch-trail-fast','voyage-bounty','voyage-event','voyage-forge','voyage-market','voyage-seed','voyage-wind']);
 const v42SafeGlobal=new Set(['angry-boss','angry-boss-candy','angry-boss-star','mush-monarch','ice-dragon','boss','heart','frost','quick','awaken-pinball','awaken-bloom','awaken-snow','weapon-evo-star','fusion-pinball','fusion-bloom','weapon-ice','weapon-rainbow','cat','magnet','wide','pierce','shield','orbit','rainstorm','awaken-party','awaken-prism','awaken-glacier','weapon-evo-ice','weapon-evo-rainbow','fusion-snow','fusion-party','fusion-prism','fusion-glacier']);
 const v42SafeUI=new Set(['angry-mint','angry-charger','angry-plum','mush-witch','angry-spitter','angry-elite']);
-export const asset=id=>/^fitted-(?:(?:cat|rabbit)-)?motion-0$/.test(id)?'./bubble-assets/'+id+'.webp?v=541':id==='guard-shell'?'./bubble-assets/guard-shell-v54.svg':v42Global.has(id)?'./bubble-assets/ui-v42-'+id+'.webp':v42SafeGlobal.has(id)?'./bubble-assets/ui-v42-safe-'+id+'.webp':illustratedAliases[id]?'./bubble-assets/'+illustratedAliases[id]+'.webp':'./bubble-assets/'+(legacy.has(id)?'v16-'+id:id)+((id==='guard-shell'||GROUND_TEXTURES.includes(id)||/^(garden-|voyage-|branch-|evo-prism$|evo-glacier$)/.test(id))?'.svg':'.webp');
+export const asset=id=>/^fitted-(?:(?:cat|rabbit)-)?motion-[0-4]$/.test(id)?'./bubble-assets/'+id+'-v542.webp':id==='guard-shell'?'./bubble-assets/guard-shell-v54.svg':v42Global.has(id)?'./bubble-assets/ui-v42-'+id+'.webp':v42SafeGlobal.has(id)?'./bubble-assets/ui-v42-safe-'+id+'.webp':illustratedAliases[id]?'./bubble-assets/'+illustratedAliases[id]+'.webp':'./bubble-assets/'+(legacy.has(id)?'v16-'+id:id)+((id==='guard-shell'||GROUND_TEXTURES.includes(id)||/^(garden-|voyage-|branch-|evo-prism$|evo-glacier$)/.test(id))?'.svg':'.webp');
 export const uiAsset=id=>v42SafeUI.has(id)?'./bubble-assets/ui-v42-safe-'+id+'.webp':asset(id);
 export const INITIAL_TEXTURES=Object.freeze(['meadow','hero']);
 const unique=values=>[...new Set(values.filter(Boolean))];

@@ -1,7 +1,7 @@
 /** Menu illustrations should remain useful during cold loads. Embedded tiny
  * previews use the same original art, never a generic substitute. High-res
  * canvas textures and gameplay manifests are unchanged. */
-import {ART_PREVIEWS,RESEARCH_VARIANTS} from './bubble-art-preview.mjs?v=541';
+import {ART_PREVIEWS,RESEARCH_VARIANTS} from './bubble-art-preview.mjs?v=542';
 const fileName=url=>String(url||'').split(/[?#]/,1)[0].split('/').pop();
 const prefix='./bubble-assets/';
 export function researchArtwork(url){const name=fileName(url);return RESEARCH_VARIANTS[name]?prefix+RESEARCH_VARIANTS[name]:url;}

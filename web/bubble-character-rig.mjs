@@ -3,8 +3,8 @@
  * no external runtime/license or gameplay/physics changes. The fitting room
  * and battle attachments come from the same painted canonical mannequin.
  */
-import {fittedTextures,drawFitted,clearFitted} from './fitted-bear.mjs?v=541';
-import {RIG_ART} from './bubble-rig-art.mjs?v=541';
+import {fittedTextures,drawFitted,clearFitted} from './fitted-bear.mjs?v=542';
+import {RIG_ART} from './bubble-rig-art.mjs?v=542';
 const HEROES=['hero','bear','cat'],SETS=['frost','thunder','star','guardian'];
 const heroId=id=>HEROES.includes(id)?id:'hero';
 export const rigTextureIds=id=>['rig-v53-'+heroId(id)];

@@ -1,8 +1,8 @@
 // Offline-generated, vertex-weighted frames. Each slot remains separately
 // replaceable; the gameplay actor never depends on the sprite's dimensions.
-import {BAKED} from './fitted-motion.mjs';
-import {BAKED as RABBIT} from './fitted-motion-rabbit.mjs';
-import {BAKED as CAT} from './fitted-motion-cat.mjs';
+import {BAKED} from './fitted-motion.mjs?v=542';
+import {BAKED as RABBIT} from './fitted-motion-rabbit.mjs?v=542';
+import {BAKED as CAT} from './fitted-motion-cat.mjs?v=542';
 export const FITTED_DATA={bear:BAKED,hero:RABBIT,cat:CAT};
 const prefix=hero=>hero==='bear'?'fitted-motion-':hero==='hero'?'fitted-rabbit-motion-':'fitted-cat-motion-';
 const textureKeys=hero=>Array.from({length:FITTED_DATA[hero]?.pages||0},(_,i)=>prefix(hero)+i);
@@ -10,9 +10,8 @@ export const fittedTextures=Array.from({length:BAKED.pages},(_,i)=>'fitted-motio
 const S=BAKED.scale,RX=218*S,RY=454*S;
 const parts=['wings','cape','tail','leg-l','leg-r','body','arm-l','head','helmet','focus','arm-r'];
 const valid=['frost','thunder','star','guardian'];
-// Same tailoring in the wardrobe and in battle. Short, softly rounded paws
-// attach beneath the hip/hem rather than showing a detached knee joint.
-export const FITTED_LEG_Y=.78, FITTED_LEG_SHIFT=-5;
+// V54.2 atlases already include final anatomical registration and paw fit.
+export const FITTED_LEG_Y=1, FITTED_LEG_SHIFT=0;
 export const isFittedLeg=slot=>slot==='leg-l'||slot==='leg-r';
 export const fittedLegBox=(a,slot)=>isFittedLeg(slot)?{y:a[6]+FITTED_LEG_SHIFT,h:a[4]*FITTED_LEG_Y}:{y:a[6],h:a[4]};
 export const fittedSupported=(hero,kit)=>!!FITTED_DATA[hero]&&Object.values(kit||{}).filter(Boolean).every(id=>valid.includes(id.split('-')[0]));

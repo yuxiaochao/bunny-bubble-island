@@ -1,5 +1,5 @@
-import {fittedSupported,fittedPlan} from './fitted-bear.mjs?v=541';
-import {fittedWardrobe,fittedPortrait} from './fitted-portrait.mjs?v=541';
+import {fittedSupported,fittedPlan} from './fitted-bear.mjs?v=542';
+import {fittedWardrobe,fittedPortrait} from './fitted-portrait.mjs?v=542';
 /** Equipment builds and switchable career paths; no permanent bonuses in standardized trials/duels. */
 export const EQUIPMENT_SLOTS=[{id:'helmet',name:'头饰'},{id:'armor',name:'护甲'},{id:'boots',name:'靴子'},{id:'cape',name:'披风'},{id:'wings',name:'翅膀'},{id:'focus',name:'魔法武器'}];
 export const EQUIPMENT_SETS={

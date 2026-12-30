@@ -2,7 +2,7 @@
  * from the standard trial tiers, leaderboard, campaign clears and gear drops.
  * All fitted equipment and character choices work here; players collect one
  * permanent seal per contract and can replay for a personal time record. */
-import {CHAPTERS} from './bubble-chapters.mjs?v=541';
+import {CHAPTERS} from './bubble-chapters.mjs?v=542';
 export const CONTRACTS=Object.freeze({
  'contract-storm':Object.freeze({name:'星阵风暴',short:'星阵',art:'fusion-prism',cue:'星阵接连落下',desc:'每隔一会儿出现星阵，提前走位避开落点。',reward:24,period:10,warn:1.55}),
  'contract-hunt':Object.freeze({name:'精英契约',short:'猎手',art:'voyage-bounty',cue:'救出 3 个精英',desc:'四波精英在领主动身前出现，至少救出 3 个再击败领主。',reward:40,quota:3}),

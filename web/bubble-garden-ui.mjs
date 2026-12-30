@@ -1,7 +1,7 @@
-import {featureAllowed} from './bubble-adventurer.mjs?v=541';
-import {SEED_PROJECTS,canUnlockProject,unlockProject,facilityRank,nextFacilityProject} from './bubble-garden.mjs?v=541';
-import {FACILITIES,RESEARCH,facilityLevel,canResearch,commissionFor} from './bubble-research.mjs?v=541';
-import {GARDEN,journeyCount,nextGoal} from './bubble-journey.mjs?v=541';
+import {featureAllowed} from './bubble-adventurer.mjs?v=542';
+import {SEED_PROJECTS,canUnlockProject,unlockProject,facilityRank,nextFacilityProject} from './bubble-garden.mjs?v=542';
+import {FACILITIES,RESEARCH,facilityLevel,canResearch,commissionFor} from './bubble-research.mjs?v=542';
+import {GARDEN,journeyCount,nextGoal} from './bubble-journey.mjs?v=542';
 
 // Each destination is a recognizable place, not a second list of buttons.
 // The small central footpath is reserved for the animated companion.
