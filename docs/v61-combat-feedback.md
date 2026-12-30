@@ -1,0 +1,10 @@
+# V61 — combat feedback and readable enemy states
+
+Changes are visual, not a numerical rebalance. Direct confirmed hit effects carry actual HP delta and travel direction; a blocked hit uses a separate teal deflection. Heavier actual damage has larger fragments, without inventing a critical-hit mechanic. Casts have a directed glint, and dash ribbons use traversed displacement, not a fixed line beyond the starting point. Rescue, elite and boss particles are compact warm sparks, while outcome-only visual time lets these effects and the defeat ghost finish without progressing the simulation.
+
+Dangerous windup, charge and transformation states take precedence over cosmetic hit reaction. Brief localized tint and recoil can still indicate damage. Frozen enemies remain visually frozen; long-range cast recovery returns to movement rather than remaining in an attack pose. The existing phase art remains keyed to the actual combat model.
+
+## Validation
+- 312 JS test cases and 11 server-side tests passed. Twelve-stage seeded full progression passed, from fresh save, including the initial idle-loss case. No save, cloud configuration, battle damage, cooldown, or reward balancing changes.
+- 390×760 and 320×568 Chromium mobile touch emulation, actual map entry for 2-3, original Spine hero. Real two-pointer movement + dash and controlled collision/phase scenarios through the original model and renderer showed confirmed heavy hit during windup, hopper leap, true second-phase artwork, blocked shot, and victory. No page errors or local HTTP failures. Visual screenshots inspected in both dimensions; these are controlled browser tests, not physical-phone testing.
+- Reproduction: `npm ci`, `npm run build`, `npm test`, `node tools/v60-journey-audit.mjs`; `tools/qa/v61-combat-browser.cjs` uses Playwright + @sparticuz/chromium via optional PLAYWRIGHT_PATH and CHROMIUM_PATH. The QA fixture augments only local HTTP responses, uses synthetic profiles and blocks remote requests. No QA hooks ship in the game.

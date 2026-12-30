@@ -49,13 +49,13 @@ export function enemyMotionState(e,g,record={}){
  if(e.hp<=0)return 'rescue';
  if(e.frozen>0&&e.kind!=='boss'&&e.state!=='hop')return 'frozen';
  if(e.kind==='boss'&&e.phaseGateUntil>g.t&&e.bossPhase>1)return 'transform';
- if(e.impact>0||e.flash>0)return 'hit';
- if(['windup','hop-windup','ice-windup','boss-windup'].includes(e.state))return 'windup';
- if(['dash','hop','ice-slide','cast','ice-cast'].includes(e.state))return 'attack';
+ if(['windup','hop-windup','ice-windup','boss-windup'].includes(e.state)||e.kind==='boss'&&e.state==='cast'&&g.stage?.bossArt==='coral-king')return 'windup';
+ if(['dash','hop','ice-slide','cast'].includes(e.state)||e.state==='ice-cast'&&finite(record.stateAge)<.55)return 'attack';
  if(['recover','ice-recover','boss-recover'].includes(e.state))return 'recover';
  if(e.state==='guard'||e.shield)return 'guard';
  if(e.kind==='boss'&&e.attack>0&&finite(record.attackAge,10)<.52)return 'attack';
  if(e.kind==='protector'&&e.timer>2.65)return 'attack';
+ if(e.impact>0||e.flash>0)return 'hit';
  const moving=record.moving??(e.state==='chase');
  return moving?'move':'idle';
 }
@@ -83,7 +83,7 @@ export function enemyMotionPose(e,g,record={},reduced=false){
  const wave=Math.sin(stride),beat=Math.abs(wave);
  const dirX=Math.abs(e.dx||0)>.06?e.dx:finite(record.directionX,0), facing=dirX<-.09;
  let key=bossPhaseForm(e,g)||baseKey(e,g), sx=1,sy=1,lift=0,angle=0,flash=false,trail=0,transform=0;
- const age=clamp(finite(record.stateAge),0,10);
+ const age=clamp(e.kind==='boss'&&e.state==='chase'&&record.attackAge<.52?record.attackAge:finite(record.stateAge),0,10);
  if(state==='move'){
   if(type==='jelly'){sx=1+wave*.12;sy=1-wave*.13;lift=Math.max(0,-wave*5);if(e.kind==='mint'&&Math.abs(wave)>.24)key=motionArt.mint[wave>=0?0:1];}
   else if(type==='mush'){sx=1+wave*.05;sy=1-wave*.08;lift=Math.max(0,wave)*5;angle=wave*.065;if(e.kind==='hopper')key=motionArt.hopper[wave>.16?1:0];}
@@ -93,10 +93,11 @@ export function enemyMotionPose(e,g,record={},reduced=false){
   const gait=speciesStride(e.kind,t,finite(e.phase));if(gait)({sx,sy,lift,angle}=gait);
  }else if(state==='idle'){sx=1+wave*.022;sy=1-wave*.022;lift=0;}
  else if(state==='windup'){
-  const duration=e.state==='boss-windup'?1.05:e.state==='hop-windup'?.72:e.state==='ice-windup'?(elite?.82:.68):(elite?.74:.82);
+  const duration=e.state==='cast'&&boss?1.35:e.state==='boss-windup'?(e.kind==='coral-puffer'?.96:1.05):e.state==='hop-windup'?.72:e.state==='ice-windup'?(elite?.82:.68):(elite?.74:.82);
   const f=clamp(1-finite(e.timer,duration)/duration,0,1);
   sx=1+.15*f;sy=1-.26*f;angle=-Math.sign(dirX)*(.06+.16*f);lift=-e.r*.08*f;
   if(e.kind==='coral-puffer'){sx=sy=1+.30*f;angle=0;lift=beat*2;}
+  if(boss){const art=g.stage?.bossArt||'';if(art.includes('mush')){sx=1+.24*f;sy=1-.24*f;lift=-e.r*.07*f;}else if(art.includes('ice')){sx=1-.08*f;sy=1+.16*f;lift=3*f;angle=0;}else if(art.includes('coral')){sx=1+.14*f;sy=1+.09*f;angle=0;}}
   if(e.kind==='hopper')key=motionArt.hopper[0];else if(e.kind==='ice-skater')key=motionArt['ice-skater'][0];
   else if(elite)key=eliteMotion[e.kind]||key;else if(e.kind==='mint')key=motionArt.mint[0];
  }else if(state==='attack'){
@@ -118,7 +119,7 @@ export function enemyMotionPose(e,g,record={},reduced=false){
   if(state==='idle'||state==='move'){sx=1;sy=1;angle=0;lift=0;key=bossPhaseForm(e,g)||baseKey(e,g);}
   else{angle*=.4;lift*=.4;sx=1+(sx-1)*.6;sy=1+(sy-1)*.6;}trail*=.5;
  }
- const hit=state==='hit'?clamp(finite(e.impact)/.15,0,1):0,d=Math.hypot(finite(e.impactX),finite(e.impactY))||1;
+ const hit=clamp(finite(e.impact)/.15,0,1)*(state==='hit'?1:state==='transform'||state==='frozen'?0:.24),d=Math.hypot(finite(e.impactX),finite(e.impactY))||1;
  const faceFlip=(type==='ice'&&(e.kind==='ice-skater'||e.kind==='ice-elite'))?dirX>.09:(!boss&&['peach','hopper','mush-elite','elite'].includes(e.kind)?facing:false);
  const phaseScale=boss&&phase>1?1+(phase-1)*.055:1;
  const color=type==='coral'?0x9bf1dd:type==='ice'?0xb4edff:type==='mush'?0xffd788:0xffd58e;
@@ -162,7 +163,7 @@ export function drawEnemyMotion(scene,g,e,shadow,{reduced=false}={}){
  img.setDisplaySize(img.displayWidth*pose.sx,img.displayHeight*pose.sy)
   .setPosition(pose.x,pose.y).setDepth(e.kind==='boss'?9:Math.min(9,Math.round(e.y/82)))
   .setRotation(pose.angle).setFlipX(pose.flip).setAlpha(1);
- if(pose.flash)img.setTintFill(0xfff5bd);else if(e.frozen>0)img.setTint(0xa3e6ff);else if(e.slow>0)img.setTint(0xc3eefd);else img.clearTint();
+ if(e.frozen>0)img.setTint(0xa3e6ff);else if(e.impact>.105||e.flash>.135)img.setTint(0xffe4bf);else if(e.slow>0)img.setTint(0xc3eefd);else img.clearTint();
  if(shadow){
   const airborne=(finite(e.air)+Math.max(0,pose.lift))/Math.max(1,e.r*2);
   shadow.fillStyle(0x608454,clamp(.18-airborne*.10,.06,.18)).fillEllipse(e.x,e.y+e.r*.65,e.r*1.9*(1-airborne*.3),e.r*.55);
@@ -177,7 +178,7 @@ export function drawEnemyMotion(scene,g,e,shadow,{reduced=false}={}){
 /** Capture the short rescue/dissolve after the model has removed an enemy.
  * This is a visual ghost in the sprite pool; never a live collision target. Call
  * immediately before scene.prune('enemy', seen). */
-export function finishEnemyMotionFrame(scene,g,seen,{reduced=false}={}){
+export function finishEnemyMotionFrame(scene,g,seen,{reduced=false,visualAge=0}={}){
  const m=memory(scene,g);
  for(const [id,rec] of m.records){
   if(seen.has(id))continue;
@@ -185,13 +186,13 @@ export function finishEnemyMotionFrame(scene,g,seen,{reduced=false}={}){
   const e=rec.enemy;
   if(g.t-rec.time>.45||!e||!g.effects?.some(f=> (f.type==='rescue'||f.type==='elite-reward'||f.type==='boss-reward')&&Math.hypot(f.x-rec.x,f.y-rec.y)<e.r+14))continue;
   if(m.ghosts.size>=24)m.ghosts.delete(m.ghosts.keys().next().value);
-  m.ghosts.set(id,{key:rec.key,pose:rec.pose,x:rec.x,y:rec.y,born:g.t});
+  m.ghosts.set(id,{key:rec.key,pose:rec.pose,x:rec.x,y:rec.y,born:g.t,visualBorn:visualAge,boss:e.kind==='boss',elite:eliteKinds.has(e.kind)});
  }
  for(const [id,d] of m.ghosts){
-  const f=clamp((g.t-d.born)/(reduced?.16:.3),0,1);
+  const f=clamp((g.t-d.born+Math.max(0,visualAge-d.visualBorn))/(reduced?.2:d.boss?.72:d.elite?.48:.36),0,1);
   if(f>=1){m.ghosts.delete(id);continue;}
   const k='enemy-ghost-'+id;seen.add(k);
-  const ghost=scene.imageFor('enemy',k,d.key),s=d.pose.size*(1+.15*Math.sin(f*Math.PI))*(1-f*.64);
+  const ghost=scene.imageFor('enemy',k,d.key),s=d.pose.size*(1+.13*Math.sin(f*Math.PI))*(1-Math.pow(f,1.7)*.8);
   scene.sized(ghost,s,s);
   ghost.setPosition(d.x,d.y-f*(reduced?4:15)).setDepth(10).setFlipX(d.pose.flip).setRotation(0)
    .setAlpha((1-f)*.76).setTint(0xffe4b0);
