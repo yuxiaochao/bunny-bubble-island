@@ -25,3 +25,14 @@ export function damageBadgePosition(player,stage,shell,worldW,worldH){
  const x=left+player.x/worldW*stage.width,y=top+player.y/worldH*stage.height-Math.max(30,32*scale);
  return {x:Math.max(left+31,Math.min(left+stage.width-31,x)),y:Math.max(top+17,y)};
 }
+/** Place the health-loss marker outside the fitted silhouette; at the ceiling
+ * use the side with more room instead of hiding the new hurt expression. */
+export function fittedDamageBadgePosition(placement,stage,shell,worldW,worldH){
+ const sx=stage.width/worldW,sy=stage.height/worldH,L=stage.left-shell.left,T=stage.top-shell.top;
+ const x0=L+(placement.x+placement.loX)*sx,x1=L+(placement.x+placement.hiX)*sx;
+ const y0=T+(placement.y+placement.loY)*sy,y1=T+(placement.y+placement.hiY)*sy;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ if(y0-T>=24)return {x:clamp((x0+x1)/2,L+31,L+stage.width-31),y:y0-13};
+ const x=L+stage.width-x1>x0-L?x1+32:x0-32;
+ return {x:clamp(x,L+31,L+stage.width-31),y:clamp(y0+(y1-y0)*.40,T+18,T+stage.height-18)};
+}

@@ -3,7 +3,8 @@
  * no external runtime/license or gameplay/physics changes. The fitting room
  * and battle attachments come from the same painted canonical mannequin.
  */
-import {RIG_ART} from './bubble-rig-art.mjs?v=53';
+import {fittedTextures,drawFitted,clearFitted} from './fitted-bear.mjs';
+import {RIG_ART} from './bubble-rig-art.mjs?v=54';
 const HEROES=['hero','bear','cat'],SETS=['frost','thunder','star','guardian'];
 const heroId=id=>HEROES.includes(id)?id:'hero';
 export const rigTextureIds=id=>['rig-v53-'+heroId(id)];
@@ -60,7 +61,7 @@ function registerFrames(scene,hero){
  return key;
 }
 export function clearCharacterRig(scene){
- if(scene?.characterRig)scene.characterRig.root.setVisible(false);
+ if(scene?.characterRig)scene.characterRig.root.setVisible(false);clearFitted(scene);
 }
 function createRig(scene,hero,key){
  if(scene.characterRig){scene.characterRig.root.destroy();scene.characterRig=null;}
@@ -74,6 +75,7 @@ function createRig(scene,hero,key){
  * artwork registration is converted into the origin of the correct bone. */
 export function drawCharacterRig(scene,g,{terrain=null,outcome=false,reduced=false}={}){
  if(!scene?.hero||!g?.player)return false;
+ if(drawFitted(scene,g,{terrain,outcome,reduced})){if(scene.characterRig)scene.characterRig.root.setVisible(false);return true;}
  const hero=heroId(g.hero),key=rigTextureIds(hero)[0];
  if(!scene.textures.exists(key)){clearCharacterRig(scene);return false;}
  let rig=scene.characterRig;

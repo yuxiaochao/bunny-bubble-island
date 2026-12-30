@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="280" viewBox="0 0 256 280">
+ <defs>
+  <radialGradient id="film" cx=".45" cy=".39" r=".64"><stop offset=".69" stop-color="#effff8" stop-opacity="0"/><stop offset=".86" stop-color="#dbfff4" stop-opacity=".025"/><stop offset=".96" stop-color="#9cebe1" stop-opacity=".19"/><stop offset="1" stop-color="#f8ffff" stop-opacity=".35"/></radialGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".82"/><stop offset=".33" stop-color="#a8eadc" stop-opacity=".45"/><stop offset=".57" stop-color="#d6e8ff" stop-opacity=".22"/><stop offset=".82" stop-color="#b8c0f0" stop-opacity=".57"/><stop offset="1" stop-color="#fff8dc" stop-opacity=".67"/></linearGradient>
+  <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#ffffff" stop-opacity=".02"/></linearGradient>
+ </defs>
+ <ellipse cx="128" cy="140" rx="114" ry="125" fill="url(#film)"/>
+ <ellipse cx="128" cy="140" rx="114" ry="125" fill="none" stroke="url(#rim)" stroke-width="3"/>
+ <path d="M28 91Q48 36 104 24" fill="none" stroke="url(#shine)" stroke-width="8" stroke-linecap="round"/>
+ <path d="M168 258Q214 243 229 205" fill="none" stroke="#f9fff5" stroke-width="3" stroke-linecap="round" opacity=".52"/>
+ <path d="M217 61q2.1 7 9 9-6.9 2-9 9-2.1-7-9-9 6.9-2 9-9Z" fill="#ffffff" opacity=".88"/>
+ <circle cx="231" cy="91" r="2.3" fill="#ffffff" opacity=".68"/>
+</svg>

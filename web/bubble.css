@@ -748,3 +748,9 @@ button,[role=button],a{-webkit-tap-highlight-color:transparent}button:focus-visi
 .health-track{grid-column:1/-1;min-width:33px;height:5px;margin-top:2px;border-radius:8px;background:#e9cbd5;overflow:hidden}
 .health-track em{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#e47da6,#efadbc);transition:width .15s}
 @media(max-height:640px){#magic-strip{height:32px;padding-block:1px}.game-foot{bottom:max(7px,env(safe-area-inset-bottom))}}
+/* Same registered baked pose in menus, battle and victory. */
+.fitted-portrait{position:relative;display:inline-block;aspect-ratio:4/5;flex-shrink:0;isolation:isolate;pointer-events:none}
+.fitted-portrait i{display:block;position:absolute;inset:0;background-repeat:no-repeat;pointer-events:none}
+.home-partner .home-fitted{height:calc(100% - 23px);max-width:100%;width:auto;filter:drop-shadow(0 6px 4px #88705042)}
+.result-panel .fitted-portrait.result-art{width:76px;height:94px;margin:0 auto;display:block}
+@media(max-height:500px){.result-panel .fitted-portrait.result-art{width:40px;height:49px}}

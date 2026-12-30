@@ -103,3 +103,9 @@
 .gear-hero-panel{min-height:184px}.gear-doll{min-height:184px}.gear-doll::after{bottom:20px}
 @media(max-height:650px){.gear-hero-panel,.gear-doll{min-height:154px}}
 @media(max-height:590px){.gear-hero-panel,.gear-doll{min-height:145px}}
+/* Fitted 3/4 reference and battle idle frame use identical asset registration. */
+.fitted-preview{position:absolute;left:50%;bottom:17px;height:calc(100% - 26px);aspect-ratio:192 / 240;transform:translateX(-50%) scale(1.14);transform-origin:50% 100%;pointer-events:none}
+.fitted-preview-part{position:absolute;inset:0;background-image:url('./bubble-assets/fitted-preview.webp');background-size:500% 500%;background-repeat:no-repeat}
+.job-art .job-fitted{height:94%;width:auto;max-width:92%;z-index:2}
+/* Preserve the rabbit's long ears instead of zooming all species like bear. */
+.gear-doll-hero .fitted-preview{transform:translateX(-50%) scale(.94);bottom:18px}
