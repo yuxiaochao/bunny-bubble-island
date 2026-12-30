@@ -36,24 +36,28 @@ export async function prepareSpineBear(scene,hero='bear'){
  const ready=scene.spineRigReady??={},pending=scene.spineRigLoading??={};
  if(pending[hero])return pending[hero];
  const url='./bubble-assets/'+cfg.dir+'/';
- pending[hero]=new Promise(resolve=>{
+ const loadVariant=(atlasKey,atlasFile)=>new Promise(resolve=>{
   const loader=scene.load;let bad=false;
   const error=()=>{bad=true};
   const finish=()=>{
    loader.off('loaderror',error);
-   try{if(!bad){const data=scene.spine.getSkeletonData(cfg.data,cfg.atlas);ready[hero]=FAMILIES.every(f=>!!data?.findSkin(f+'-helmet'))}}catch(e){console.warn('Spine character assets unavailable',e.message);ready[hero]=false}
-   resolve(!!ready[hero]);
+   let valid=false;
+   try{if(!bad){const data=scene.spine.getSkeletonData(cfg.data,atlasKey);valid=FAMILIES.every(f=>!!data?.findSkin(f+'-helmet'))}}catch(e){console.warn('Spine character assets unavailable',e.message)}
+   if(valid){(scene.spineRigAtlas??={})[hero]=atlasKey;ready[hero]=true;}resolve(valid);
   };
   loader.on('loaderror',error);loader.once('complete',finish);
-  try{loader.spineJson(cfg.data,url+cfg.file+'.json',{timeout:20000});loader.spineAtlas(cfg.atlas,url+cfg.file+'.atlas',false,{timeout:20000});loader.start()}
+  try{loader.spineJson(cfg.data,url+cfg.file+'.json',{timeout:20000});loader.spineAtlas(atlasKey,url+atlasFile,false,{timeout:20000});loader.start()}
   catch(e){bad=true;loader.off('complete',finish);finish();}
- }).finally(()=>{delete pending[hero]});
+ });
+ // Prefer the pixel-identical lossless WebP. A failed browser decoder or
+ // texture load can still use the original PNG atlas, before legacy fallback.
+ pending[hero]=loadVariant(cfg.atlas,cfg.file+'-v60.atlas').then(ok=>ok||loadVariant(cfg.atlas+'-png',cfg.file+'.atlas')).finally(()=>{delete pending[hero]});
  return pending[hero];
 }
 export function clearSpineBear(scene){if(scene?.spineBear){scene.spineBear.root.setVisible(false);scene.spineBear.fx.clear();}}
 export const visibleSpineBear=scene=>scene?.spineBear?.root?.visible?scene.spineBear.root:null;
 function createSpineBear(scene,hero){
- const cfg=RIGS[hero];const root=scene.add.spine(0,0,cfg.data,cfg.atlas).setDepth(10).setVisible(false).setName('spine-'+cfg.file);
+ const cfg=RIGS[hero];const root=scene.add.spine(0,0,cfg.data,scene.spineRigAtlas?.[hero]||cfg.atlas).setDepth(10).setVisible(false).setName('spine-'+cfg.file);
  root.animationState.timeScale=0;root.animationStateData.defaultMix=0;
  const fx=scene.add.graphics().setDepth(10.1);return scene.spineBear={root,fx,hero,kitKey:null,action:null,track:null,placement:null};
 }

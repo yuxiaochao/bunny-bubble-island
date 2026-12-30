@@ -35,7 +35,7 @@ test('V39 home preload includes selected partner and stage, not unrelated chapte
  for(const w of Object.values(WEAPONS))assert.ok(CARD_ART.includes(w.art)&&CARD_ART.includes(w.evoArt));
  for(const s of CHAPTERS){const textures=battleTextures(s.id,'bear');assert.ok(textures.includes('guard-shell'));for(const id of GROUND_TEXTURES)assert.ok(textures.includes(id));}
  for(const id of new Set([...home,...CARD_ART,...LOADING_BEAR_FRAMES,...battleUiAssets('bear'),...battleTextures('3-3','bear')]))assert.ok(statSync(new URL('../dist/'+asset(id),import.meta.url)).size,id);
- const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');assert.match(html,/rel="preload" as="image" href=".\/bubble-assets\/home-v39-garden.webp"/);assert.match(html,/bubble-loading\.css/);
+ const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');assert.match(html,/hint\('home-v39-garden\.webp'\)/);assert.match(html,/bubble-loading\.css/);
 });
 test('V39 queue respects concurrency, shares exact promise, promotes upcoming battleground and waits for actual decode',async()=>{
  const f=manualImages(),pool=new ImagePool({concurrency:2,makeImage:f.makeImage,timeout:1000});

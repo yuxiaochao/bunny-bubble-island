@@ -18,8 +18,6 @@
 <link rel="preload" as="image" href="./bubble-assets/v16-meadow.webp" fetchpriority="high">
 <link rel="preload" as="image" href="./bubble-assets/star.webp">
 <link rel="preload" as="image" href="./bubble-assets/bubble.webp">
-<link rel="preload" as="image" href="./bubble-assets/home-v39-garden.webp">
-<link rel="preload" as="image" href="./bubble-assets/home-v39-voyage.webp">
 <link rel="preload" as="image" href="./bubble-assets/home-v39-practice.webp">
 <link rel="preload" as="image" href="./bubble-assets/ui-v40-settings.webp">
 <link rel="preload" as="image" href="./bubble-assets/ui-v40-music.webp">
@@ -35,7 +33,9 @@ const maps=['v16-meadow','v16-candy','v16-festival','mush-path','mush-swamp','mu
 function hint(file,priority){if(document.querySelector('link[href="./bubble-assets/'+file+'"]'))return;const node=document.createElement('link');node.rel='preload';node.as='image';node.href='./bubble-assets/'+file;if(priority)node.fetchPriority=priority;document.head.append(node);}
 const gear=p.equipment||{},slots=gear.slots||{},full=['frost','thunder','star','guardian'].find(set=>['helmet','armor','boots','cape','wings','focus'].every(key=>slots[key]===set+'-'+key&&Array.isArray(gear.owned)&&gear.owned.includes(slots[key])));
 const awakened=Array.isArray(p.heroAwakening?.owned)&&p.heroAwakening.owned.includes(hero)&&Array.isArray(p.heroAwakening?.active)&&p.heroAwakening.active.includes(hero);
-hint(awakened?'hero-awaken-'+hero+'.webp':full?'job-'+full+'-'+hero+'.webp':hero==='cat'?'ui-v42-safe-cat.webp':'v16-'+hero+'.webp','high');
+const supported=Object.entries(slots).every(([k,v])=>!v||['helmet','armor','boots','cape','wings','focus'].includes(k)&&['frost','thunder','star','guardian'].some(set=>v===set+'-'+k));
+hint(awakened?'hero-awaken-'+hero+'.webp':supported?'spine-'+(hero==='cat'?'cat-v58':hero==='bear'?'bear-v56':'rabbit-v57')+'/portrait-idle.webp':full?'job-'+full+'-'+hero+'.webp':hero==='cat'?'ui-v42-safe-cat.webp':'v16-'+hero+'.webp','high');
+if(clears.length||p.adventurer?.legacy){hint('home-v39-garden.webp');hint('home-v39-voyage.webp');}
 hint(['ice','rainbow'].includes(weapon)?'ui-v42-safe-weapon-'+weapon+'.webp':'weapon-'+weapon+'.webp');hint(maps[n]+'.webp');
 hint(['angry-boss','angry-boss-candy','angry-boss-star','mush-witch','mush-monarch','ice-dragon'].includes(bosses[n])?'ui-v42-safe-'+bosses[n]+'.webp':bosses[n]+'.webp');
 })();

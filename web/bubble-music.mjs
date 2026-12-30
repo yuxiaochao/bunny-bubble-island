@@ -32,7 +32,7 @@ export class MusicDirector{
   }
   return this.buffers.get(track);
  }
- prefetch(){for(const id of Object.keys(MUSIC_TRACKS))this.load(id).catch(()=>{});}
+ prefetch(tracks=Object.keys(MUSIC_TRACKS)){for(const id of tracks)this.load(id).catch(()=>{});}
  level(){gainTo(this.out.gain,this.enabled&&!this.hidden?Math.min(1,this.volume*1.12)*this.duck:0,this.ctx.currentTime,.09);}
  async setScene({track,duck=1},prefs,hidden=false){
   this.enabled=!!(prefs.master&&prefs.music);this.hidden=hidden;this.volume=prefs.volume;this.duck=duck;this.level();
