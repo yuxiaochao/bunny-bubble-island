@@ -80,9 +80,35 @@ export function drawRescueBurst(fx,e,reduced=false){
  }
  return true;
 }
+// Actual rain impact metadata comes from the model. First-frame trails reach the
+// confirmed impact point at the same time as HP changes; the falling fragments
+// and afterglow dissipate without applying phantom damage.
+const RAIN_COLORS=[0xf889ba,0xffc357,0x68daa6,0x64c9ff,0xb49af7];
+function rainStar(fx,x,y,size,col,alpha){
+ for(let i=0;i<5;i++){const a=-Math.PI/2+i*TAU/5,b=a+TAU/10,c=a+TAU/5;fx.fillStyle(col,alpha).fillTriangle(x,y,x+Math.cos(a)*size,y+Math.sin(a)*size,x+Math.cos(b)*size*.39,y+Math.sin(b)*size*.39);fx.fillTriangle(x,y,x+Math.cos(b)*size*.39,y+Math.sin(b)*size*.39,x+Math.cos(c)*size,y+Math.sin(c)*size);}
+}
+export function drawRainstorm(fx,e,reduced=false){
+ if(e.type!=='rainstorm'||e.kind!=='rainbow'||!Number.isFinite(e.r))return false;
+ const life=clamp(e.ttl/e.max,0,1),age=1-life,r=e.r;if(life<=0)return true;
+ const actual=e.impacts||[],n=reduced?(r>=90?6:4):(r>=90?12:8),glow=Math.min(1,life*1.7);
+ // Match radius exactly, but avoid red hazard rings or opaque fills.
+ fx.fillStyle(0xc7b6ff,.12*glow).fillCircle(e.x,e.y,r);
+ fx.lineStyle(1.1,0xd4c1ff,.32*glow).strokeCircle(e.x,e.y,r);
+ for(let i=0;i<n;i++){
+  const target=actual[i],q=i*2.39996,rho=r*(.20+.65*Math.sqrt((i+.5)/n));
+  const x=e.x+(target?target.x:Math.cos(q)*rho),y=e.y+(target?target.y:Math.sin(q)*rho);
+  const col=RAIN_COLORS[i%5],alpha=glow*(target ? 1 : .85),height=(reduced?44:72)*(1-age*.52),size=(target?13:9)*(1-age*.35);
+  if(age<.43){fx.lineStyle(target?9:6,col,alpha*.42).lineBetween(x-8,y-height,x,y);fx.lineStyle(target?3.6:2.5,col,alpha*.94).lineBetween(x-7,y-height,x,y);fx.lineStyle(1.3,0xfffcf1,alpha*.95).lineBetween(x-6,y-height,x,y);}
+  const fall=age<.25?0:Math.min(12,(age-.25)*22);fx.fillStyle(col,alpha*.22).fillCircle(x,y+fall,size*1.05);rainStar(fx,x,y+fall,size,col,alpha);rainStar(fx,x,y+fall,size*.52,0xfffbec,alpha*.96);
+  if(target&&age<.45){const rad=7+age*27;fx.lineStyle(2.4,col,glow*.9).strokeCircle(x,y,rad);}
+  if(!reduced&&age>.16){for(let j=0;j<3;j++){const a=q+j*TAU/3,rr=age*17;fx.fillStyle(col,life*.7).fillCircle(x+Math.cos(a)*rr,y+Math.sin(a)*rr,1.4);}}
+ }
+ return true;
+}
 export function drawCombatFeedback(fx,e,reduced=false,visualAge=0){
  if(visualAge>0)e={...e,ttl:Math.max(0,e.ttl-visualAge)};
  if(['hit','deflect','cast','rescue','elite-reward','boss-reward'].includes(e.type)&&e.ttl<=0)return true;
+ if(drawRainstorm(fx,e,reduced))return true;
  if(e.type==='hit'||e.type==='deflect')return drawImpact(fx,e,reduced);
  if(e.type==='cast')return drawCast(fx,e,reduced);
  if(['rescue','elite-reward','boss-reward'].includes(e.type))return drawRescueBurst(fx,e,reduced);
