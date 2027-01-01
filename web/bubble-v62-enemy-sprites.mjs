@@ -1,3 +1,4 @@
+import {bossCastTimeline} from './bubble-v75-boss-attacks.mjs?v=542';
 /** Six authored atlases, each with four independent poses.
  * The new art is optional rendering data: any missing or malformed atlas falls
  * back to the existing original pose without blocking the game. */
@@ -33,7 +34,10 @@ export function authoredEnemyPose(e,g,record,state,reduced=false){
  let frame=0;
  // A warning/attack pose remains readable in reduced motion; only the repeating
  // locomotion cycle is suppressed. Use actual model attack timer, not guessed HP.
- if(key.startsWith('enemy-v62-owl')&&e.attack>0&&attackAge<1.45){
+ const cast=bossCastTimeline(e,g);
+ if(cast){
+  frame=cast.state==='windup'?2:cast.state==='attack'||cast.state==='recover'&&cast.progress<.24?3:0;
+ }else if(key.startsWith('enemy-v62-owl')&&e.attack>0&&attackAge<1.45){
   // Ice line hazards start to resolve at 1.10s, and ripple until 1.38s.
   frame=attackAge<1.10?2:3;
  }else if(key.startsWith('enemy-v62-king')&&e.state==='boss-recover'&&age<.28)frame=3;

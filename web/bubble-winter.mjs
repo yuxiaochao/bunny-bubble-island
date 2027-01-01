@@ -1,3 +1,4 @@
+import {worldX,worldY,worldView} from './bubble-open-world.mjs?v=542';
 /** Ice valley encounter mechanics: inertia, chilling hazards, breakable armor,
  * distinct skater/warden movements and three telegraphed bosses. */
 const W=400,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),unit=(x,y)=>{let d=Math.hypot(x,y);return d?[x/d,y/d]:[0,-1];};
@@ -20,12 +21,12 @@ export function winterMove(g,e,dt,{hazard,emit}){
  const elite=e.kind==='ice-elite';
  if(e.state==='chase'){// slide in a shallow arc before telegraphing a straight lunge
   if(d>95){const side=Math.sin(e.phase)>0?1:-1;e.x+=(dx*.78-dy*.32*side)*pace*dt;e.y+=(dy*.78+dx*.32*side)*pace*dt;}
-  if(d<185&&e.timer<=0){e.state='ice-windup';e.timer=elite?.82:.68;e.dx=dx;e.dy=dy;e.tx=clamp(e.x+dx*(elite?135:105),16,W-16);e.ty=clamp(e.y+dy*(elite?135:105),20,g.height-20);g.stats.skates++;}}
+  if(d<185&&e.timer<=0){e.state='ice-windup';e.timer=elite?.82:.68;e.dx=dx;e.dy=dy;e.tx=worldX(g,e.x+dx*(elite?135:105),16);e.ty=worldY(g,e.y+dy*(elite?135:105),20);g.stats.skates++;}}
  else if(e.state==='ice-windup'&&e.timer<=0){e.state='ice-slide';e.timer=elite?.53:.45;emit(g,'frost',e.x,e.y,'ice',.45);}
  else if(e.state==='ice-slide'){e.x+=e.dx*(elite?260:230)*dt;e.y+=e.dy*(elite?260:230)*dt;if(e.timer<=0){e.state='ice-recover';e.timer=.85;if(elite)hazard(g,e.x,e.y,44,1.2,'freeze');}}
  else if(e.state==='ice-recover'&&e.timer<=0){e.state='chase';e.timer=elite?1.25:1.65;}return true;
 }
-function lineHazards(g,p,hazard,vertical,phase){const v=vertical,along=v?p.y:p.x,span=v?g.height:W,fixed=v?p.x:p.y;const gap=phase>=3?(along<span*.5?1:3):2;for(let i=0;i<5;i++){if(i===gap)continue;const n=span*(.12+i*.19);hazard(g,v?fixed:n,v?n:fixed,phase>=2?40:34,1.1+i*.07,'freeze');}}
+function lineHazards(g,p,hazard,vertical,phase){const v=vertical,rect=worldView(g),origin=v?rect.y:rect.x,along=(v?p.y:p.x)-origin,span=v?g.height:W,fixed=v?p.x:p.y;const gap=phase>=3?(along<span*.5?1:3):2;for(let i=0;i<5;i++){if(i===gap)continue;const n=origin+span*(.12+i*.19);hazard(g,v?fixed:n,v?n:fixed,phase>=2?40:34,1.1+i*.07,'freeze');}}
 export function winterBoss(g,e,dt,{hazard,emit,addEnemy}){
  const p=g.player,phase=g.stage.bossPhases===3?(e.hp/e.max<=.33?3:e.hp/e.max<=.66?2:1):e.hp/e.max<=.5?2:1,pattern=g.stage.bossPattern,d=dist(e,p),[dx,dy]=unit(p.x-e.x,p.y-e.y);
  if(phase>e.bossPhase){e.bossPhase=phase;g.stats.bossPhase=phase;g.events.push('boss-phase:'+phase);emit(g,'boss-phase',e.x,e.y,'ice',.9);}
@@ -33,6 +34,6 @@ export function winterBoss(g,e,dt,{hazard,emit,addEnemy}){
  if(d>120){const pace=e.speed*(phase===3?1.22:1);e.x+=dx*pace*dt;e.y+=dy*pace*dt;}
  if(e.timer>0)return;e.attack++;g.stats.bossAttacks++;g.events.push('boss-attack');
  if(pattern==='owl'){e.timer=phase===2?2.45:3.0;lineHazards(g,p,hazard,e.attack%2===0,phase);if(phase===2&&e.attack%2===0)hazard(g,p.x,p.y,35,1.4,'freeze');}
- else if(pattern==='queen'){e.timer=phase===2?2.6:3.15;for(let i=0;i<(phase===2?5:3);i++){const angle=i*Math.PI*2/(phase===2?5:3)+e.attack*.55;hazard(g,p.x+Math.cos(angle)*52,p.y+Math.sin(angle)*52,phase===2?32:28,1.15+i*.1,'freeze');}hazard(g,p.x,p.y,31,1.05,'freeze');if(e.attack%3===1&&g.enemies.length<50){addEnemy(g,clamp(e.x+60,20,W-20),e.y,'ice-armor');if(phase===2)addEnemy(g,clamp(e.x-60,20,W-20),e.y,'ice-wisp');g.stats.bossSummons++;}}
- else{e.timer=phase===3?2.25:phase===2?2.7:3.2;lineHazards(g,p,hazard,e.attack%2===0,phase);if(phase>=2){hazard(g,p.x+58,p.y-50,35,1.4,'freeze');hazard(g,p.x-58,p.y+50,35,1.4,'freeze');}if(phase===3&&e.attack%2===0){hazard(g,e.x,e.y,82,1.5,'freeze');if(g.enemies.length<48){addEnemy(g,clamp(e.x+65,20,W-20),clamp(e.y+52,20,g.height-20),'ice-skater');g.stats.bossSummons++;}}}
+ else if(pattern==='queen'){e.timer=phase===2?2.6:3.15;for(let i=0;i<(phase===2?5:3);i++){const angle=i*Math.PI*2/(phase===2?5:3)+e.attack*.55;hazard(g,p.x+Math.cos(angle)*52,p.y+Math.sin(angle)*52,phase===2?32:28,1.15+i*.1,'freeze');}hazard(g,p.x,p.y,31,1.05,'freeze');if(e.attack%3===1&&g.enemies.length<50){addEnemy(g,worldX(g,e.x+60,20),e.y,'ice-armor');if(phase===2)addEnemy(g,worldX(g,e.x-60,20),e.y,'ice-wisp');g.stats.bossSummons++;}}
+ else{e.timer=phase===3?2.25:phase===2?2.7:3.2;lineHazards(g,p,hazard,e.attack%2===0,phase);if(phase>=2){hazard(g,p.x+58,p.y-50,35,1.4,'freeze');hazard(g,p.x-58,p.y+50,35,1.4,'freeze');}if(phase===3&&e.attack%2===0){hazard(g,e.x,e.y,82,1.5,'freeze');if(g.enemies.length<48){addEnemy(g,worldX(g,e.x+65,20),worldY(g,e.y+52,20),'ice-skater');g.stats.bossSummons++;}}}
 }

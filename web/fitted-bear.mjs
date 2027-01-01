@@ -1,3 +1,4 @@
+import {worldView} from './bubble-open-world.mjs?v=542';
 // Offline-generated, vertex-weighted frames. Each slot remains separately
 // replaceable; the gameplay actor never depends on the sprite's dimensions.
 import {BAKED} from './fitted-motion.mjs?v=542';
@@ -87,7 +88,7 @@ export function drawFitted(scene,g,opts={}){
  r.hero=hero;const p=g.player,base=scene.hero,pose=fittedPose(g,opts),plan=fittedPlan(kit,pose.action,pose.frame,hero),token=pose.action+'-'+pose.frame;
  const ss=(hero==='hero'?.165:hero==='cat'?.183:.19)/S;const clamp=(x)=>Math.max(.72,Math.min(1.36,x));
  const sx=ss*clamp((base.displayWidth||73)/73)*(p.face<0?-1:1),sy=ss*clamp((base.displayHeight||75.3)/75.3),angle=base.rotation||0;
- const safe=fittedSafePlacement(base.x,base.y+8*sy,400,g.height||680,sx,sy,angle,fittedEnvelope(kit,hero));
+ const v=worldView(g),safe=fittedSafePlacement(base.x-v.x,base.y+8*sy-v.y,400,g.height||680,sx,sy,angle,fittedEnvelope(kit,hero));safe.x+=v.x;safe.y+=v.y;
  r.root.setPosition(safe.x,safe.y).setScale(sx,sy).setRotation(angle).setVisible(true);
  r.placement=safe;
  for(const slot of parts){

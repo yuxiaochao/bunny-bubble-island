@@ -1,3 +1,4 @@
+import {worldX,worldY,worldView} from './bubble-open-world.mjs?v=542';
 /** Chapter two's encounter logic stays separate from first chapter physics. */
 const W=400,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),unit=(x,y)=>{const d=Math.hypot(x,y);return d?[x/d,y/d]:[0,-1];};
 export const MUSHROOM_ENEMY={hopper:[3,17,48],splitter:[4,20,38],sporeling:[1,11,65],protector:[6,23,33],'mush-elite':[24,29,45]};
@@ -14,7 +15,7 @@ export function makeProps(stage,height){
 }
 export function spawnTreasure(g,x,y){
  if(g.props.some(o=>o.kind==='chest'&&!o.used))return false;
- g.props.push({id:'chest-'+g.id++,kind:'chest',x:clamp(x,40,W-40),y:clamp(y,50,g.height-50),r:25,used:false,readyAt:0,progress:0,expires:g.t+21});
+ g.props.push({id:'chest-'+g.id++,kind:'chest',x:worldX(g,x,40),y:worldY(g,y,50),r:25,used:false,readyAt:0,progress:0,expires:g.t+21});
  g.events.push('chest-spawn');return true;
 }
 export function updateProps(g,dt,emit){
@@ -35,7 +36,7 @@ export function wardAbsorb(g,e,emit){
 export function mushroomMove(g,e,dt,{hazard,emit}){
  const p=g.player,[dx,dy]=unit(p.x-e.x,p.y-e.y),d=dist(p,e),pace=e.speed*(e.slow?.52:1)*(1+g.t*.0013),walk=()=>{e.x+=dx*pace*dt;e.y+=dy*pace*dt;};
  if(e.kind==='hopper'){
-  if(e.state==='chase'){walk();if(d<175&&e.timer<=0){e.state='hop-windup';e.timer=.72;e.tx=clamp(p.x,22,W-22);e.ty=clamp(p.y,23,g.height-23);e.jumpStartX=e.x;e.jumpStartY=e.y;g.stats.hopAttacks++;}}
+  if(e.state==='chase'){walk();if(d<175&&e.timer<=0){e.state='hop-windup';e.timer=.72;e.tx=worldX(g,p.x,22);e.ty=worldY(g,p.y,23);e.jumpStartX=e.x;e.jumpStartY=e.y;g.stats.hopAttacks++;}}
   else if(e.state==='hop-windup'&&e.timer<=0){e.state='hop';e.timer=.39;hazard(g,e.tx,e.ty,30,.39,'hop');g.events.push('hopper-jump');}
   else if(e.state==='hop'){const f=clamp(1-e.timer/.39,0,1);e.x=e.jumpStartX+(e.tx-e.jumpStartX)*f;e.y=e.jumpStartY+(e.ty-e.jumpStartY)*f;e.air=Math.sin(f*Math.PI)*32;if(e.timer<=0){e.air=0;e.state='recover';e.timer=.85;emit(g,'hopper-land',e.x,e.y,'peach',.48);}}
   else if(e.state==='recover'&&e.timer<=0){e.state='chase';e.timer=1.65;}
@@ -57,7 +58,7 @@ export function bossDamage(g,e,amount){
 }
 export function mushroomBoss(g,e,dt,{hazard,emit,addEnemy}){
  const p=g.player,pattern=g.stage.bossPattern,ratio=e.hp/e.max,phase=g.stage.bossPhases===3?(ratio<=.33?3:ratio<=.66?2:1):(ratio<=.5?2:1);
- if(phase>e.bossPhase){e.bossPhase=phase;g.stats.bossPhase=Math.max(g.stats.bossPhase,phase);g.events.push('boss-phase:'+phase);emit(g,'boss-phase',e.x,e.y,'gold',1);if(pattern==='monarch'){e.wardIds=[];for(const off of [-1,1]){if(g.enemies.length<51){const m=addEnemy(g,clamp(e.x+off*63,24,W-24),clamp(e.y+32,24,g.height-24),'protector');e.wardIds.push(m.id);}}e.wardUntil=g.t+4.5;e.shield=e.wardIds.length>0;}}
+ if(phase>e.bossPhase){e.bossPhase=phase;g.stats.bossPhase=Math.max(g.stats.bossPhase,phase);g.events.push('boss-phase:'+phase);emit(g,'boss-phase',e.x,e.y,'gold',1);if(pattern==='monarch'){e.wardIds=[];for(const off of [-1,1]){if(g.enemies.length<51){const m=addEnemy(g,worldX(g,e.x+off*63,24),worldY(g,e.y+32,24),'protector');e.wardIds.push(m.id);}}e.wardUntil=g.t+4.5;e.shield=e.wardIds.length>0;}}
  if(e.wardIds?.length){const alive=e.wardIds.some(id=>g.enemies.some(a=>a.id===id&&a.hp>0)),guard=alive&&g.t<e.wardUntil;if(e.shield&&!guard){g.events.push('boss-vulnerable');emit(g,'ward-break',e.x,e.y,'gold',.7);g.stats.bossWardBreaks++;e.wardIds=[];}e.shield=guard;}else e.shield=false;
  e.shield=e.shield||e.phaseGateUntil>g.t;
  const [dx,dy]=unit(p.x-e.x,p.y-e.y),d=dist(p,e);
@@ -71,12 +72,12 @@ export function mushroomBoss(g,e,dt,{hazard,emit,addEnemy}){
  if(e.timer>0)return;
  e.attack++;g.stats.bossAttacks++;g.events.push('boss-attack');
  if(pattern==='captain'){
-  e.state='boss-windup';e.timer=1.05;e.tx=clamp(p.x,28,W-28);e.ty=clamp(p.y,30,g.height-30);hazard(g,e.tx,e.ty,phase===2?50:40,1.05,'hop');
+  e.state='boss-windup';e.timer=1.05;e.tx=worldX(g,p.x,28);e.ty=worldY(g,p.y,30);hazard(g,e.tx,e.ty,phase===2?50:40,1.05,'hop');
   if(phase===2){for(const off of [-1,1])hazard(g,e.tx+off*69,e.ty+off*35,29,1.22,'hop');}
  }else if(pattern==='witch'){
   e.timer=phase===2?2.25:2.75;hazard(g,p.x,p.y,41,1.0,'spore');
   if(phase===2)for(const off of [-1,1])hazard(g,p.x+off*58,p.y-off*56,32,1.2,'spore');
-  if(e.attack%3===1&&g.enemies.filter(a=>a.kind==='splitter').length<4&&g.enemies.length<51){addEnemy(g,clamp(e.x+56,20,W-20),e.y,'splitter');if(phase===2)addEnemy(g,clamp(e.x-55,20,W-20),e.y,'hopper');g.stats.bossSummons++;}
+  if(e.attack%3===1&&g.enemies.filter(a=>a.kind==='splitter').length<4&&g.enemies.length<51){addEnemy(g,worldX(g,e.x+56,20),e.y,'splitter');if(phase===2)addEnemy(g,worldX(g,e.x-55,20),e.y,'hopper');g.stats.bossSummons++;}
  }else{
   e.timer=phase===3?2.0:phase===2?2.6:3.1;hazard(g,p.x,p.y,44,1.1,'boss');
   if(phase>=2){for(const off of [-1,1])hazard(g,p.x+off*64,p.y+off*47,34,1.3,'spore');}

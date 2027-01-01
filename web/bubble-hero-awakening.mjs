@@ -1,3 +1,4 @@
+import {worldX,worldY} from './bubble-open-world.mjs?v=542';
 import {visibleSpineBear} from './bubble-spine-bear.mjs?v=550';
 /** A character's personal magical mastery is independent of equipment/class.
  * Rewards remain owned even when the active appearance/ability is switched off. */
@@ -91,7 +92,7 @@ export function onAwakeningGuard(g,{emit,magicHit}={}){
  g.awakening.readyAt=Math.max(g.awakening.readyAt,g.t+20);
  spend(g,emit,'hero-awaken-shock','gold');
  const p=g.player,targets=near(g,68);
- for(const e of targets){if(e.kind==='boss'||e.kind.includes('elite'))continue;e.slow=Math.max(e.slow||0,1.3);const d=dist(e,p)||1;e.x=Math.max(8,Math.min(392,e.x+(e.x-p.x)*27/d));e.y=Math.max(8,Math.min(g.height-8,e.y+(e.y-p.y)*27/d));}
+ for(const e of targets){if(e.kind==='boss'||e.kind.includes('elite'))continue;e.slow=Math.max(e.slow||0,1.3);const d=dist(e,p)||1;e.x=worldX(g,e.x+(e.x-p.x)*27/d,8);e.y=worldY(g,e.y+(e.y-p.y)*27/d,8);}
  for(const e of targets.slice(0,2))magicHit?.(g,e,p.x,p.y);
  return true;
 }
@@ -118,7 +119,7 @@ export function drawHeroAwakening(scene,g,{reduced=false,rigged=false}={}){
  if(scene.textures.exists(def.mantle)&&!(rigged&&g.equipmentBuild?.slots?.wings)){
   const m=scene.heroAwakeMantle??(scene.heroAwakeMantle=scene.add.image(0,0,def.mantle).setDepth(9.65));
   if(m.texture.key!==def.mantle)m.setTexture(def.mantle);
-  scene.sized?.(m,proc?113:103,proc?72:66);const hw=(m.displayWidth||103)/2,hh=(m.displayHeight||66)/2,x=Math.max(hw,Math.min(400-hw,hero.x)),y=Math.max(hh,Math.min((g.height||680)-hh,hero.y-(rigged?31:19)+sway*1.4));m.setVisible(true).setPosition(x,y).setFlipX(p.face<0).setRotation((rigged?(visibleSpineBear(scene)?.rotation??(scene.fittedBear?.root?.visible?scene.fittedBear.root.rotation:scene.characterRig?.root.rotation||0)):0)+sway*.035).setAlpha(proc?1:.92);
+  scene.sized?.(m,proc?113:103,proc?72:66);const hw=(m.displayWidth||103)/2,hh=(m.displayHeight||66)/2,x=worldX(g,hero.x,hw),y=worldY(g,hero.y-(rigged?31:19)+sway*1.4,hh);m.setVisible(true).setPosition(x,y).setFlipX(p.face<0).setRotation((rigged?(visibleSpineBear(scene)?.rotation??(scene.fittedBear?.root?.visible?scene.fittedBear.root.rotation:scene.characterRig?.root.rotation||0)):0)+sway*.035).setAlpha(proc?1:.92);
  }else{scene.heroAwakeMantle?.setVisible(false);}
  // Two restrained motes with a brighter phase during the actual proc.
  if(!reduced)for(let i=0;i<(proc?5:2);i++){const q=t*1.6+i*Math.PI*2/(proc?5:2);a.fillStyle(def.tint,proc?.9:.62).fillCircle(p.x+Math.cos(q)*35,p.y-14+Math.sin(q)*17,proc?2.4:1.6);}

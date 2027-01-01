@@ -1,3 +1,4 @@
+import {bossAttackAssets,bossCastTimeline,bossAttackTexture,bossAttackBody,drawBossAttackAccents} from './bubble-v75-boss-attacks.mjs?v=542';
 import {contactPose} from './bubble-v61-combat-fx.mjs?v=542';
 import {authoredEnemyPose,enemyAuthoredFrame} from './bubble-v62-enemy-sprites.mjs?v=542';
 /** Render-only, state-driven enemy animation. No gameplay coordinates or hitboxes are modified.
@@ -31,7 +32,7 @@ const eliteMotion=Object.freeze({
 export const ENEMY_MOTION_ART=Object.freeze([...Object.values(forms).flat(),'enemy-form-star-guard',...Object.values(motionArt).flat(),...Object.values(eliteMotion)]);
 export function enemyMotionAssets(stageId,practice=false){
  const s=String(stageId||'1-1'), chapter=practice?1:Number(s.split('-')[0]);
- const base=[...motionArt.mint,eliteMotion.elite];
+ const base=[...motionArt.mint,eliteMotion.elite,...bossAttackAssets(s,practice)];
  if(chapter===1)return s==='1-3'&&!practice?[...base,'enemy-form-star-guard']:base;
  const boss=({'2-1':'mush-captain','2-2':'mush-witch','2-3':'mush-monarch','3-1':'ice-owl','3-2':'ice-queen','3-3':'ice-dragon','4-1':'coral-king','4-2':'coral-queen','4-3':'coral-dragon'})[s];
  const extra=chapter===4?[]:chapter===2?[...motionArt.hopper,eliteMotion['mush-elite']]:[...motionArt['ice-skater'],eliteMotion['ice-elite']];
@@ -50,7 +51,12 @@ export function bossPhaseForm(e,g){
 export function enemyMotionState(e,g,record={}){
  if(e.hp<=0)return 'rescue';
  if(e.frozen>0&&e.kind!=='boss'&&e.state!=='hop')return 'frozen';
+ const cast=bossCastTimeline(e,g);
+ // A concurrent HP transformation must not hide an imminent or real attack.
+ // Keep its new phase costume and phase sparkle while the true cast plays.
+ if(cast&&cast.state!=='recover')return cast.state;
  if(e.kind==='boss'&&e.phaseGateUntil>g.t&&e.bossPhase>1)return 'transform';
+ if(cast)return cast.state;
  if(['windup','hop-windup','ice-windup','boss-windup'].includes(e.state)||e.kind==='boss'&&e.state==='cast'&&g.stage?.bossArt==='coral-king')return 'windup';
  if(['dash','hop','ice-slide','cast'].includes(e.state)||e.state==='ice-cast'&&finite(record.stateAge)<.55)return 'attack';
  if(['recover','ice-recover','boss-recover'].includes(e.state))return 'recover';
@@ -84,7 +90,8 @@ export function enemyMotionPose(e,g,record={},reduced=false){
  const stride=t*(type==='jelly'?9:type==='mush'?8:type==='ice'?5.8:type==='coral'?6.2:3.2)+finite(e.phase);
  const wave=Math.sin(stride),beat=Math.abs(wave);
  const dirX=Math.abs(e.dx||0)>.06?e.dx:finite(record.directionX,0), facing=dirX<-.09;
- let key=bossPhaseForm(e,g)||baseKey(e,g), sx=1,sy=1,lift=0,angle=0,flash=false,trail=0,transform=0;
+ const baseForm=bossPhaseForm(e,g)||baseKey(e,g);
+ let key=baseForm, sx=1,sy=1,lift=0,angle=0,flash=false,trail=0,transform=0;
  const age=clamp(e.kind==='boss'&&e.state==='chase'&&record.attackAge<.52?record.attackAge:finite(record.stateAge),0,10);
  if(state==='move'){
   if(type==='jelly'){sx=1+wave*.12;sy=1-wave*.13;lift=Math.max(0,-wave*5);if(e.kind==='mint'&&Math.abs(wave)>.24)key=motionArt.mint[wave>=0?0:1];}
@@ -121,13 +128,22 @@ export function enemyMotionPose(e,g,record={},reduced=false){
   if(state==='idle'||state==='move'){sx=1;sy=1;angle=0;lift=0;key=bossPhaseForm(e,g)||baseKey(e,g);}
   else{angle*=.4;lift*=.4;sx=1+(sx-1)*.6;sy=1+(sy-1)*.6;}trail*=.5;
  }
+ const timeline=boss&&state!=='transform'?bossCastTimeline(e,g):null,bossMotion=bossAttackBody(e,g,timeline,dirX,reduced);
+ let bossAttack=null,offsetX=0;
+ if(bossMotion){
+  ({sx,sy,lift,angle,offsetX}=bossMotion);trail=0;
+  const priorRelease=timeline.state==='recover'&&timeline.progress<.24;
+  const attackArt=bossAttackTexture(e,g,baseForm,priorRelease?'attack':timeline.state);
+  if(attackArt){key=attackArt;sx=1+(sx-1)*.40;sy=1+(sy-1)*.40;angle*=.58;}
+  bossAttack={...bossMotion,timeline};if(e.phaseGateUntil>t&&phase>1)transform=clamp((e.phaseGateUntil-t)/1.45,0,1);
+ }
  const authored=authoredEnemyPose(e,g,record,state,reduced);
  const contact=contactPose(e,t,reduced),hit=contact.strength*(state==='hit'?1:state==='transform'||state==='frozen'?0:.24),d=Math.hypot(finite(e.impactX),finite(e.impactY))||1;
  const faceFlip=(type==='ice'&&(e.kind==='ice-skater'||e.kind==='ice-elite'))?dirX>.09:(!boss&&['peach','hopper','mush-elite','elite'].includes(e.kind)?facing:false);
  const phaseScale=boss&&phase>1?1+(phase-1)*.055:1;
  const color=type==='coral'?0x9bf1dd:type==='ice'?0xb4edff:type==='mush'?0xffd788:0xffd58e;
- return {key,authored,state,type,sx:clamp(sx,.72,1.35),sy:clamp(sy,.72,1.35),lift,angle,flip:faceFlip,flash,trail,transform,color,phase,
-  x:e.x+hit*finite(e.impactX)/d*contact.recoil,y:e.y-lift-finite(e.air)+hit*finite(e.impactY)/d*contact.recoil,size:e.r*2.45*phaseScale};
+ return {key,baseForm,authored,bossAttack,state,type,sx:clamp(sx,.72,1.35),sy:clamp(sy,.72,1.35),lift,angle,flip:faceFlip,flash,trail,transform,color,phase,
+  x:e.x+offsetX+hit*finite(e.impactX)/d*contact.recoil,y:e.y-lift-finite(e.air)+hit*finite(e.impactY)/d*contact.recoil,size:e.r*2.45*phaseScale};
 }
 const memories=new WeakMap();
 function memory(scene,g){
@@ -160,7 +176,7 @@ export function drawEnemyMotion(scene,g,e,shadow,{reduced=false}={}){
  record.stateAge=clamp(g.t-record.stateSince,0,10);record.attackAge=record.attack?g.t-record.attackAt:10;
  const pose=enemyMotionPose(e,g,record,reduced);
  const authored=pose.authored,frame=authored&&enemyAuthoredFrame(scene.textures,authored.key,authored.frame);
- const key=frame?authored.key:scene.textures.exists(pose.key)?pose.key:baseKey(e,g);
+ const key=frame?authored.key:scene.textures.exists(pose.key)?pose.key:scene.textures.exists(pose.baseForm)?pose.baseForm:baseKey(e,g);
  const img=scene.imageFor('enemy',e.id,key,frame||undefined);
  // Real pose drawings replace exaggerated whole-sprite distortions. Preserve
  // model position, body depth, hit impulse and stage-specific phase art.
@@ -179,6 +195,7 @@ export function drawEnemyMotion(scene,g,e,shadow,{reduced=false}={}){
   shadow.fillStyle(shade,alpha*.45).fillEllipse(e.x,e.y+e.r*.67,e.r*2.08*(1-airborne*.3),e.r*.68);
   shadow.fillStyle(shade,alpha*.74).fillEllipse(e.x,e.y+e.r*.65,e.r*1.78*(1-airborne*.3),e.r*.46);
   drawTrail(shadow,e,pose,record);
+  drawBossAttackAccents(shadow,e,pose,reduced);
   if(pose.transform>0){ // a few diamonds close to the body: not a hazard ring
    const k=reduced?4:8,a=Math.sin(pose.transform*Math.PI)*.85;
    for(let i=0;i<k;i++){const q=i*TAU/k+pose.transform*1.2,x=e.x+Math.cos(q)*e.r*1.25,y=e.y+Math.sin(q)*e.r*1.05,r=3+4*a;shadow.fillStyle(i%2?pose.color:0xffffff,a).fillTriangle(x-r,y,x,y-r*2,x+r,y).fillTriangle(x-r,y,x,y+r*2,x+r,y);}

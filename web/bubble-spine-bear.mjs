@@ -1,3 +1,4 @@
+import {worldView} from './bubble-open-world.mjs?v=542';
 /** V55: official Spine 4.2 runtime, independently authored continuous skin, real
  * head-following crown mesh and per-slot equipment. Gameplay stays in model. */
 import {fittedSafePlacement} from './fitted-bear.mjs?v=542';
@@ -86,7 +87,7 @@ export function drawSpineBear(scene,g,opts={}){
   s.updateWorldTransform(globalThis.spine.Physics.update);
   const size=RIGS[g.hero].size,sx=size*clamp((base.displayWidth||73)/73,.72,1.36)*(p.face<0?-1:1),sy=size*clamp((base.displayHeight||75.3)/75.3,.72,1.36),rot=base.rotation||0;
   const b=s.getBoundsRect(),bounds={left:b.x,right:b.x+b.width,top:-b.y-b.height,bottom:-b.y};
-  const safe=fittedSafePlacement(base.x,base.y+4,400,g.height||680,sx,sy,rot,bounds);
+  const v=worldView(g),safe=fittedSafePlacement(base.x-v.x,base.y+4-v.y,400,g.height||680,sx,sy,rot,bounds);safe.x+=v.x;safe.y+=v.y;
   root.setPosition(safe.x,safe.y).setScale(sx,sy).setRotation(rot).setVisible(true);
   r.pose=pose;r.placement=safe;fx.clear();
   // Effects anchored to actual skeleton sockets, not to a floating gear icon.
