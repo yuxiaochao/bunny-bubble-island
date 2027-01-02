@@ -1,6 +1,6 @@
 {
   "name": "bunny-bubble-island",
-  "version": "75.0.0",
+  "version": "76.0.0",
   "private": true,
   "description": "兔兔泡泡岛 · AWS Amplify 静态部署版",
   "scripts": {
@@ -8,7 +8,8 @@
     "test": "node --test tests/*.mjs",
     "ui:lab": "node tools/qa/ui-lab.cjs",
     "ui:audit": "node tools/qa/ui-lab-audit.cjs",
-    "ui:smoke": "node tools/qa/ui-lab-audit.cjs --smoke"
+    "ui:smoke": "node tools/qa/ui-lab-audit.cjs --smoke",
+    "qa:world": "node tools/qa/v76-world-monsters-browser.cjs && node tools/qa/v76-world-skills-browser.cjs"
   },
   "dependencies": {
     "@esotericsoftware/spine-phaser-v3": "4.2.121",

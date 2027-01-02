@@ -18,7 +18,7 @@ export const RESEARCH={
  quick:{facility:'academy',art:'quick',name:'疾风手册',desc:'开局获得呼呼泡泡',goal:'学院 II · 发现呼呼泡泡',need:'quick',price:0,seeds:2,building:'academy'},
  pierce:{facility:'workshop',art:'pierce',name:'穿星手册',desc:'泡泡穿过一个果冻继续飞',goal:'工坊 III · 发现穿穿星光',need:'pierce',price:0,seeds:3,building:'workshop-3'},
  magnet:{facility:'greenhouse',art:'magnet',name:'引星手册',desc:'更远的星星飞向伙伴',goal:'温室 III · 发现星星磁铁',need:'magnet',price:0,seeds:3,building:'greenhouse-3'},
- comet:{facility:'academy',art:'rainbow',name:'流星手册',desc:'定时向最远的果冻送出高速流星',goal:'学院 III · 发现流星礼花',need:'comet',price:0,seeds:3,building:'academy-3',active:true}
+ comet:{facility:'academy',art:'rainbow',name:'流星手册',desc:'定时向射程内较远的果冻送出高速流星',goal:'学院 III · 发现流星礼花',need:'comet',price:0,seeds:3,building:'academy-3',active:true}
 };
 export function researchState(p,id){const r=RESEARCH[id];if(!r)return 'invalid';if(p.research?.includes(id))return 'owned';if(r.building&&!p.buildings?.includes(r.building))return 'locked';return p.discovered?.includes(r.need)||p.recipes?.some(x=>({bounce:['pinball','snow','prism'],split:['bloom','party','prism'],frost:['snow','glacier'],rainbow:['bloom'],trail:['glacier']}[id]||[]).includes(x))?'available':'locked'}
 export function facilityLevel(p,id){return Object.keys(RESEARCH).filter(k=>RESEARCH[k].facility===id&&p.research?.includes(k)).length;}

@@ -34,7 +34,49 @@ export function updateWorldTerrain(g,dt,emit){if(!g.world)return;const w=g.world
 // Ordinary enemies that are far behind leave the active simulation without drops.
 // Bosses and elites remain a real encounter and close the distance, never reset HP.
 export function cullWorld(g){if(!g.world)return;const p=g.player,range=Math.max(750,g.height*.92+250);g.enemies=g.enemies.filter(e=>e.kind==='boss'||e.kind.includes('elite')||Math.hypot(e.x-p.x,e.y-p.y)<range);g.hazards=g.hazards.filter(h=>Math.hypot(h.x-p.x,h.y-p.y)<range);g.stars=g.stars.filter(s=>Math.hypot(s.x-p.x,s.y-p.y)<range);g.props=g.props.filter(o=>o.kind!=='chest'||Math.hypot(o.x-p.x,o.y-p.y)<range);}
+/** Keep a capped enemy population near the moving encounter. If the ordinary
+ * spawn cap fills with lagging enemies, recycle the farthest idle ordinary
+ * enemy outside the camera's expanded threat fringe. No reward or defeat,
+ * no moving/replacing visible enemies, elites, bosses, or active boss wards. */
+export function makeWorldSpawnRoom(g,limit=55){
+ if(g.enemies.length<limit)return true;
+ if(!g.world)return false;
+ const wards=new Set(g.enemies.filter(e=>e.kind==='boss'&&e.hp>0&&e.wardUntil>g.t).flatMap(e=>e.wardIds||[]));
+ let candidate=-1,distance=-1;
+ for(let i=0;i<g.enemies.length;i++){
+  const e=g.enemies[i];
+  if(e.kind==='boss'||e.kind.includes('elite')||wards.has(e.id)||e.state!=='chase'||visibleWorld(g,e,180))continue;
+  const d=Math.hypot(e.x-g.player.x,e.y-g.player.y);
+  if(d>distance){candidate=i;distance=d;}
+ }
+ if(candidate<0)return false;
+ g.enemies.splice(candidate,1);
+ return g.enemies.length<limit;
+}
 export function worldPursuit(g,e){if(!g.world||!(e.kind==='boss'||e.kind.includes('elite')))return;e.worldBaseSpeed??=e.speed;const d=Math.hypot(e.x-g.player.x,e.y-g.player.y);e.speed=d>g.height*.65?Math.max(e.worldBaseSpeed,g.player.speed*1.1):e.worldBaseSpeed;}
-// No invisible camera-wall collision. Ricochet cards instead get a genuine
-// range-end turn to an unhit nearby foe, using the same limited bounce resource.
-export function rangeRicochet(g,b,target){if(!g.world||!b.bounces||b.life>0||!target||Math.hypot(target.x-b.x,target.y-b.y)>270)return false;const dx=target.x-b.x,dy=target.y-b.y,d=Math.hypot(dx,dy),speed=Math.hypot(b.vx,b.vy);if(d<.001||speed<1)return false;b.bounces--;b.vx=dx/d*speed;b.vy=dy/d*speed;b.life=.65;return true;}
+// Each ricochet has a finite physical reach based on projectile speed, NOT
+// the moving camera. A slow bubble can never choose a target it cannot reach.
+export const worldRicochetReach=b=>Math.min(270,Math.hypot(b.vx,b.vy)*1.05);
+export function steerWorldRicochet(b,target){
+ const speed=Math.hypot(b.vx,b.vy),dx=target.x-b.x,dy=target.y-b.y,d=Math.hypot(dx,dy);
+ if(speed<1||d<.001||d>worldRicochetReach(b))return false;
+ b.worldLegX=b.x;b.worldLegY=b.y;b.vx=dx/d*speed;b.vy=dy/d*speed;b.life=Math.max(b.life,.65,Math.min(1.25,d/speed+.20));return true;
+}
+// No invisible camera-wall collision. At the true flight endpoint, find a
+// reachable fresh foe or make one bounded return pass along the incoming path.
+// Repeat target-directed bounces spend the same finite bounce resource.
+export function rangeRicochet(g,b,target){
+ if(!g.world||!b.bounces||b.life>0)return false;
+ const speed=Math.hypot(b.vx,b.vy),incomingX=b.vx,incomingY=b.vy;
+ if(speed<1)return false;
+ b.worldTurnReturned=false;
+ if(!target||!steerWorldRicochet(b,target)){
+  if(b.worldReturned)return false;
+  const legDistance=Math.hypot(b.x-(b.worldLegX??b.originX??b.x),b.y-(b.worldLegY??b.originY??b.y));
+  b.worldReturned=true;b.worldTurnReturned=true;b.worldLegX=b.x;b.worldLegY=b.y;b.vx=-incomingX;b.vy=-incomingY;
+  // Fly back along the actual finite leg; even the large bubble or a fast
+  // crystal outside the viewport can visibly return to the battle.
+  b.life=Math.max(.95,Math.min(2.5,legDistance/speed+.08));
+ }
+ b.bounces--;return true;
+}

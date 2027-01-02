@@ -1,3 +1,4 @@
+import {worldView,visibleWorld} from './bubble-open-world.mjs?v=542';
 import {bossAttackAssets,bossCastTimeline,bossAttackTexture,bossAttackBody,drawBossAttackAccents} from './bubble-v75-boss-attacks.mjs?v=542';
 import {contactPose} from './bubble-v61-combat-fx.mjs?v=542';
 import {authoredEnemyPose,enemyAuthoredFrame} from './bubble-v62-enemy-sprites.mjs?v=542';
@@ -145,6 +146,27 @@ export function enemyMotionPose(e,g,record={},reduced=false){
  return {key,baseForm,authored,bossAttack,state,type,sx:clamp(sx,.72,1.35),sy:clamp(sy,.72,1.35),lift,angle,flip:faceFlip,flash,trail,transform,color,phase,
   x:e.x+offsetX+hit*finite(e.impactX)/d*contact.recoil,y:e.y-lift-finite(e.air)+hit*finite(e.impactY)/d*contact.recoil,size:e.r*2.45*phaseScale};
 }
+/** Depth belongs to the visible battlefield, never absolute world Y. In open
+ * fields sprites stay above floor/scenery/shadows and retain front/back order
+ * as the camera crosses the origin or recycles a pooled image. */
+export function enemyRenderDepth(g,e){
+ if(e.kind==='boss')return 9;
+ if(!g.world)return Math.min(9,Math.round(e.y/82));
+ const r=worldView(g);
+ return 2+6.8*clamp((e.y-r.y)/r.height,0,1);
+}
+/** A remote caster can already be outside the body render fringe while its
+ * telegraph still intersects the viewport. Use the actual target/line, not
+ * merely the caster position, so the real hit remains readable. */
+export function enemyCueVisible(g,e){
+ if(visibleWorld(g,e,120))return true;
+ if(e.state==='hop-windup')return visibleWorld(g,{x:e.tx,y:e.ty},42);
+ if(e.state!=='ice-windup'&&e.state!=='windup')return false;
+ const n=['elite','mush-elite'].includes(e.kind)?118:96;
+ const tx=e.state==='ice-windup'?e.tx:e.x+e.dx*n,ty=e.state==='ice-windup'?e.ty:e.y+e.dy*n;
+ const v=worldView(g),pad=12;
+ return Math.max(e.x,tx)>=v.x-pad&&Math.min(e.x,tx)<=v.x+v.width+pad&&Math.max(e.y,ty)>=v.y-pad&&Math.min(e.y,ty)<=v.y+v.height+pad;
+}
 const memories=new WeakMap();
 function memory(scene,g){
  let m=memories.get(scene);
@@ -184,7 +206,7 @@ export function drawEnemyMotion(scene,g,e,shadow,{reduced=false}={}){
  // Reset each frame because the pool reuses scaled, tinted sprites.
  scene.sized(img,pose.size,pose.size);
  img.setDisplaySize(img.displayWidth*pose.sx,img.displayHeight*pose.sy)
-  .setPosition(pose.x,pose.y).setDepth(e.kind==='boss'?9:Math.min(9,Math.round(e.y/82)))
+  .setPosition(pose.x,pose.y).setDepth(enemyRenderDepth(g,e))
   .setRotation(pose.angle).setFlipX(pose.flip).setAlpha(1);
  if(e.frozen>0)img.setTint(0xa3e6ff);else if(e.impact>.105||e.flash>.135)img.setTint(contactPose(e,g.t,reduced).flash);else if(e.slow>0)img.setTint(0xc3eefd);else img.clearTint();
  if(shadow){
@@ -212,7 +234,7 @@ export function finishEnemyMotionFrame(scene,g,seen,{reduced=false,visualAge=0}=
   if(seen.has(id))continue;
   m.records.delete(id);
   const e=rec.enemy;
-  if(g.t-rec.time>.45||!e||!g.effects?.some(f=> (f.type==='rescue'||f.type==='elite-reward'||f.type==='boss-reward')&&Math.hypot(f.x-rec.x,f.y-rec.y)<e.r+14))continue;
+  if(g.t-rec.time>.45||!e||(Array.isArray(g.enemies)&&e.hp>0)||!g.effects?.some(f=> (f.type==='rescue'||f.type==='elite-reward'||f.type==='boss-reward')&&Math.hypot(f.x-rec.x,f.y-rec.y)<e.r+14))continue;
   if(m.ghosts.size>=24)m.ghosts.delete(m.ghosts.keys().next().value);
   m.ghosts.set(id,{key:rec.key,frame:rec.frame,pose:rec.pose,x:rec.x,y:rec.y,born:g.t,visualBorn:visualAge,boss:e.kind==='boss',elite:eliteKinds.has(e.kind)});
  }

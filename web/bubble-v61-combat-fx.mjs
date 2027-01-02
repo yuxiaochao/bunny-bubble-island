@@ -105,10 +105,35 @@ export function drawRainstorm(fx,e,reduced=false){
  }
  return true;
 }
+/** Incoming and outgoing streaks meet exactly at a real world turn. */
+export function drawRicochet(fx,e,reduced=false){
+ if(e.type!=='ricochet-turn')return false;
+ const life=clamp(e.ttl/e.max,0,1),age=1-life;if(life<=0)return true;
+ const [col,light]=PALETTES[e.kind]||PALETTES.star;
+ const a=Math.atan2(e.fromVY||0,e.fromVX||1),b=Math.atan2(e.dy||0,e.dx||1);
+ const length=(reduced?17:26)*(1-age*.6),x=e.x,y=e.y;
+ fx.lineStyle(3.2,col,life*.63).lineBetween(x-Math.cos(a)*length,y-Math.sin(a)*length,x,y);
+ fx.lineStyle(3.5,light,life*.95).lineBetween(x,y,x+Math.cos(b)*length,y+Math.sin(b)*length);
+ fx.lineStyle(1.4,col,life*.82).lineBetween(x+Math.cos(b)*length,y+Math.sin(b)*length,x+Math.cos(b+.65)*length*.52,y+Math.sin(b+.65)*length*.52);
+ fx.lineStyle(1.4,col,life*.82).lineBetween(x+Math.cos(b)*length,y+Math.sin(b)*length,x+Math.cos(b-.65)*length*.52,y+Math.sin(b-.65)*length*.52);
+ diamond(fx,x,y,b,3+life*3,5+life*5,light,life*.96);
+ if(!reduced)for(let i=0;i<4;i++){const q=b+(i-1.5)*.62,dist=10+age*18;diamond(fx,x+Math.cos(q)*dist,y+Math.sin(q)*dist,q,2,3+life*2,col,life*.64);}
+ return true;
+}
+/** A returning bubble keeps a gold/icy double streak for its entire real
+ * ricochet segment, including when it comes back into the mobile viewport. */
+export function drawRicochetTrail(fx,b,t,reduced=false){
+ if(!(b.worldRicochetUntil>t))return false;
+ const a=Math.atan2(b.vy,b.vx),dx=Math.cos(a),dy=Math.sin(a),r=(b.r||8),len=reduced?14:27,fade=Math.min(1,(b.worldRicochetUntil-t)*4);
+ const [col,light]=PALETTES[b.weapon]||PALETTES.star;
+ for(let i of [-1,1]){const x=b.x-dy*i*r*.65,y=b.y+dx*i*r*.65;fx.lineStyle(2.2,i===1?light:col,fade*.86).lineBetween(x-dx*len,y-dy*len,x,y);}
+ if(!reduced)diamond(fx,b.x-dx*(len+5),b.y-dy*(len+5),a,2,4,light,fade*.72);
+ return true;
+}
 export function drawCombatFeedback(fx,e,reduced=false,visualAge=0){
  if(visualAge>0)e={...e,ttl:Math.max(0,e.ttl-visualAge)};
  if(['hit','deflect','cast','rescue','elite-reward','boss-reward'].includes(e.type)&&e.ttl<=0)return true;
- if(drawRainstorm(fx,e,reduced))return true;
+ if(drawRainstorm(fx,e,reduced)||drawRicochet(fx,e,reduced))return true;
  if(e.type==='hit'||e.type==='deflect')return drawImpact(fx,e,reduced);
  if(e.type==='cast')return drawCast(fx,e,reduced);
  if(['rescue','elite-reward','boss-reward'].includes(e.type))return drawRescueBurst(fx,e,reduced);

@@ -6,7 +6,7 @@ const validFacility=id=>FACILITIES.some(f=>f.id===id);
 const idsOf=id=>Object.keys(RESEARCH).filter(k=>facilityOf(k)===id);
 const equipped=p=>Object.hasOwn(RESEARCH,p?.technique)&&p.research?.includes(p.technique)?p.technique:'none';
 const free={name:'自由探索',art:'bubble',desc:'开局正常三选一'};
-const EFFECTS={bounce:'泡泡碰墙或果冻后弹回',split:'命中后分成两颗小泡泡',frost:'泡泡减慢周围果冻',rainbow:'救出果冻后放出彩虹泡泡',orbit:'身边定时爆出一圈星星泡泡',trail:'移动留下减速冰花',rainstorm:'向果冻最密集处降下星雨',twin:'一次吹出两颗泡泡',wide:'泡泡变大，更易命中',quick:'更快吹出泡泡',pierce:'泡泡穿过一个果冻继续飞',magnet:'吸引更远的星星',comet:'定时向远处的果冻送出流星'};
+const EFFECTS={bounce:'探险中飞尽回转，命中后弹向附近果冻；固定场地另可碰墙反弹',split:'命中后分成两颗小泡泡',frost:'泡泡减慢周围果冻',rainbow:'救出果冻后放出彩虹泡泡',orbit:'身边定时爆出一圈星星泡泡',trail:'移动留下减速冰花',rainstorm:'向果冻最密集处降下星雨',twin:'一次吹出两颗泡泡',wide:'泡泡变大，更易命中',quick:'更快吹出泡泡',pierce:'泡泡穿过一个果冻继续飞',magnet:'吸引更远的星星',comet:'定时向远处的果冻送出流星'};
 
 // Draft state is intentionally separate from the profile; it only describes a view.
 export function openResearchDraft(p,facility){

@@ -1,7 +1,7 @@
 # 兔兔泡泡岛 · AWS Amplify Gen 3
-当前版本：V75（主线与群岛探险连续开放地图、十二位领主出招动作）。正式入口：https://bunny-bubble-island.amplify.app/ 。
+当前版本：V76（无边地图怪物渲染、五武器与全技能世界坐标适配）。正式入口：https://bunny-bubble-island.amplify.app/ 。
 
-GitHub main 通过独立 OIDC 发布角色自动完成测试、构建与 AWS Amplify 东京区域部署。游戏原有云存档接口和独立排行榜服务保持不变；未使用浏览器中的 AWS 密钥。详见 [自动发布](docs/aws-automated-deploy.md)、[V75 连续地图与领主动作](docs/v75-world-and-boss.md) 以及 [V74 技能实效](docs/v74-skill-reliability.md)。
+GitHub main 通过独立 OIDC 发布角色自动完成测试、构建与 AWS Amplify 东京区域部署。游戏原有云存档接口和独立排行榜服务保持不变；未使用浏览器中的 AWS 密钥。详见 [V76 开放地图兼容](docs/v76-world-compatibility.md)、[自动发布](docs/aws-automated-deploy.md)、[V75 连续地图与领主动作](docs/v75-world-and-boss.md) 以及 [V74 技能实效](docs/v74-skill-reliability.md)。
 
 以下保留 V25 的迁移背景供维护参考。
 

@@ -47,6 +47,7 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npm run ui:smoke
+          npm run qa:world
       - name: Install AWS CLI v2 with Amplify Gen 3
         run: |
           curl -fsSL https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip -o /tmp/awscli-amplify.zip
